@@ -48,3 +48,10 @@ After a hole, see the marshal for your reward, talk to the shopkeeper to see the
 | Par | 50 |
 | Bogey | 25 |
 | Double bogey or worse | 10 |
+
+## Project files
+
+- `index.html` loads the game directly from disk. Keep it beside `arcane.js` and the `art` folder.
+- `arcane.js` contains the game source. The scripts under `art` supply the embedded WebP sheets in loading order.
+- Run `python3 tools/standalone.py` to build **Arcane Open.html**, a portable copy with all art included.
+- Run `node tools/check.cjs` to check the golfer abilities, shot distances, hazards, wager payouts and save behavior. The checks use Node’s built-in modules.
