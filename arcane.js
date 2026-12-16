@@ -7,7 +7,12 @@ function R(a,b){return a+rand()*(b-a)}
 function I(a,b){return floor(R(a,b+1))}
 function pick(a){return a[floor(rand()*a.length)]}
 function clamp(v,l,h){return max(l,min(v,h))}
-function make(w,h,paint){let a=document.createElement('canvas');a.width=w;a.height=h;let t=c;c=a.getContext('2d');c.imageSmoothingEnabled=false;paint();c=t;return a}
+function make(w,h,paint){
+ let a=document.createElement('canvas');a.width=w;a.height=h
+ let t=c
+ try{c=a.getContext('2d');c.imageSmoothingEnabled=false;paint();return a}
+ finally{c=t}
+}
 function rect(x,y,w,h,col){if(pixels)return fill(round(x),round(y),round(w),round(h),col);c.fillStyle=col;c.fillRect(round(x),round(y),round(w),round(h))}
 function dot(x,y,col,s=1){rect(x,y,s,s,col)}
 function oval(x,y,w,h,col){x=round(x);y=round(y);h=max(.1,round(h));if(!pixels)c.fillStyle=col;for(let i=-floor(h);i<=h;i++){let d=round(w*sqrt(1-(i/(h+.32))**2));if(pixels)fill(x-d,y+i,d*2+1,1,col);else c.fillRect(x-d,y+i,d*2+1,1)}}
@@ -617,8 +622,8 @@ function bagPanel(panel){
  let u=x+i*328,st=statisticsAt(i)
  btn(u,y+151,width,66,'',()=>nextType(i),i==v,18)
  itemArt(currentClub(i).pic,u+34,y+184,51)
- txt(clubs[i],u+70,y+183,22,i==v?ink:pale,'left',1)
- txt((town?currentClub(i).carry:fmt(st.range))+' yd',u+width-26,y+184,18,i==v?ink:gold,'right')
+ txt(clubs[i],u+70,y+183,22,'#fffbea','left',1)
+ txt((town?currentClub(i).carry:fmt(st.range))+' yd',u+width-26,y+184,18,'#fff1b7','right')
  }
  for(let i=0;i<3;i++){
  let u=x+i*328,id=P.racks[v][i],a=clubBook[id],active=id===P.selected[v],b=y+232
@@ -654,12 +659,13 @@ function bagPanel(panel){
  btn(x+685,y+664,279,73,town?'Done':'Equip & return',closeMenu,true,21)
 }
 function tray(x,y,w,h,hot,active=false){
+ if(onPaper)return paperTray(x,y,w,h,hot,active)
  box(x,y,w,h,active?'#ffe489':hot?'#d39c5a':'#665365',9)
  box(x+2,y+2,w-4,h-4,active?'#38334a':hot?'#28344b':'#151a30',8)
  if(active)rect(x+7,y+12,2,h-24,'#ffd06a')
 }
 function emptySlot(x,y,w,h,label){
- box(x,y,w,h,'#161b2f',8);txt(label,x+w/2,y+h/2,16,'#8891ae')
+ box(x,y,w,h,onPaper?'#ac773e3e':'#161b2f',8);txt(label,x+w/2,y+h/2,16,'#8891ae')
 }
 
 const spells=[
@@ -705,9 +711,10 @@ function nextRand(){S.seed=(Math.imul(S.seed,1664525)+1013904223)>>>0;return S.s
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=floor(nextRand()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
 function player(guide){return {guide,score:0,scores:[],deck:[17,17,17,17,17,18,18,18,18,19,20,21,22,23,24].map(id=>({id})),gold:75,items:[],clubKit:[],balls:[],ballType:0,contract:null,hex:0}}
 function newGame(mode=0,guide=0,wild=true,practice=-1,heroes=[0,1]){
+ bookNews=[];newsUntil=0
  titleOpen=false;parkedRound=practice<0?null:parkedRound
  let date=new Date().toISOString().slice(0,10)
- S={version:13,heroes:heroes.slice(),mode,wild,practice:practice>=0,seed:mode==1?Number(date.replaceAll('-','')):Math.random()*4294967296>>>0,date,hole:max(0,practice),turn:0,players:[player(mode==1?0:guide)]}
+ S={version:14,heroes:heroes.slice(),mode,wild,practice:practice>=0,seed:mode==1?Number(date.replaceAll('-','')):Math.random()*4294967296>>>0,date,hole:max(0,practice),turn:0,players:[player(mode==1?0:guide)]}
  if(mode==3)S.players.push(player(guide))
  if(mode>=2)S.players.forEach(p=>p.deck.push({id:mode==2?15:16}))
  startHole()
@@ -715,6 +722,7 @@ function newGame(mode=0,guide=0,wild=true,practice=-1,heroes=[0,1]){
 function startHole(){
  speedUp=false;keyPulse=null;moveKeys.clear()
  origin='';returnStack=[];
+ setHoleWind(S)
  P=S.players[S.turn];P.roundStats=emptyStats();loadCourse()
  bagFor(P);P.replaceBall=false;P.loss='';scouting=false;P.hazards=0;P.riverCount=0;P.played=0;P.bountyResult=''
  P.spores=false;P.awake=false;P.hexShot=false;P.witchPending=false;P.sale=null;P.marketTab=-1;P.blockedCount=0
@@ -873,6 +881,7 @@ function swing(){
  if(screen||flight||journey)return
  if(scouting){returnView();return}
  let e=witchNear(P.club)
+ if(e)discover('cave')
  if(e&&assets.length){startScene('witch',2.12,{e});trackPoint(e,2.55);tone(156,.38,.08,'triangle',.12,96);return}
  if(e){P.awake=true;P.witchPending=true}
  launchShot()
@@ -887,7 +896,8 @@ function launchShot(){
  updateView();P.hexShot=false;if(S.mode!=2||S.side)P.spores=false;P.loss='';P.replaceBall=false
  tipUntil=0;undo=[];tone(190,.25,0,'triangle',.08,75)
 }
-function shotDuration(o,st){return max(.1,airtime(st)*(o.frac??1))+.22*(o.points.length-1)}
+function flightDuration(o,st){return max(.1,airtime(st)*(o.frac??1))+.22*(o.points.length-1)}
+function shotDuration(o,st){return flightDuration(o,st)+(o.rollTime||0)}
 function finishFlight(){
  let opts=flight.opts;flight=null
  if(S.mode==2&&!S.side&&!opts.some(o=>o.holed)){
@@ -902,7 +912,7 @@ function settle(o){
  choices=[];screen='';beginResult(o)
 }
 function commitStroke(o){
- trackLie(o);P.shotsTaken=(P.shotsTaken||0)+1
+ recordLie(o);trackLie(o);P.shotsTaken=(P.shotsTaken||0)+1
  P.nextQuartz=!!o.quartz
  if(P.nextQuartz)chord([523,659,784,1047])
  P.ball=o.q;P.strokes+=1+o.penalty;P.broken.push(...o.broken)
@@ -970,6 +980,7 @@ function upgradeText(card){
 }
 
 function restoreRun(data){
+ bookNews=[];newsUntil=0
  titleOpen=false;S=data.S;P=S.players[S.turn];screen=data.screen;overview=false;flight=null;scouting=false;speedUp=false;returnStack=[];moveKeys.clear();tipUntil=0;parts=[];choices=data.choices||[];undo=data.undo||[]
  loadCourse();courseTime=data.courseTime||0
  if(!S.version||S.version<7){
@@ -1040,6 +1051,10 @@ function restoreRun(data){
    if(o.event?.type=='gate')o.event=stoneGolem
    o.q=o.final={...stoneGolem.exit};o.label='Fairway'
  }
+ setHoleWind(S)
+ for(let state of [S,...undo]){
+  state.version=14;state.climate=S.climate;state.wind={...S.wind}
+ }
  if(screen=='reward'&&!P.sale)openStock()
  if(screen=='reward'){stockForStop();arriveMarket()}
  updateView();cam={...camGoal};checkpoint()
@@ -1055,13 +1070,11 @@ function statisticsAt(k,club=currentClub(k)){
  const spell=P.distance+f.power
  let power=(1+spell-P.hand.filter(c=>c.id==13).length*.15)*(1+boost)*[1,1,.88,1.2][P.guide]
  let spread=club.spread*.01*(1-(a.tight||0))*[1,1,.75,1.22][P.guide]*(has(0)?.82:1)*(1+day*.07)
- if(sand){power*=[.62,.69,.93][k];spread*=[1.68,1.43,1.1][k]}
- if(rough){power*=[.76,.87,.94][k];spread*=[1.44,1.25,1.1][k]}
  const hero=heroId(),strength=hero===1?1.20:1
- let normalRange=club.carry*max(.18,power)*strength
- let range=normalRange*(P.spores?.70:1)
- if(hero===0)spread*=.80
- if(P.spores)spread*=1.30
+ const normalRange=club.carry*max(.18,power)*strength
+ const range=normalRange*(sand?.60:rough?.80:1)*(P.spores?.70:1)
+ // The pattern grows relative to a clean lie, even as the carry shrinks.
+ const spreadMod=(sand?1.40:rough?1.20:1)*(hero===0?.80:1)*(P.spores?1.30:1)
  let debuff=P.hand.reduce((n,c)=>n+(c.id==12?.24:c.id==14?.30:0),0)
  spread*=max(.045,(1-f.reduce)*(1-P.tight))*(1+debuff+f.extraSpread)
  // Only a target on the putting surface unlocks a partial swing.
@@ -1070,16 +1083,18 @@ function statisticsAt(k,club=currentClub(k)){
  const canCheck=range>=dist(P.ball,pin)-18
  if(P.approach!==false&&canCheck&&lie(P.aim)=='Green'&&d>.0001)travel=min(range,d)
  const base={x:P.ball.x+dir.x*travel,y:P.ball.y+dir.y*travel}
- const goal={x:base.x-dir.y*f.gust+gustSpeed(travel),y:base.y+dir.x*f.gust}
+ const drift=windDrift(travel,k)
+ const goal={x:base.x-dir.y*f.gust+drift.x,y:base.y+dir.x*f.gust+drift.y}
  // Poison widens the pattern independently of its loss of carry.
  const reference=P.approach!==false&&lie(P.aim)=='Green'&&d>.0001?min(d,normalRange):normalRange
- let radius=max(.18,reference*(spread/(P.spores?1.30:1)))*(P.spores?1.30:1)
+ const radius=max(.18,reference*spread)*spreadMod
+ spread*=spreadMod
  let hops=P.guide==1?0:f.hops+Number(S.hole==4)+(has(2)?3:0)+(a.hops||0)+(b.hops||0)
  let ignore=f.ignore+(a.ignore||0)+(b.ignore||0)
  let echo=f.echo+(a.echo||0)+Number(P.guide==1&&!P.strokes&&!k)
  let active=P.distance>0||P.spent.some(c=>[0,8,17,21,26,29,39,41,43].includes(c.id))
  let heat=(1+spell)*(1+boost)>=1.4-1e-8||power>=1.4-1e-8?2:active||boost>0||spell>0?1:0
- return {canCheck,short:travel<range-.01,mirror:S.hole==7,range,spread,travel,goal,base,radius,a:dir,hops,club:k,peak:[10,23,31][k]*clamp(travel/[150,113,42][k],.4,1),now:courseTime+(witchNear(k)?2.12:0),ignore,echo,l,heat,ballId:orb().id}
+ return {drift,sand,rough,canCheck,short:travel<range-.01,mirror:S.hole==7,range,spread,travel,goal,base,radius,a:dir,hops,club:k,peak:[10,23,31][k]*clamp(travel/[150,113,42][k],.4,1),now:courseTime+(witchNear(k)?2.12:0),ignore,echo,l,heat,ballId:orb().id}
 }
 function stats(){return statisticsAt(P.club)}
 const sprayAt=t=>((t%15)+15)%15>=12
@@ -1088,14 +1103,15 @@ function witchNear(k){return S.hole!=3&&k===0&&!P.awake&&features.find(e=>e.type
 function airtime(st){return .54+min(1.65,st.travel*.0055)}
 // Entry and exit parameters for a circular footprint. The arc is concave, so it
 // clears the cylinder if both ends of the intersection clear it.
-function contact(from,to,ob,apex,when,duration,jet){
+function contact(from,to,ob,apex,when,duration,jet,t0=0,t1=1){
  const dx=to.x-from.x,dy=to.y-from.y,x=ob.x-from.x,y=ob.y-from.y
  let dd=dx*dx+dy*dy,b=x*dx+y*dy,s=x*x+y*y-ob.r*ob.r
- if(dd<.0001||(!jet&&s<.05))return Infinity
+ if(dd<.0001||(!jet&&!t0&&s<.05))return Infinity
  const disc=b*b-dd*s
  if(disc<0)return Infinity
  let r=sqrt(disc),a=max(0,(b-r)/dd),z=min(1,(b+r)/dd)
  if(a>z)return Infinity
+ a=t0+a*(t1-t0);z=t0+z*(t1-t0)
  if(jet){
  let aTime=when+a*duration,phase=aTime%15
  if(phase<12)a+=(12-phase)/duration
@@ -1107,23 +1123,41 @@ function contact(from,to,ob,apex,when,duration,jet){
  if(jet&&!sprayAt(when+meet*duration))return Infinity
  return meet
 }
-function landing(st,u,v,roll=.5,side=.5){
+// Subdivide the same wind curve that the renderer uses. Map every hit back
+// to its time in the whole arc, including loft and timed geysers.
+function arcContact(from,to,ob,apex,when,duration,jet,drift){
+ if(!drift||(!drift.x&&!drift.y))return contact(from,to,ob,apex,when,duration,jet)
+ const pad=ob.r+.25*(abs(drift.x)+abs(drift.y))
+ if(ob.x<min(from.x,to.x)-pad||ob.x>max(from.x,to.x)+pad||ob.y<min(from.y,to.y)-pad||ob.y>max(from.y,to.y)+pad)return Infinity
+ if(!jet&&dist(from,ob)<=ob.r+.001)return Infinity
+ const n=ceil(sqrt(hypot(drift.x,drift.y)*3))
+ let a=from
+ for(let j=1;j<=n;j++){
+  let b=airPoint(from,to,j/n,drift)
+  let hit=contact(a,b,ob,apex,when,duration,jet,(j-1)/n,j/n)
+  if(hit<=1)return hit
+  a=b
+ }
+ return Infinity
+}
+function landing(st,u,v,force=.5,side=.5,rollSample=.5){
  let start=P.ball,point={x:st.goal.x+u*st.radius,y:st.goal.y+v*st.radius},points=[],ignored=st.ignore,spent=[],hops=st.hops,label,block=-1,event=null,initial=null
  let dx=point.x-start.x,dy=point.y-start.y,len=hypot(dx,dy)||1
- let dir={x:dx/len,y:dy/len},frac=1
+ let dir={x:dx/len,y:dy/len},frac=1,rollEnd=null,rollYards=0,skipped=false
  for(;;){
  let hits=[],skip=points.length>0,peak=skip?3:st.peak,dur=skip?.22:airtime(st)
+ let curve=skip?null:st.drift
  let when=st.now+contactTime+(skip?airtime(st)+(points.length-1)*.22:0)
  for(let i=0;i<trees.length;i++){
  if(P.broken.includes(i)||spent.includes(i))continue
  let ob=trees[i],t=Infinity
  if(ob.segments){
- if(!ob.segments.some(q=>dist(q,start)<=q.r+.02))for(let q of ob.segments)t=min(t,contact(start,point,q,peak,when,dur,false))
- }else t=contact(start,point,ob,peak,when,dur,false)
+ if(!ob.segments.some(q=>dist(q,start)<=q.r+.02))for(let q of ob.segments)t=min(t,arcContact(start,point,q,peak,when,dur,false,curve))
+ }else t=arcContact(start,point,ob,peak,when,dur,false,curve)
  if(t<=1)hits.push([t,i])
  }
  for(let e of features)if(e.type=='spring'){
- let t=contact(start,point,e,peak,when,dur,true)
+ let t=arcContact(start,point,e,peak,when,dur,true,curve)
  if(t<=1)hits.push([t,-1,e])
  }
  hits.sort((a,b)=>a[0]-b[0])
@@ -1131,7 +1165,7 @@ function landing(st,u,v,roll=.5,side=.5){
  if(i>=0&&P.fx.break&&trees[i].kind=="ward"){spent.push(i);continue}
  if(ignored>0){ignored--;spent.push(i);continue}
  if(!skip)frac=k
- point={x:start.x+k*(point.x-start.x),y:start.y+k*(point.y-start.y)}
+ point=curve?airPoint(start,point,k,curve):{x:start.x+k*(point.x-start.x),y:start.y+k*(point.y-start.y)}
  if(jet)event=jet
  else{block=i;label={stone:'Rock',tree:'Tree',ward:'Ward',log:'Log'}[trees[i].kind]}
  break
@@ -1140,16 +1174,47 @@ function landing(st,u,v,roll=.5,side=.5){
  if(block>=0||event)break
  label=lie(point)
  if(label!='Water'||hops--<=0)break
+ skipped=true
  start=point;point={x:start.x+st.a.x*30,y:start.y+st.a.y*30}
  }
  if(!event&&block<0&&label!='Water'&&label!='Beyond'){
- event=features.find(e=>(e.type=='burrow'||e.type=='golem')&&dist(point,e)<=e.r)
+  // Roll in the direction of the incoming ball. Test the cup and obstacles
+  // along the segment, not just at its end, and stop at the first contact.
+  const impact=point,drive=skipped?st.a:{x:dx+st.drift.x,y:dy+st.drift.y}
+  const m=hypot(drive.x,drive.y)||1,rx=drive.x/m,ry=drive.y/m
+  const run=8*clamp(rollSample,0,1),steps=ceil(run*3)
+  const cupX=pin.x-impact.x,cupY=pin.y-impact.y
+  const cupD=clamp(cupX*rx+cupY*ry,0,run)
+  const cups=(cupX-rx*cupD)**2+(cupY-ry*cupD)**2<.42**2
+  let candidates=[]
+  for(let i=0;i<trees.length;i++){
+   let ob=trees[i]
+   if(abs(ob.x-impact.x)<=run+ob.r*4&&abs(ob.y-impact.y)<=run+ob.r*2&&!P.broken.includes(i)&&!spent.includes(i))candidates.push(i)
+  }
+  for(let j=0;j<=steps;j++){
+   let d=steps?j*run/steps:0
+   if(cups&&d>=cupD){point={...pin};label='Green';break}
+   point={x:impact.x+d*rx,y:impact.y+d*ry}
+   label=lie(point)
+   if(label=='Water'||label=='Beyond')break
+   event=features.find(e=>(e.type=='burrow'||e.type=='golem')&&(point.x-e.x)**2+(point.y-e.y)**2<=e.r**2)
+   if(event)break
+   for(let i of candidates){
+    const ob=trees[i]
+    if(spent.includes(i)||!(ob.segments||[ob]).some(q=>(q.x-point.x)**2+(q.y-point.y)**2<=q.r**2))continue
+    if(P.fx.break&&ob.kind=='ward'){spent.push(i);continue}
+    if(ignored){ignored--;spent.push(i);continue}
+    block=i;label={stone:'Rock',tree:'Tree',ward:'Ward',log:'Log'}[ob.kind];break
+   }
+   if(block>=0)break
+  }
+  rollEnd=point;rollYards=dist(impact,point)
  }
  if(event){
  initial=point
  if(event.type=='golem')point={...event.exit}
  else{
- let move=event.type=='burrow'?25+15*roll:10+5*roll
+ let move=event.type=='burrow'?25+15*force:10+5*force
  let sign=side<1/3?-1:1
  let back=event.type=='burrow'||side>=2/3
  point={x:initial.x+move*(back?-dir.x:sign*dir.y),y:initial.y+move*(back?-dir.y:-sign*dir.x)}
@@ -1158,26 +1223,26 @@ function landing(st,u,v,roll=.5,side=.5){
  }
  let penalty=Number(label=='Water'||label=='Beyond'),q=penalty?{...P.ball}:point,putts=0,holed=false
  if(!penalty&&block<0&&label=='Green'){
- if(yards(point,pin)<.42){holed=true;q={...pin};label='In the cup';if(!event)points[points.length-1]=q}
+ if(yards(point,pin)<.42){holed=true;q={...pin};label='In the cup';if(!event)rollEnd=q}
  else putts=yards(point,pin)<=onePutt()?1:2
  }
- return {quartz:!penalty&&block<0&&crystalAt(q),q,points,penalty,putts,holed,label,block,curseHit:block>=0&&trees[block].kind=='ward',broken:spent.filter(i=>i>=0&&P.fx.break&&trees[i].kind=="ward"),event,initial,final:point,frac}
+ return {bypassed:spent,rollEnd,rollYards,rollTime:rollYards>.01?.20+rollYards*.082:0,skipped,quartz:!penalty&&block<0&&crystalAt(q),q,points,penalty,putts,holed,label,block,curseHit:block>=0&&trees[block].kind=='ward',broken:spent.filter(i=>i>=0&&P.fx.break&&trees[i].kind=="ward"),event,initial,final:point,frac}
 }
 function calcLanding(st){
  const a=nextRand()*TAU,r=sqrt(nextRand())
- return landing(st,r*cos(a),r*sin(a),nextRand(),nextRand())
+ return landing(st,r*cos(a),r*sin(a),nextRand(),nextRand(),nextRand())
 }
 let oddsKey='',forecast=null,collapsedOdds=false
 function category(o){return o.quartz?'Quartz':o.event?eventNames[o.event.type]:o.putts?o.putts+' putt'+(o.putts==1?'':'s'):o.label=='Beyond'?'Out of bounds':o.label}
 const colors={'Cursed rune':'#f09aff',Log:'#ffc178',Quartz:'#83e5ff',Geyser:'#6adfff','Golem toss':'#c7a1ff',Gopher:'#ffb388',Spores:'#c1f87d',Witch:'#ffaaff','Water':'#71cfff','Out of bounds':'#ff9b75','Fairway':'#aade75','1 putt':'#97ffe2','2 putts':'#c0d973','Tree':'#f79268','Rock':'#ebaaaa','Ward':'#dba5ff','Rough':'#85ba76','Sand':'#ffe297','In the cup':'#fcdb72','Bridge':'#e8b288','Fringe':'#b4d771',Tee:'#9ee37c'}
 function predict(st){
- let jet=features.some(e=>e.type=="spring"),timed=jet&&courseTime%15>9.3
- let key=[st.peak,down,timed?floor(courseTime*18):0,st.club,P.awake,S.wild,S.hole,P.ball.x,P.ball.y,st.goal.x,st.goal.y,st.radius,st.hops,st.ignore,P.fx.break,st.a.x,st.a.y,onePutt(),P.broken].join(',')
+ let jet=features.some(e=>e.type=="spring"),timed=jet&&courseTime%15>8.6
+ let key=[st.peak,st.drift.x,st.drift.y,down,timed?floor(courseTime*18):0,st.club,P.awake,S.wild,S.hole,P.ball.x,P.ball.y,st.goal.x,st.goal.y,st.radius,st.hops,st.ignore,P.fx.break,st.a.x,st.a.y,onePutt(),P.broken].join(',')
  if(key===oddsKey&&forecast)return forecast
  let n=down?384:timed?1152:2304,spores=0,cursed=0,bins={},targets=[],hits=new Uint16Array(trees.length),locus=[]
  for(let i=0;i<n;i++){
  let t=i*2.399963229728653,r=sqrt((i+.5)/n),u=r*cos(t),v=r*sin(t)
- let o=landing(st,u,v,(i*.754877666)%1,(i*.569840296)%1),name=category(o);bins[name]=(bins[name]||0)+1
+ let o=landing(st,u,v,(i*.754877666)%1,(i*.569840296)%1,(i*.41421356237+.25)%1),name=category(o);bins[name]=(bins[name]||0)+1
  if(groundRune&&runeOutcome(o))cursed++
  if(!o.penalty&&!o.holed&&!o.putts&&sporeRisk(P.ball,o.q))spores++
  if(o.block>=0){hits[o.block]++;if(i%3==0)targets.push([u,v])}
@@ -1201,7 +1266,7 @@ function oddsPanel(){
  frame(x,y,w,h,false,true)
  txt('Landing odds',x+17,y+24,19,gold,'left',1)
  txt(collapsedOdds?'+':'−',x+w-22,y+24,20,pale)
- zone(x,y,w,43,()=>{collapsedOdds=!collapsedOdds},'Estimated odds per ball')
+ zone(x,y,w,43,()=>{collapsedOdds=!collapsedOdds},'Includes wind, obstacles and 0–8 yd of roll')
  if(collapsedOdds)return
  if(data.extra.length)txt('NEXT SHOT',x+17,y+56+data.rows.length*29,13,gold,'left')
  for(let [i,row] of data.rows.concat(data.extra).entries()){
@@ -1223,7 +1288,7 @@ function oddsPanel(){
 let ease=1,hoverCardLast=-1,W=1440,H=900,scale=1,rotated=false,mx=-150,my=-100,buttons=[],hover='',hoverCard=-1,down=false,showHint='',lastFrame=0
 const pale='#fff4d6',fog='#c7d2e1',lineGold='#d99c49',deep='#131831',rim='#835434',theme=['#ff9656','#71e59c','#ca9bff','#ffcf63','#75deff']
 function txt(s,x,y,size=18,col=pale,align='center',face=0,weight=700){
- c.textBaseline='middle';c.textAlign=align;c.fillStyle=col
+ c.textBaseline='middle';c.textAlign=align;c.fillStyle=printedColor(col)
  c.font=weight+' '+size+'px '+(face==1?'Georgia,serif':face==2?'Menlo,monospace':'"Trebuchet MS",Arial,sans-serif')
  c.fillText(s,round(x),round(y)+1)
 }
@@ -1243,7 +1308,7 @@ function frame(x,y,w,h,hot=false,trim=false){
  for(let u of [x+8,x+w-9])for(let v of [y+8,y+h-9]){dot(u-2,v-2,'#af713a',5);dot(u-1,v-1,'#ffe8a4',3)}}
 }
 function dia(x,y,s=5,col=gold){poly([x,y-s,x+s,y,x,y+s,x-s,y],col)}
-function rule(x,y,w){rect(x,y,w,1,grad(x,y,x+w,y,['#c79a5200','#c79a52cc','#c79a5200']));dia(x+w/2,y,3)}
+function rule(x,y,w){if(onPaper){rect(x,y,w,1.6,grad(x,y,x+w,y,['#79370e00','#904d22b0','#79370e00']));dia(x+w/2,y,4,'#a15d29');return}rect(x,y,w,1,grad(x,y,x+w,y,['#c79a5200','#c79a52cc','#c79a5200']));dia(x+w/2,y,3)}
 function hit(x,y,w,h){return mx>=x&&my>=y&&mx<=x+w&&my<=y+h}
 function zone(x,y,w,h,fn,tip=''){
  let hot=hit(x,y,w,h)
@@ -1252,19 +1317,13 @@ function zone(x,y,w,h,fn,tip=''){
 }
 function ico(name,x,y,fn,tip,w=54){
  let hot=zone(x,y,w,w,fn,tip)
- frame(x,y,w,w,hot);icon(name,x+w/2,y+w/2,w*.57)
+ if(onPaper||name=='close')paintedButton(x,y,w,w,hot,false,name=='close');else frame(x,y,w,w,hot)
+ icon(name,x+w/2,y+w/2,w*.57)
 }
 function btn(x,y,w,h,s,fn,shine=false,small=19,tip=''){
  let hot=zone(x,y,w,h,fn,tip)
- if(shine){
- box(x-3,y,w+6,h+7,ink,12);box(x,y,w,h+4,'#884124',10)
- box(x,y,w,h,grad(x,y,x,y+h,['#fff8b0','#f9b43f','#ca6520']),10)
- box(x+3,y+3,w-6,h-6,'#9b4b26',8)
- box(x+5,y+5,w-10,h-10,grad(x,y,x,y+h,hot?['#fffcc9','#ffda66','#ffad32']:['#ffe995','#ffc449','#ed892b']),7)
- rect(x+11,y+6,w-22,3,'#ffffbd')
- for(let a of [x+14,x+w-14]){dia(a,y+h/2,4,'#b26c25');dia(a,y+h/2-1,2,'#fff19a')}
- }else frame(x,y,w,h,hot)
- if(s)txt(s,x+w/2,y+h/2,small,shine?'#522637':pale,'center',1)
+ paintedButton(x,y,w,h,hot,shine)
+ if(s)signText(s,x+w/2,y+h/2-(hot?1:0),small,w-(shine&&w>=146?40:21),'#fffbea','#17354b')
  return hot
 }
 const badge=make(40,40,()=>{
@@ -1281,7 +1340,7 @@ function sealFor(i){
  const courseSeals=S.wild?wildSeals:originalSeals
  if(courseSeals[i])return courseSeals[i]
  const emblem=S.wild?map.emblem:['','crystal','arch','witch12','waterfall','statue','snow','sakura','castle'][i]
- const light=['','#56d6f5','#80c54d','#d96ee6','#4989f0','#efad56','#78b3e8','#ec9eb6','#f3883d'][i]
+ const light=['#419e94','#56d6f5','#80c54d','#d96ee6','#4989f0','#efad56','#78b3e8','#ec9eb6','#f3883d'][i]
  return courseSeals[i]=make(80,80,()=>{
   oval(40,40,38,38,'#6f412a');oval(40,39,37,37,'#ffc968')
   oval(40,39,34,34,'#17132b');oval(40,39,32,32,grad(0,7,0,73,['#241f39',light,'#343052']))
@@ -1307,6 +1366,7 @@ function top(){
  if(i<2){rect(u+55,y+18,1,46,'#88684e');dia(u+55,y+41,4)}
  })
  zone(x,y,350,82,()=>openMenu('score'),'Scorecard')
+ bookBadge();windGauge(flight?.st||stats())
  x=W-340
  frame(x,y,111,54);icon('coin',x+29,y+26,32);txt(P.gold,x+72,y+27,21)
  ico('deck',x+125,y,()=>openMenu('deck'),'Deck & equipment  •  D')
@@ -1348,7 +1408,7 @@ function bottom(){
  txt(orb().name,x+69,y+150,15,pale,'left',1)
  txt('Golf bag   •   B',x+69,y+171,14,aqua,'left');icon('right',x+217,y+160,26)
  if(!flight){
- let text=(s.l=='Tee'?'Tee box':s.l)+(P.distance>0?'  •  +'+round(P.distance*100)+'%':'')
+ let text=s.rough?'Rough   −20% / +20%':s.sand?'Sand   −40% / +40%':(s.l=='Tee'?'Tee box':s.l)+(P.distance>0?'  •  +'+round(P.distance*100)+'%':'')
  if(s.canCheck)btn(x,y-49,249,38,s.short?'Full carry   •   '+fmt(s.range)+' yd':'Aim at pin   •   '+fmt(dist(P.ball,pin))+' yd',toggleApproach,false,16,'Toggle approach   •   F')
  else {
  let width=max(97,text.length*9+27)
@@ -1362,10 +1422,10 @@ function bottom(){
  if(P.rune&&!flight)runeNotice(x,y-36)
  if(undo.length)ico('undo',x+194,y-54,revert,'Undo card  •  Z',48)
  let hot=btn(x,y+105,248,89,'',scouting?returnView:swing,true)
- if(scouting)txt('Back to ball',x+124,y+149,25,'#51212b','center',1);else{let active=flight?.st||s
+ if(scouting)signText('Back to ball',x+124,y+149,25,185,'#fffbea','#143049');else{let active=flight?.st||s
  if(active.heat||active.ballId>=18)magicBall(worldPos(x+52,y+148),active,'ready',0,10)
  else icon('ball',x+52,y+148,49)
- txt('Swing',x+148,y+149,35,'#51212b','center',1)}
+ signText('Swing',x+148,y+149,35,139,'#fffbea','#143049')}
  if(hot)txt('SPACE',x+125,y+211,13,gold)
  let n=P.hand.length,w=min(179,(W-593)/(n+.085)),h=w*1.374,gap=min(10,(W-599-w*n)/(n-1||1)),arr=[]
  for(let i=0;i<n;i++){
@@ -1394,6 +1454,7 @@ const pixelGlyphs={
 }
 const typeCache={}
 function pixelText(s,x,y,k,col=pale,align='center'){
+ col=printedColor(col)
  let value=s.toUpperCase(),key=value+col
  let a=typeCache[key]??=make(value.length*6-1,7,()=>{
  for(let i=0;i<value.length;i++){
@@ -1474,16 +1535,21 @@ function closeMenu(){if(screen=='reward'&&P.marketTab>=0){leaveStall();return}if
 }
 function chooseMode(k){returnStack.push(screen);selectMode=k;selectWild=true;activeGuide=0;pickHeroes=[0,1];screen='new'}
 function modal(){
+ onPaper=false
+ try{drawMenu()}finally{onPaper=false}
+}
+function drawMenu(){
  let m=W/2,n=H/2
  function panel(w,h,title,closable=true){
  let x=m-w/2,y=n-h/2
- rect(0,0,W,H,'#080c20ad');frame(x,y,w,h,false,true)
+ rect(0,0,W,H,'#171019a8');scrollPanel(x,y,w,h,title)
  if(closable)ico('close',x+w-67,y+20,closeMenu,'',44)
- txt(title,m,y+51,33,pale,'center',1)
- rule(m-w*.34,y+88,w*.68)
+
  return y
  }
  if(screen=='modes'||screen=='golfer'){chooseGolferPanel(panel);return}
+ if(screen=='weather'){conditions(panel);return}
+ if(screen=='encyclopedia'){showBook(panel);return}
  if(screen=='atlas'){wildAtlas(panel);return}
  if(screen=='practiceDone'){practiceDone(panel);return}
  if(screen=='gust'){
@@ -1506,7 +1572,7 @@ function modal(){
  frame(m-549,y-54,1098,groups*81+70,false,true)
  txt('Choose a landing',m,y-25,24,gold,'center',1)
  choices.forEach((o,i)=>{
- let v=screenPos(o.event?o.final:o.points.at(-1)),x=m+((i%4)-(min(4,choices.length-floor(i/4)*4)-1)/2)*261-125,b=y+floor(i/4)*81
+ let v=screenPos(o.final||o.points.at(-1)),x=m+((i%4)-(min(4,choices.length-floor(i/4)*4)-1)/2)*261-125,b=y+floor(i/4)*81
  let hot=btn(x,b,250,69,'',()=>settle(o))
  let hex=runeOutcome(o),color=o.penalty||o.curseHit?'#ff9595':hex?'#f1a1ff':aqua
  txt((i+1)+'   '+category(o)+(hex?'   •   −1 Focus':''),x+125,b+23,hex?16:18,color)
@@ -1520,7 +1586,8 @@ function modal(){
  txt((S.practice?'Practice':courseName())+'   •   '+course[0],m,y+117,19,gold)
  btn(m-232,y+156,464,62,returnStack.at(-1)=='end'?'View results':'Resume',closeMenu,true,23)
  for(let [i,k] of ['How to play','Scorecard','Deck & gear','Local records'].entries())btn(m-232+(i%2)*239,y+239+floor(i/2)*71,225,57,k,()=>openMenu(['help','score','deck','records'][i]))
- btn(m-232,y+387,464,56,'Practice Wildwood   •   Pick a hole',()=>openMenu('atlas'),false,18,'P')
+ btn(m-232,y+387,225,56,'Practice Wildwood',()=>openMenu('atlas'),false,18,'P')
+ btn(m+7,y+387,225,56,'Encyclopedia',openBook,false,18,'I')
  if(S.practice){
  btn(m-232,y+462,464,59,practiceExitName(),leavePractice,true,20)
  itemArt(map.emblem,m,y+613,113)
@@ -1550,8 +1617,8 @@ function modal(){
  ['Aim your shot','Aim on a reachable green to shorten your shot. Press R for the pin or F for full carry.','Drag or use ← / → to turn. Scroll to scout, Home to return, M for the map.'],
  ['Build a spell','Click cards or use 1–8. The number under the flame is the Focus cost.','Z undoes a spell. Focus refills each stroke. Exiled spells return next hole.'],
  ['Pick a club','Q / E changes type. Press B to equip a club or pick a ball before your first card.','Space swings. Within 4 yd, take one automatic putt. Elsewhere on the green, take two.'],
- ['Read the ground','Sand and rough reduce range and precision. Try a wedge or a terrain card.','Water costs a stroke and the ball. An empty bag gets a new Ivory. Out of bounds costs a stroke.'],
- ['Plan for hazards','Hover to inspect hazards. Inside a purple rune’s 20 yd circle, start with 1 less Focus.','Landing odds include obstacles. Space speeds up the walk to the ball.'],
+ ['Read the ground','Rough costs 20% carry and adds 20% spread. Sand costs 40% and adds 40%.','Water costs a stroke and the ball. An empty bag gets a new Ivory. Out of bounds costs a stroke.'],
+ ['Wind and roll','Check the wind arrow for drift. The wind holds for the hole. Allow 0–8 yd of roll.','Hover over hazards for tips. Press I for your Encyclopedia and Space to walk faster.'],
  ['Make the cut','Stay at or below the daily cut. Press P on the course to practice any Wildwood hole.','In town, click a destination or use WASD and press E to interact.']
  ].forEach(([a,b,d],i)=>{
  let v=y+120+i*101;txt(a,m-382,v,21,gold,'left',1);txt(b,m-382,v+30,18,pale,'left',0,500);txt(d,m-382,v+55,18,fog,'left',0,500)
@@ -1563,7 +1630,7 @@ function modal(){
  ;['Course','Local rule', 'Par',opp?'P1':'Score',opp?'P2':'Cut'].forEach((a,i)=>txt(a,m+[-394,-153,145,255,365][i],y+174,17,gold,i<2?'left':'center'))
  courses.forEach(([name,,,par],i)=>{
  let u=y+215+40*i
- if(S.hole==i)box(m-425,u-18,850,36,'#423e58',6)
+ if(S.hole==i)box(m-425,u-18,850,36,'#d79a4466',6)
  txt(i+1+'    '+name,m-394,u,18,i==S.hole?aqua:pale,'left')
  txt(i===4&&P.guide===1?'Finch blocks water skips':S.wild?wildLayouts[i].rule:holesGuide[i],m-153,u,16,i===S.hole?cream:fog,'left',0,500)
  txt(par,m+145,u,18,fog)
@@ -1695,8 +1762,7 @@ function notice(x,y,defaultText=''){
 }
 function counter(title){
  let m=W/2,x=m-534,y=H/2-377
- frame(x,y,1068,754,false,true)
- txt(title,m,y+55,34,pale,'center',1)
+ scrollPanel(x,y,1068,754,title,527)
  icon('coin',x+897,y+53,33);txt(P.gold,x+971,y+53,23,gold,'right')
  ico('close',x+991,y+30,leaveStall,'Back',45)
  rule(x+35,y+100,998)
@@ -1728,7 +1794,7 @@ function marshal(){
  c.save();if(used)c.globalAlpha=.38
  cardDraw({id},u-w/2,y+506-w*1.374,w,w*1.374,hot)
  c.restore()
- if(used){box(u-70,y+352,140,39,'#141831ee',6);txt('Sold',u,y+371,18,gold)}
+ if(used){box(u-70,y+352,140,39,'#ffedbbee',6);txt('Sold',u,y+371,18,gold)}
  })
  if(P.deck.some(canImprove))btn(mid-249,y+535,236,58,'Upgrade a card',()=>openMenu('upgrade'),false,20)
  btn(mid+13,y+535,236,58,'Take 30 gold',()=>claim(()=>P.gold+=30,'30 gold added.'),false,20)
@@ -1950,8 +2016,7 @@ function keeperItem(a,d,j,x,y){
 }
 function keeperDetail(x,y,a){
  let cx=x+163,cards=shelf===3
- box(x,y,326,540,'#101427',10)
- box(x+2,y+2,322,536,'#4f4251',8);box(x+4,y+4,318,532,grad(0,y,0,y+532,['#29243a','#11162c']),7)
+ paperTray(x,y,326,540,false,false)
  if(!a)return
  const title=cards?spells[a.id][1]+' Focus':shelf==2?'Tournament relic':rarities[a.tier]+(shelf?'   •   '+clubs[a.kind]:' ball')
  let col=cards?aqua:shelf===2?'#efbfff':rColor[a.tier]
@@ -1982,11 +2047,11 @@ function keeperDetail(x,y,a){
 }
 function catalog(){
  const m=W/2,x=m-631,y=H/2-397
- frame(x,y,1262,794,false,true)
+ scrollPanel(x,y,1262,794,'Pro Shop',446)
  keeperPortrait(x+70,y+55)
- txt('Pro Shop',x+122,y+41,30,pale,'left',1)
+ txt('Keeper’s stock',x+122,y+40,24,pale,'left',1)
  txt('Hole '+(S.hole+1)+'   •   '+course[0],x+123,y+73,17,gold,'left')
- txt('New stock after each hole',m,y+54,18,fog)
+
  icon('coin',x+1059,y+53,35);txt(P.gold,x+1150,y+54,25,gold,'right')
  ico('close',x+1189,y+30,leaveStall,'Back to the keeper',45)
  rule(x+28,y+103,1206)
@@ -2006,9 +2071,9 @@ function catalog(){
 function swapPanel(m,y){
  buttons=[];rect(0,0,W,H,'#090c20db')
  let q=trade,slots=holder(q)
- frame(m-406,y+179,812,405,false,true)
- txt('Replace a '+(shelf?'club':'ball')+'?',m,y+234,29,cream,'center',1)
- txt('Choose one to give up for '+q.name+' and pay '+q.price+' gold.',m,y+282,18,fog)
+ scrollPanel(m-406,y+179,812,405,'Trade equipment')
+ txt('Replace a '+(shelf?'club':'ball')+'?',m,y+264,21,cream,'center',1)
+ txt('Choose one to give up for '+q.name+' and pay '+q.price+' gold.',m,y+296,17,fog)
  slots.forEach((id,i)=>{
  let u=m-240+240*i,it=(shelf?clubBook:ballBook)[id]
  btn(u-109,y+321,218,141,'',()=>buyStock(q,i),false)
@@ -2284,7 +2349,7 @@ function advanceScene(dt){
  let at=walkPosition()
  trackPoint(at,clamp(sx,2.6,4.4))
  if(j.cap&&j.puff<0&&at.d+1e-7>=j.trigger){
- j.puff=j.t;tone(175,.41,0,'sine',.05,580)
+ discover('spore');j.puff=j.t;tone(175,.41,0,'sine',.05,580)
  }
  if(j.puff>=0&&j.t-j.puff<1.1)trackPoint(at,4.7)
  if(floor(old*4)!=floor(j.t*4)&&j.t<j.len)tone(98,.055,0,'triangle',.035,46)
@@ -2729,17 +2794,12 @@ const holesGuide=[
  'Start with five curses',
  'Skip once over water for free',
  'Free spell on alternate turns',
- 'Wind reverses after each shot',
+ 'Watch for the gopher',
  'Pick from mirrored landings',
  'Golem toss over the moat'
 ]
 function bellTurn(){return S.hole==5&&(P.shotsTaken||0)%2==0}
 function firstSpell(){return !P.spent.length&&!P.exile.some(v=>v.used)}
-function gustSpeed(distance=210){
- // The jungle crosswind acts for less time on a chip than on a tee shot.
- let drift=S.wild?clamp(round(12*distance/210),1,12):12
- return S.hole!=6?0:((P.shotsTaken||0)%2?-1:1)*drift
-}
 function crystalAt(q){return S.hole==1&&features.some(e=>e.type=='springwell'&&dist(e,q)<=e.r)}
 function specialRows(ls){
  switch(S.hole){
@@ -2747,10 +2807,7 @@ function specialRows(ls){
  case 3:ls.push(['Witch’s hex','5 curses for this hole','#eeb6ff']);break
  case 4:ls.push(['Skipping stones',P.guide==1?'Finch blocks water skips':'1 free water skip',aqua]);break
  case 5:ls.push(['Abbey bells',bellTurn()?(firstSpell()?'First spell is free':'Free spell used'):'Bell rings next turn',gold]);break
- case 6:{
- let wind=gustSpeed(stats().travel)
- ls.push([S.wild?'Jungle wind':'Ridge wind',wind>0?wind+' yd east   ››':'‹‹   '+abs(wind)+' yd west',aqua]);break
- }
+ case 6:if(S.wild)ls.push(['Geyser',sprayAt(courseTime)?'Erupting now':'Erupts in '+ceil(12-courseTime%15)+' sec',aqua]);break
  case 7:ls.push(['Reflection','Pick a mirrored landing','#c8b5ff']);break
  }
 }
@@ -2782,10 +2839,11 @@ function openTee(){
  else if(S.hole==1)toast('Finish a shot inside a quartz pool to gain 1 Focus next turn.',3.4)
  else if(S.hole==4&&P.guide!=1)toast('Skip once across the river for free on every shot.',3.2)
  else if(S.hole==5)toast('The abbey bell makes your first spell free every other turn.',3.5)
- else if(S.hole==6)toast('The wind blows east first, then reverses after each shot.',3.5)
+ else if(S.hole==6&&S.wild)toast('The geyser erupts for three seconds every fifteen seconds.',3.5)
  else if(S.hole==7)toast('Each shot has a reflection. Choose which landing to keep.',3.4)
 }
 function startTee(){
+ if(P.introPending)discover('cave')
  if(!assets.length){P.introPending=false;return}
  if(P.introPending){
  let e=features.find(f=>f.type=='cave')
@@ -2796,7 +2854,7 @@ function startTee(){
 }
 function mirrorShot(st){
  let a=nextRand()*TAU,d=sqrt(nextRand()),x=d*cos(a),y=d*sin(a)
- return [landing(st,x,y,nextRand(),nextRand()),landing(st,-x,-y,nextRand(),nextRand())]
+ return [landing(st,x,y,nextRand(),nextRand(),nextRand()),landing(st,-x,-y,nextRand(),nextRand(),nextRand())]
 }
 
 function quartzWell(e){
@@ -2998,7 +3056,7 @@ function ambientWorld(){
  c.globalAlpha=1
  }
  if(i==6){
- let east=Math.sign(gustSpeed())
+ let east=Math.sign(windVector().x)||1
  for(let j=0;j<2;j++){
  let x=500+(j?39:-99),y=ty-(j?477:105)-31
  for(let k=0;k<21;k++){
@@ -3021,9 +3079,10 @@ function weather(){
  }
  }
  if(i==6){
+ const w=windVector()
  for(let k=0;k<117;k++){
- let x=((k*.631272+clock*(.064+.012*(k%5)))*W)%W,y=(k*71+clock*(28+4*(k%9)))%H
- rect(gustSpeed()>0?x:W-x,y,k%4==0?6:2,2,k%3?'#e6f7ff8c':'#fefefe55')
+ let x=(k*.631272*W+clock*w.x*(6+k%5))%W,y=(k*71+clock*(19+w.y*6))%H
+ rect((x+W)%W,(y+H)%H,k%4==0?6:2,2,k%3?'#e6f7ff8c':'#fefefe55')
  }
  }
 }
@@ -3085,7 +3144,7 @@ const wildLayouts=[
   props:[['vinearch',-154,113,65],['pillar',-193,116,24],['pillar',-118,115,21],['lilac',-178,155,62],['maple',49,143,70],['lilac',67,283,68],['maple',-121,357,65],['amaranth',-79,561,68],['fire',52,413,14],['fire',112,413,14]],
   falls:[[-135,463,59],[60,190,43]],bell:[-154,113],trail:[[-11,-21],[-38,0],[-89,23],[-122,59],[-137,93],[-101,154],[-52,182],[-51,217]]},
  // Day 3. The rainforest and the sunken palace.
- {name:'Jungle Bend',par:5,emblem:'palm',rule:'Crosswind reverses each shot',hint:'Read the wind before crossing the jet.',
+ {name:'Jungle Bend',par:5,emblem:'palm',rule:'Time the geyser',hint:'Read the wind before crossing the jet.',
   len:503,line:[0,-32,-20,7,29,34,6,-40,-77],w:46,profile:[.81,.86,.87,.97,1.22,1.24,.79,.89,.9],
   sand:[[25,132,17,27,.42],[-108,472,13,19,.52],[-43,473,13,21,-.37]],
   ponds:[[-86,194,24,21,.2],[124,159,18,25,.1]],banks:[[179,.14,10,-12,-98,132]],bridges:['wood'],
@@ -3435,15 +3494,16 @@ function wildAir(){
  if(bellTurn())ring(x,y+10,15+(clock%1)*10,9+(clock%1)*8,'#fff1949f',null,1)
  }
  if(S.hole==6)for(let [pic,u,s] of map.props)if(pic=='banner'){
- let dx=Math.sign(gustSpeed())
+ let dx=Math.sign(windVector().x)||1
  for(let k=0;k<23;k++)rect(500+u+dx*k,tee.y-s-33+sin(k*.36-4*clock),1,6-k*.21,k%4?'#cf3e21':'#fada94')
  }
 }
 function wildWeather(){
  if(overview)return
+ const breeze=windVector()
  for(let [x,y,h,r] of leafDrift){
- let wind=S.hole==6?Math.sign(gustSpeed())*(((clock*r*33)%103)-52):0
- let p=screenPos({x:x+wind+5*cos(clock*r+h),y:y+6*sin(clock*r+h)})
+ const phase=((clock*r*.24+h)%1)-.5
+ let p=screenPos({x:x+phase*breeze.x*5+5*cos(clock*r+h),y:y+phase*breeze.y*5+6*sin(clock*r+h)})
  if(p.x<0||p.x>W||p.y<0||p.y>H)continue
  let l=sin(clock*1.45+h)
  if(l<-.26)continue
@@ -3482,7 +3542,7 @@ function wildAtlas(panel){
  pixelText(chapters[j],l+189,y+169,2,hues[j])
  for(let k=0;k<3;k++){
  let i=j*3+k,a=wildLayouts[i],t=y+195+178*k,hot=zone(l,t,378,166,()=>tryHole(i))
- frame(l,t,378,166,hot)
+ paperTray(l,t,378,166,hot,false)
  let bw=106,bh=148
  box(l+8,t+8,bw+3,bh+2,hot?'#ffe59c':'#9c7747',5)
  if(assets[34]){
@@ -3525,7 +3585,7 @@ function hazardKey(){
   waterSpots.push({x:u+500,y:bank(r,u),r:r[2]+3})
  }
  if(waterSpots.length)ls.push(['waterfall','Water','Lose the ball and take +1',waterSpots])
- if(map.sand.length)ls.push(['bunker','Sand','A wedge loses less range',focuses(map.sand)])
+ if(map.sand.length)ls.push(['bunker','Sand','−40% carry, +40% spread',focuses(map.sand)])
  for(let type of new Set(features.map(e=>e.type))){
  let item={
  rune:['cursedStone','Cursed rune','−1 Focus within 20 yd'],
@@ -3744,6 +3804,8 @@ function confirmHero(){
  newGame(selectMode,activeGuide,selectWild,-1,pickHeroes)
 }
 function titleKey(k){
+ if(screen=='encyclopedia'&&bookKey(k))return
+ if(screen=='title'&&k=='i'){openBook();return}
  if(k=='escape'){if(screen!='title')closeMenu();return}
  const ok=k=='enter'||k==' '
  if(screen=='title'){
@@ -3786,6 +3848,7 @@ function renderTitle(){
   }else btn(m-193,yy,386,78,'New round',()=>openMenu('modes'),true,31)
   btn(m+(saved?-85:-176),yy+99,170,56,'Practice',()=>pickGolfer(true),false,20)
   btn(m+(saved?97:6),yy+99,170,56,'How to play',()=>openMenu('help'),false,20)
+  btn(32,H-88,208,54,'Encyclopedia',openBook,false,19,'I')
   ico(audioOn?'sound':'mute',W-84,H-86,()=>{audioOn=!audioOn;storeData('sound',audioOn);tone(510)},audioOn?'Mute':'Sound on')
  }else modal()
  canvas.style.cursor=hover||'default'
@@ -3898,6 +3961,398 @@ function toggleApproach(){
  checkpoint();tone(485,.11)
 }
 
+// Wind has its own random stream. Club, card and wager choices therefore do
+// not change the weather on later holes, even on a daily challenge.
+const bearings=['E','ENE','NE','NNE','N','NNW','NW','WNW','W','WSW','SW','SSW','S','SSE','SE','ESE']
+function drawWind(hole,random){
+ const roll=random()
+ const [lo,hi]=roll<.5?[0,4]:roll<.8?[5,8]:roll<.95?[9,12]:[13,20]
+ const mph=lo+floor(random()*(hi-lo+1))
+ const bearing=floor(random()*16)
+ return {hole,mph,bearing}
+}
+function setHoleWind(state){
+ if(state.wind?.hole===state.hole)return
+ state.climate??=state.mode===1?Number(state.date.replaceAll('-','')):state.seed
+ const random=rng(state.climate^Math.imul(state.hole+3,0x9e3779b1))
+ random();random()
+ state.wind=drawWind(state.hole,random)
+}
+function windVector(w=S.wind){
+ const a=w.bearing*TAU/16
+ return {x:w.mph*cos(a),y:-w.mph*sin(a)}
+}
+function windDrift(travel,k){
+ // A full 210 yd drive drifts about one yard per mph. The high clubs
+ // hang in the air longer relative to their distance. Chips stay short.
+ const w=windVector(),exposure=pow(travel/210,1.12)*[1,1.09,1.18][k]
+ return {x:w.x*exposure,y:w.y*exposure}
+}
+function airPoint(a,b,t,bend,scale=1){
+ const curve=t*(1-t)*scale
+ return {x:a.x+t*(b.x-a.x)-bend.x*curve,y:a.y+t*(b.y-a.y)-bend.y*curve}
+}
+function windGauge(st){
+ const w=S.wind,dx=W-534,y=24,x=dx+42,v=y+40
+ const dir=w.mph?bearings[w.bearing]:'Calm'
+ const amount=hypot(st.drift.x,st.drift.y)
+ const col=w.mph>=13?'#ff946d':w.mph>=9?'#ffcd6a':'#9eecff'
+ frame(dx,y,180,80,false,true)
+ ring(x,v,26,26,'#996839','#121e30',2)
+ ring(x,v,23,23,'#f3c98255',null,1)
+ for(let i=0;i<16;i++){
+  let a=i*TAU/16
+  dot(x+cos(a)*22-1,v+sin(a)*22-1,i%4?'#ae9877':'#ffe8a7',i%4?1:3)
+ }
+ if(w.mph){
+  c.save();c.translate(x,v);c.rotate(-w.bearing*TAU/16)
+  poly([-18,-4,1,-4,0,-10,20,0,0,10,1,4,-18,4,-12,0],col)
+  poly([-18,4,1,4,0,10,20,0,-12,0],'#32394f65')
+  c.restore()
+ }else ring(x,v,7,7,col,null,3)
+ txt(w.mph+' MPH',dx+82,y+27,19,cream,'left',1)
+ txt(w.mph?dir+'  '+amount.toFixed(1)+' yd':dir,dx+82,y+53,15,col,'left')
+ zone(dx,y,180,80,()=>openMenu('weather'),w.mph?'Wind blows '+dir+' • '+amount.toFixed(1)+' yd drift for this shot':'Calm air for this hole')
+}
+function conditions(panel){
+ const y=panel(914,705,'Playing conditions'),x=W/2,st=stats()
+ const w=S.wind
+ txt(course[0]+'     •     '+(w.mph?w.mph+' MPH toward '+bearings[w.bearing]:'Calm')+'     •     '+hypot(st.drift.x,st.drift.y).toFixed(1)+' yd drift',x,y+128,23,gold,'center',1)
+ txt('The wind holds for the hole. The arrow points where the ball drifts.',x,y+170,19)
+ txt('The aiming ring shows impact. A ball that lands clear can roll 0–8 yards.',x,y+202,18,fog)
+ rule(x-383,y+238,766)
+ for(let [i,row] of [['LIE','CARRY','SPREAD'],['Tee box','Normal','Normal'],['Fairway','Normal','Normal'],['Rough','−20%','+20%'],['Sand bunker','−40%','+40%']].entries()){
+  const yy=y+279+45*i
+  if(i&&st.l==['','Tee','Fairway','Rough','Sand'][i])box(x-350,yy-19,700,38,'#ba812531',6)
+  for(let j=0;j<3;j++)txt(row[j],x+[-310,12,233][j],yy,i?20:17,i?pale:gold,j?'center':'left',1)
+ }
+ rule(x-383,y+496,766)
+ txt('Cards and equipment that ignore a lie remove both of its penalties.',x,y+533,18,fog)
+ btn(x-117,y+588,234,63,'OK',closeMenu,true,23)
+}
+
+// Cut paper, curled edges and painted signs are drawn at layout size. Cached
+// sheets avoid repainting the paper grain while a character animates.
+let onPaper=false
+const bookInk='#49291b',bookRed='#902d1e',bookTeal='#115765'
+function printedColor(col){
+ if(!onPaper)return col
+ if(col===gold||col==='#ffc178'||col==='#ffb69c'||col==='#e2b8a7')return bookRed
+ if(col===fog||col==='#8891ae')return '#67442a'
+ if(col===aqua||col==='#99e4d0'||col==='#83eaca')return bookTeal
+ if(['#f0bcff','#efbfff','#f2b5ff','#d7adff'].includes(col))return '#743771'
+ if(col==='#b6ee80'||col==='#83eaca')return '#2a6134'
+ if(col===pale||col===cream||col==='#ffe079')return bookInk
+ if(rColor.includes(col))return ['#5f422b','#2b5a41','#723273','#924816'][rColor.indexOf(col)]
+ return col
+}
+function signText(value,x,y,size,maxWidth,fill='#fffcdf',edge='#542019',italic=false){
+ c.save();c.translate(round(x),round(y))
+ c.textBaseline='middle';c.textAlign='center';c.lineJoin='round'
+ c.font=(italic?'italic ':'')+'900 '+size+'px "Arial Black","Avenir Next","Trebuchet MS",Arial,sans-serif'
+ let scale=min(1,maxWidth/max(1,c.measureText(value).width))
+ c.scale(scale,1)
+ c.lineWidth=max(2,size*.128);c.strokeStyle=edge
+ c.strokeText(value,0,2);c.strokeText(value,0,0)
+ c.fillStyle=fill;c.fillText(value,0,0)
+ c.restore()
+}
+function paperHeading(value,x,y,size,maxWidth=1000,align='left',col=bookRed){
+ c.save();c.fillStyle=col;c.textAlign=align;c.textBaseline='middle'
+ c.font='italic 900 '+size+'px "Avenir Next","Trebuchet MS",Arial,sans-serif'
+ c.fillText(value,x,y,maxWidth);c.restore()
+}
+function paintedButton(x,y,w,h,hot,primary,red=false){
+ let a=primary?['#aeebff','#57c0ec','#2788c0','#17669b','#103756']:['#8fc6cf','#478ca2','#2c687f','#214860','#132c40']
+ if(red)a=['#ffb373','#e4613f','#b23326','#8a211b','#571812']
+ c.save();c.translate(round(x),round(y)+(hot?-1:0))
+ const fold=min(6,h*.086),r=min(w*.035,9,h*.14)
+ function chip(p,offset){
+  c.beginPath();c.moveTo(p,p)
+  c.quadraticCurveTo(w*.22,p+fold,w*.37,p+fold*.8)
+  c.lineTo(w*.38,p+fold*.8+r*.62);c.lineTo(w*.40,p+fold*.8)
+  c.quadraticCurveTo(w*.72,p+fold,w-p,p)
+  c.lineTo(w-p-1,h*.26);c.lineTo(w-p-r*.9,h*.32);c.lineTo(w-p-1,h*.33)
+  c.lineTo(w-p-1,h*.69);c.quadraticCurveTo(w-p-r*1.5,h*.72,w-p-1,h*.80)
+  c.lineTo(w-p,h-p+offset)
+  c.quadraticCurveTo(w*.65,h-fold-p+offset,w*.28,h-fold*.83-p+offset)
+  c.lineTo(w*.257,h-p-fold*1.42+offset);c.lineTo(w*.25,h-p-fold*.8+offset)
+  c.lineTo(p,h-p+offset);c.lineTo(p+2,h*.53)
+  c.lineTo(p+r,h*.48);c.lineTo(p+2,h*.46);c.closePath()
+ }
+ chip(-1,4);c.fillStyle='#361d18';c.lineJoin='round';c.lineWidth=2;c.strokeStyle='#271517';c.stroke();c.fill()
+ chip(0,3);c.fillStyle=a[4];c.fill()
+ chip(0,0);c.fillStyle=hot?'#fff9be':a[0];c.fill()
+ chip(2,0);c.fillStyle=grad(0,0,0,h,[a[1],a[2],a[3]]);c.fill();c.clip()
+ poly([0,0,w,0,w*.91,h*.18,w*.99,h*.15,w*.89,h*.24,w*.29,h*.18,w*.23,h*.23,0,h*.16],'#ffffff22')
+ poly([0,h*.59,w*.16,h*.73,w*.10,h*.72,w*.15,h*.78,w*.87,h*.82,w,h*.7,w,h,0,h],'#12233533')
+ for(let j of [.12,.71,.84])rect(w*j,h*(j<.6?.18:.74),min(24,w*.07),2,'#f0fcff2e')
+ if(primary&&w>=146)for(let u of [14,w-14]){dia(u,h*.5,4,'#103856');dia(u,h*.5-1,3,'#ffe1a1')}
+ if(hot)rect(0,0,w,h,'#ffffe021')
+ c.restore()
+}
+function sheetBody(w,h){
+ let noise=rng((w*913+h)*53)
+ c.save();c.translate(36,32)
+ function outline(){
+  c.beginPath();c.moveTo(1,17);c.lineTo(w-1,17)
+  c.lineTo(w-7,h*.19);c.quadraticCurveTo(w-26,h*.208,w-6,h*.23)
+  c.lineTo(w-2,h*.48);c.lineTo(w-19,h*.49);c.lineTo(w-2,h*.493)
+  c.lineTo(w-8,h*.67);c.lineTo(w-3,h*.77);c.quadraticCurveTo(w-25,h*.79,w-7,h*.81)
+  c.lineTo(w-3,h-17);c.lineTo(6,h-17)
+  c.lineTo(7,h*.85);c.lineTo(21,h*.843);c.lineTo(6,h*.835)
+  c.lineTo(8,h*.68);c.quadraticCurveTo(26,h*.66,6,h*.635)
+  c.lineTo(3,h*.42);c.lineTo(13,h*.411);c.lineTo(2,h*.41)
+  c.lineTo(9,h*.23);c.quadraticCurveTo(28,h*.201,4,h*.18)
+  c.closePath()
+ }
+ c.save();c.translate(0,9);outline();c.fillStyle='#180e13ae';c.lineWidth=12;c.lineJoin='round';c.strokeStyle='#24131593';c.stroke();c.fill();c.restore()
+ outline();c.fillStyle=grad(0,15,0,h-15,['#9e6831','#e7bd71','#f4d59a','#f8dda7','#f6dcaa','#edc981','#985e32'])
+ c.strokeStyle='#402518';c.lineWidth=6;c.lineJoin='round';c.stroke();c.fill()
+ c.save();c.clip()
+ c.strokeStyle='#fff1b79e';c.lineWidth=8;c.stroke()
+ c.fillStyle=grad(0,0,w,0,['#7e481e33','#da893805','#fff6cd32','#deb86904','#87451e33'])
+ c.fillRect(0,0,w,h)
+ for(let j=0;j<650;j++){
+  let x=noise()*w,y=noise()*h,size=1+noise()*4
+  oval(x,y,size,.67*size,noise()<.5?'#9656220d':'#ffffff19')
+ }
+ for(let j=0;j<74;j++){
+  let x=noise()*w,y=(noise()>.5?h-31-noise()*36:31+noise()*45)
+  oval(x,y,noise()*7+1,noise()*2+1,'#7c491523')
+ }
+ for(let j=0;j<38;j++){
+  let x=noise()<.5?noise()*25:w-noise()*25,y=noise()*h
+  oval(x,y,noise()*11,noise()*5,'#7b411526')
+ }
+ c.restore()
+ for(let bottom of [false,true]){
+  c.save();if(bottom){c.translate(0,h);c.scale(1,-1)}
+  c.beginPath();c.moveTo(-19,37)
+  c.quadraticCurveTo(-13,-4,9,0)
+  c.quadraticCurveTo(w*.49,10,w-9,0)
+  c.quadraticCurveTo(w+12,-5,w+20,37)
+  c.quadraticCurveTo(w*.52,22,-19,37)
+  c.closePath();c.fillStyle=grad(0,0,0,37,bottom?['#654121','#946336','#c99750','#ffe192']:['#ffdc89','#bc8343','#815833','#563317'])
+  c.strokeStyle='#472416';c.lineWidth=4;c.stroke();c.fill()
+  c.beginPath();c.moveTo(-11,31);c.quadraticCurveTo(-7,5,7,5);c.quadraticCurveTo(w*.52,14,w-8,5);c.quadraticCurveTo(w+6,6,w+12,29)
+  c.strokeStyle='#fff3ac62';c.lineWidth=3;c.stroke()
+  for(let i=0;i<18;i++)rect(noise()*w,10+noise()*13,noise()*28+6,2,'#643a2230')
+  c.restore()
+ }
+ c.restore()
+}
+const paperSheets=new Map()
+function scrollPanel(x,y,w,h,title,cap=0){
+ const id=w+'/'+h
+ if(!paperSheets.has(id)){
+  if(paperSheets.size>=5)paperSheets.delete(paperSheets.keys().next().value)
+  paperSheets.set(id,make(w+72,h+64,()=>sheetBody(w,h)))
+ }
+ c.drawImage(paperSheets.get(id),round(x-36),round(y-32))
+ onPaper=true
+ let m=x+w/2,bw=min(cap||w-168,max(360,title.length*19+100,w*.47)),bh=80
+ c.save();c.translate(round(m-bw/2),round(y-8))
+ poly([-32,22,25,25,22,76,-38,80,-23,53],'#691b18')
+ poly([bw+32,22,bw-25,25,bw-22,76,bw+38,80,bw+23,53],'#691b18')
+ function path(){
+  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(bw*.35,8,bw*.69,4)
+  c.quadraticCurveTo(bw*.705,16,bw*.72,4);c.lineTo(bw,0);c.lineTo(bw-4,19)
+  c.quadraticCurveTo(bw-21,24,bw-6,37);c.lineTo(bw-9,bh)
+  c.quadraticCurveTo(bw*.5,bh-12,11,bh)
+  c.lineTo(5,50);c.lineTo(16,46);c.lineTo(4,45);c.closePath()
+ }
+ c.save();c.translate(0,6);path();c.fillStyle='#5a210f80';c.fill();c.restore()
+ path();c.strokeStyle='#481713';c.lineWidth=4;c.lineJoin='round';c.stroke()
+ c.fillStyle=grad(0,0,0,bh,['#ce4a31','#ad2f22','#941f1b','#721c1b']);c.fill()
+ c.clip();poly([0,0,bw,1,bw*.91,12,39,9,10,21],'#ff957650')
+ poly([3,52,bw*.32,61,bw*.28,57,bw-5,65,bw,bh,0,bh],'#58161444')
+ for(let side of [20,bw-20]){
+  dia(side,38,6,'#53201a');dia(side,37,4,'#f4bf60');dia(side-1,36,2,'#ffecae')
+ }
+ signText(title.toUpperCase(),bw/2,40,34,bw-72,'#fff6dd','#60181b')
+ c.restore()
+}
+function paperTray(x,y,w,h,hot,active){
+ const color=active?'#9b3a21':hot?'#835127':'#bc8e50'
+ box(x,y+2,w,h,'#65361229',8)
+ box(x,y,w,h,color,8)
+ box(x+2,y+2,w-4,h-4,active?'#ffefa9':hot?'#fff1b7':'#ffedbf',7)
+ box(x+4,y+4,w-8,h-8,grad(0,y,0,y+h,active?['#ffedaf','#f2bf60']:hot?['#fff5ce','#f2d192']:['#ecd099','#e7c18a']),6)
+ if(active){rect(x+5,y+9,3,h-18,'#a83820');dia(x+6,y+h*.5,6,'#a83820')}
+}
+
+// The Encyclopedia belongs to the local player, independent of the current
+// tournament. Entries are written by encounters, never by landing forecasts.
+const specimens=[
+ ['burrow','Gopher','gopher5','He watched one tournament and decided he could do a better job with his paws.','Sends the ball back 25–40 yd.','Leave room around the burrow for your roll.'],
+ ['rune','Cursed rune','cursedStone','The letters are easy to read. Remembering what you meant to cast is the hard part.','Start within 20 yd and lose 1 Focus for that shot.','Fly over the circle and finish outside it.'],
+ ['golem','Stone golem','toss7','He has slept through six royal visits. A golf ball in the gravel wakes him every time.','Land in his circle for a free throw down the fairway.','The gold diamond on the map marks his target.'],
+ ['spore','Poison mushroom','poisonCap','The cap looks harmless until a boot lands nearby. The cloud smells like yesterday’s stew.','Walk within 7 yd to release its spores.','Next shot has 30% less carry and 30% more spread.'],
+ ['cave','Hollow witch','witch12','She takes a dim view of visitors. She takes an even dimmer view of drivers.','Witches Hollow adds five curses for one hole.','Elsewhere a nearby drive makes the next hand cost 1 more Focus per card.'],
+ ['springwell','Quartz spring','crystal','A clear spring with a soft hum. The water tastes like lightning.','Rest in the blue circle for 1 extra Focus next shot.','A passing shot leaves the spring undisturbed.'],
+ ['spring','Geyser','burst9','Every fifteen seconds the ground has something important to say.','The jet erupts for 3 seconds and deflects a hit 10–15 yd.','Time the crossing for a quiet stretch.'],
+ ['water','Water hazard','waterfall','The fish have started a collection of their own. You are a generous patron.','Water takes your ball and adds a penalty stroke.','A water skip can carry you another 30 yd.'],
+ ['sand','Sand bunker','bunker','The marshal rakes the bunkers each morning. By noon they are full of little round dents.','Sand cuts carry by 40% and widens spread by 40%.','Sand Wedge or Sandglass cancels both penalties.'],
+ ['mosslog','Fallen log','mosslog','The grounds crew calls it a bench. It makes a very poor ramp.','A low shot or a rolling ball can hit the trunk.','An iron or wedge gives you loft to clear it.'],
+ ['amaranth','Violet willow','amaranth','The witch hung a hundred purple ribbons here. The willow grew a thousand more.','The trunk guards the split in Witches Hollow.','Aim down either side of the tree.'],
+ ['lilac','Lilac willow','lilac','A favorite hiding place of the hollow’s gophers, at least until the blossoms fall.','The trunk can cut a low shot short.','Keep the landing pattern clear of its roots.'],
+ ['web','Spinner’s oak','web','A very patient spider has been waiting all season for a hole in one.','The webbed tree catches shots like a solid obstacle.','Missile lets you pass one obstacle.'],
+ ['thorn','Briar ward','dead','A tangle of thorns grows out of an old boundary spell. Even the birds walk around it.','A strike stops the ball and adds a curse.','Starfall can break a ward for the rest of the hole.'],
+ ['obelisk','Abbey obelisk','relic','Nine names are carved on the stone. The tenth space is the exact size of your scorecard.','A hit puts a curse on top of the draw pile.','Clear Path can bypass two obstacles.'],
+ ['queen','Crown sentinel','statue','The queen ordered the guards to hold their ground. That was three centuries ago.','This ward stops a shot and adds a curse.','Use a bypass spell or choose another line.'],
+ ['tor','Granite tor','tor','The tallest stone in a field of shorter stones. A local landmark for unfortunate reasons.','A direct hit stops the ball.','Loft the shot or leave the tor to one side.'],
+ ['granite','River granite','granite','The falls rounded every edge except the one facing the tee.','The rocks can stop a low flight or a roll.','Allow for the wind when you aim past the edge.'],
+ ['crag','Broken crag','crag','A giant once tried to use it as a tee. The top has never been quite the same.','The ledge interrupts a low shot.','Give the rock room on your approach.'],
+ ['pile','Scree pile','pile','Count the stones before and after a round. There is always one more.','A rolling ball stops among the rocks.','Leave space for as much as 8 yd of roll.'],
+ ['great','Great oak','great','Three caddies once linked arms around this trunk. They needed four more caddies.','A wide trunk can block the direct line.','Try an iron or use a bypass spell.'],
+ ['broad','Broadleaf','broad','Its shade attracts every spectator in the valley, including the ones with terrible advice.','A strike ends the flight at the tree.','Watch the obstacle odds as you change your aim.'],
+ ['will','River willow','will','The tips of its branches have been fishing longer than the keeper has.','Low shots can strike the trunk.','Choose a line that misses the tree and the bank.'],
+ ['dead','Hollow snag','dead','It lost its leaves years ago. It has yet to lose an argument with a golf ball.','This snag stops a shot without adding a curse.','Look for a glowing ring to tell a ward from a snag.'],
+ ['pine7','Ridge pine','pine7','An old pine with a very good view of the next tee and a very poor sense of courtesy.','High branches can intercept a low drive.','Use the projected odds to find a clear line.'],
+ ['old','Elder tree','old','Nobody agrees on its age. Everybody agrees it was closer to the rough last year.','The trunk can block a low shot.','Check each reflected landing before choosing.'],
+ ['firgreen','Pass fir','firgreen','The oldest fir in the pass has seen a thousand drives and stopped a fair few of them.','A direct strike ends your flight early.','Aim around the tree or over it with a lofted club.'],
+ ['fig','Strangler fig','fig','Vines have swallowed the old course markers. The marshal keeps putting up new ones.','The jungle canopy can interrupt a drive.','A higher shot helps clear the tree.']
+]
+let journal=read('encyclopedia',{}),bookPage=-1,bookNews=[],newsUntil=0
+if(!journal||typeof journal!=='object'||Array.isArray(journal))journal={}
+const seenPage=i=>!!journal[specimens[i][0]]
+const seenCount=()=>specimens.filter(([id])=>journal[id]).length
+function discover(id){
+ const i=specimens.findIndex(s=>s[0]===id)
+ if(i<0||seenPage(i))return
+ journal[id]={course:course[0],hole:S.hole,wild:!!S.wild,order:seenCount()+1}
+ storeData('encyclopedia',journal)
+ bookNews.push(i)
+}
+function recordLie(o){
+ if(o.skipped||o.label=='Water')discover('water')
+ if(o.event)discover(o.event.type)
+ if(o.quartz)discover('springwell')
+ if(P.spores)discover('spore')
+ if(!o.penalty&&lie(o.q)=='Sand')discover('sand')
+ if(!o.penalty&&withinRune(o.q))discover('rune')
+ for(let idx of [o.block,...o.broken,...(o.bypassed||[])])if(trees[idx])discover(trees[idx].pic)
+}
+function openBook(){
+ bookPage=specimens.reduce((latest,[id],i)=>journal[id]&&(latest<0||journal[id].order>journal[specimens[latest][0]].order)?i:latest,-1)
+ openMenu('encyclopedia')
+}
+function bookBadge(){
+ const x=round(350+(W/2-175-350-168)/2)
+ btn(x,27,168,54,'Encyclopedia',openBook,false,17,'Obstacle discoveries   •   I')
+ if(!bookNews.length||flight||screen||overview)return
+ if(!newsUntil)newsUntil=clock+3.7
+ if(clock>newsUntil){bookNews.shift();newsUntil=0;return}
+ let i=bookNews[0],w=260,y=122
+ box(W/2-w/2,y,w,49,'#23130bea',8)
+ bookImage(specimens[i][0],specimens[i][2],W/2-104,y+24,37)
+ txt('Added to Encyclopedia',W/2+12,y+14,13,gold)
+ txt(specimens[i][1],W/2+12,y+33,16,pale,'center',1)
+ zone(W/2-w/2,y,w,49,()=>{openBook();bookPage=i;bookNews.shift();newsUntil=0})
+}
+function turnPage(delta){
+ if(!seenCount())return
+ let i=bookPage<0&&delta<0?0:bookPage
+ do{i=(i+delta+specimens.length)%specimens.length}while(!seenPage(i)&&i!==bookPage)
+ bookPage=i;tone(288,.07)
+}
+function bookKey(k){
+ if(k=='i'||k=='escape'){if(bookPage>=0&&k=='escape')bookPage=-1;else closeMenu();return true}
+ if(k=='arrowleft'||k=='arrowright'){
+  if(seenCount())turnPage(k=='arrowright'?1:-1)
+  return true
+ }
+ if(k=='enter'||k==' '){if(bookPage<0&&seenCount())turnPage(1);else closeMenu();return true}
+ return false
+}
+function bookImage(id,pic,x,y,w){
+ if(pic=='bunker'){
+  c.save();c.translate(x,y);c.rotate(-.42)
+  for(let [k,col] of [[1,'#392a1a'],[.94,'#8f562a'],[.84,'#f2bd6b'],[.73,'#ffe098']]){
+   oval(-w*.18,0,w*.28*k,w*.25*k,col);oval(w*.17,w*.046,w*.29*k,w*.20*k,col)
+  }
+  for(let i=0;i<36;i++)dot(w*.28*sin(i*13),w*.115*cos(i*7),i%3?'#bd8039':'#ffffc1',w*.014)
+  c.restore()
+ }else if(w<100)itemArt(pic,x,y,w)
+ else{
+  if(id=='rune'||id=='springwell')glow(x,y,145,id=='rune'?'#a741ffed':'#59fff7eb')
+  c.save();c.shadowColor='#2611278c';c.shadowOffsetY=7;c.shadowBlur=8
+  itemArt(pic,x,y,w)
+  c.restore()
+ }
+}
+function specimenPrint(i,x,y){
+ let [id,,pic]=specimens[i],rec=journal[id],im=assets[25+rec.hole]
+ c.save();c.translate(x,y);c.rotate(-.053)
+ rect(-175,-167,355,355,'#55260f60')
+ rect(-181,-181,362,362,'#b88043')
+ rect(-179,-179,358,358,'#ffefbe')
+ c.save();c.beginPath();c.rect(-163,-163,326,326);c.clip()
+ let size=min(284,im.height-4)
+ c.drawImage(im,round(600-size/2),round((im.height-size)*.51),size,size,-164,-164,328,328)
+ let vignette=c.createRadialGradient(0,0,56,0,0,231)
+ vignette.addColorStop(0,'#17163808');vignette.addColorStop(1,'#150c24bc');c.fillStyle=vignette;c.fillRect(-164,-164,328,328)
+ oval(0,103,100,21,'#19232a60')
+ bookImage(id,pic,0,0,264)
+ pix('fern',-147,138,98,67);pix('daisy',144,136,79,68)
+ c.restore()
+ for(let z of [-1,1]){
+  c.save();c.translate(z*147,z*149);c.rotate(-PI/4)
+  rect(-54,-15,108,31,'#c1904a97');rect(-53,-13,105,27,'#f6d48783');c.restore()
+ }
+ c.restore()
+}
+function showBook(panel){
+ const y=panel(1120,698,'Encyclopedia'),m=W/2,x=m-560,n=seenCount()
+ if(bookPage<0){
+  txt(n+' of '+specimens.length+' discoveries',m,y+111,22,gold,'center',1)
+  txt(n?'Select a discovery to read the field notes.':'Meet a hazard on the course or in practice to add its picture here.',m,y+144,18)
+  for(let [i,[id,name,pic]] of specimens.entries()){
+   let u=x+64+i%7*143,v=y+176+floor(i/7)*103,unlocked=seenPage(i)
+   let hot=unlocked&&zone(u,v,134,94,()=>bookPage=i)
+   if(unlocked){
+    paperTray(u,v,134,94,hot,false)
+    bookImage(id,pic,u+67,v+37,63)
+    txt(name,u+67,v+78,name.length>14?12:14,hot?gold:pale,'center',1)
+   }else{
+    box(u,v,134,94,'#9e69342b',8);box(u+2,v+2,130,90,'#f8dfad86',7)
+    paperHeading('?',u+67,v+39,36,70,'center','#97633b')
+    txt('No. '+String(i+1).padStart(2,'0'),u+67,v+74,14,fog)
+   }
+  }
+  btn(m-110,y+598,220,55,'OK',closeMenu,true,21)
+  return
+ }
+ let [id,name,pic,lore,rule1,rule2]=specimens[bookPage],u=x+482
+ specimenPrint(bookPage,x+248,y+321)
+ paperHeading(name.toUpperCase(),u,y+160,36,568)
+ txt('First seen at '+journal[id].course,u,y+204,18,bookTeal,'left')
+ let lines=(copy,start,size,col,bullet=false)=>{
+  c.save();c.font='italic 700 '+size+'px "Avenir Next","Trebuchet MS",Arial,sans-serif'
+  c.textAlign='left';c.textBaseline='middle';c.fillStyle=col
+  let line='',x0=u+(bullet?25:0),v=start
+  if(bullet)dia(u+6,start,6,col)
+  for(let word of copy.split(' ')){
+   if(c.measureText(line+word).width>520){c.fillText(line.trim(),x0,v);line='';v+=size*1.34}
+   line+=word+' '
+  }
+  c.fillText(line.trim(),x0,v);c.restore()
+  return v+size*1.34+16
+ }
+ let v=lines(lore,y+264,23,bookInk)
+ v=lines(rule1,max(v+17,y+393),21,bookRed,true)
+ lines(rule2,v,21,bookRed,true)
+ rule(x+74,y+553,972)
+ btn(x+60,y+585,195,68,'All entries',()=>bookPage=-1,false,19)
+ if(n>1){
+  btn(x+320,y+590,74,59,'‹',()=>turnPage(-1),false,30)
+  btn(x+648,y+590,74,59,'›',()=>turnPage(1),false,30)
+ }
+ txt('No. '+String(bookPage+1).padStart(2,'0')+'    •    '+n+' / '+specimens.length,x+520,y+619,18,fog)
+ btn(x+797,y+577,262,81,'OK',closeMenu,true,29)
+}
+
 let sx=2,sy=2,ox=0,oy=0
 function screenPos(p){return {x:ox+p.x*sx,y:oy+p.y*sy}}
 function worldPos(x,y){return {x:(x-ox)/sx,y:(y-oy)/sy}}
@@ -3916,10 +4371,13 @@ function label(s,x,y,w=92,col=pale){
 function flag(x,y){
  oval(x+4,y+1,10,3,'#316f394c');oval(x,y,6,2,'#214732');oval(x,y-1,4,1,'#16243a')
  rect(x-1,y-40,3,40,'#55283a');rect(x,y-40,1,40,cream)
+ let breeze=windVector(),side=breeze.x<-.01?-1:1
+ c.save();c.translate(x,0);c.scale(side,1)
  for(let i=0;i<25;i++){
- let v=y-39+round(1.7*sin(i*.29-clock*4)+i*.23),h=16-floor(i*.61)
- rect(x+1+i,v,1,h+1,'#a31c3d');rect(x+1+i,v,1,max(1,h-2),i<9?'#ff4349':'#ed243e');dot(x+1+i,v,'#ff9f62')
+ let v=y-39+round((.6+S.wind.mph*.12)*sin(i*.29-clock*(2+S.wind.mph*.4))+i*(.23+.012*breeze.y)),h=16-floor(i*.61)
+ rect(1+i,v,1,h+1,'#a31c3d');rect(1+i,v,1,max(1,h-2),i<9?'#ff4349':'#ed243e');dot(1+i,v,'#ff9f62')
  }
+ c.restore()
  oval(x,y-41,2,2,'#8f483a');oval(x,y-42,2,2,gold);dot(x,y-43,pale)
 }
 // Twelve angular runes drawn from a common line grid. No dependence on an installed font.
@@ -3964,9 +4422,16 @@ function cameraStep(dt){
  sx=sy=cam.z;ox=round(W/2-cam.x*sx);oy=round(H/2-cam.y*sy)
 }
 function boardPos(o,t,st){
- let main=max(.1,airtime(st)*o.frac),i=t<=main?0:min(o.points.length-1,1+floor((t-main)/.22)),u=clamp(i?(t-main-(i-1)*.22)/.22:t/main,0,1)
- let a=i?o.points[i-1]:P.ball,b=o.points[i]
- return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}
+ let airborne=flightDuration(o,st)
+ if(t>=airborne&&o.rollEnd){
+  const k=o.rollTime?1-(1-clamp((t-airborne)/o.rollTime,0,1))**2:1
+  const last=o.points.at(-1)
+  return {x:last.x+(o.rollEnd.x-last.x)*k,y:last.y+(o.rollEnd.y-last.y)*k}
+ }
+ const main=max(.1,airtime(st)*o.frac),i=t<=main?0:min(o.points.length-1,1+floor((t-main)/.22))
+ const u=clamp(i?(t-main-(i-1)*.22)/.22:t/main,0,1)
+ const a=i?o.points[i-1]:P.ball,b=o.points[i]
+ return !i?airPoint(a,b,u,st.drift,o.frac*o.frac):{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}
 }
 function ballSprite(p,r=3){magicBall(p,{ballId:orb().id,heat:0},'',0,r)}
 function overviewBox(){
@@ -4025,7 +4490,7 @@ function drawAim(st){
  let b=screenPos(P.ball),g=screenPos(st.goal),dx=g.x-b.x,dy=g.y-b.y,r=st.radius*sx
  let n=max(4,ceil(hypot(dx,dy)/16)),data=predict(st)
  for(let i=0;i<n;i++){
- let t=(i+(clock*.87)%1)/n,x=b.x+dx*t,y=b.y+dy*t
+ let t=(i+(clock*.87)%1)/n,{x,y}=screenPos(airPoint(P.ball,st.goal,t,st.drift))
  if(t*hypot(dx,dy)>13&&(1-t)*hypot(dx,dy)>r+8){oval(x,y+1,3,3,'#16412099');dot(x-2,y-2,'#ffffd9',5)}
  }
  if(!overview&&st.travel>=120){
@@ -4137,7 +4602,7 @@ function world(){
   label(ahead+' yd',W/2+93,h,104,gold)
  }
 }
- if(!flight?.roll)golfer(b,st,t,sx)
+ if(!flight?.roll)golfer(b,flight?.st||st,t,sx)
  if(flight?.roll){
  let a=clamp((t-.15)/.65,0,1),from=flight.from,to=flight.first
  if(t>.91&&P.autoPuts==2){from=flight.first;to=pin;a=clamp((t-.96)/.54,0,1)}
@@ -4148,10 +4613,21 @@ function world(){
  let dt=t-contactTime
  for(let [i,o] of flight.opts.entries()){
  let at=boardPos(o,dt,flight.st),q=screenPos(at)
- for(let j=8;j>=1;j--){let u=screenPos(boardPos(o,max(0,dt-j*.009),flight.st));c.globalAlpha=(9-j)/12;oval(u.x,u.y,max(.7,3.5-j*.33),max(.7,3.5-j*.33),i?aqua:'#fff9c7')}
+ if(dt<flightDuration(o,flight.st))for(let j=8;j>=1;j--){let u=screenPos(boardPos(o,max(0,dt-j*.009),flight.st));c.globalAlpha=(9-j)/12;oval(u.x,u.y,max(.7,3.5-j*.33),max(.7,3.5-j*.33),i?aqua:'#fff9c7')}
  c.globalAlpha=1
  let dir=atan2(o.points[0].y-P.ball.y,o.points[0].x-P.ball.x)
- let hit=dt>=shotDuration(o,flight.st)
+ let hit=dt>=flightDuration(o,flight.st)
+ if(hit&&o.rollTime){
+  let q=screenPos(o.points.at(-1)),u=clamp((dt-flightDuration(o,flight.st))/o.rollTime,0,1)
+  ring(q.x,q.y,3+u*9,2+u*5,'#fff1ae9c',null,1)
+  ballSprite(at,3.1)
+  if(flight.opts.length===1&&!overview){
+   const v=screenPos(at)
+   const msg='Roll  '+o.rollYards.toFixed(1)+' yd'
+   label(msg,v.x+84,v.y+29,123,'#ffedb1')
+  }
+  continue
+ }
  if(hit&&dt-shotDuration(o,flight.st)>.26)magicBall(at,{ballId:flight.st.ballId,heat:0},'',0,3,i>0)
  else magicBall(at,flight.st,hit?'hit':'fly',dir,3.85+1.3*sin(PI*clamp(dt/shotDuration(o,flight.st),0,1)),i>0)
  }
@@ -4262,6 +4738,9 @@ window.addEventListener('keydown',e=>{
  let k=e.key.toLowerCase()
  if(titleOpen){if(!e.repeat){unlock();titleKey(k)}e.preventDefault();return}
  if(journey){if(k==' '||k=='enter'){e.preventDefault();speedUp=true}return}
+ if(screen=='encyclopedia'&&e.repeat&&!k.startsWith('arrow'))return
+ if(screen=='encyclopedia'&&bookKey(k)){e.preventDefault();return}
+ if(k=='i'&&(!screen||screen=='menu'||screen=='reward'&&P.marketTab<0)){if(!e.repeat)openBook();return}
  if(screen=='reward'&&P.marketTab===1){
   if(e.repeat&&!k.startsWith('arrow'))return
   if(keeperKey(k)){e.preventDefault();return}
