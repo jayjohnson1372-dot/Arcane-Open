@@ -1,83 +1,53 @@
 # Arcane Open
 
-A single-player and local multiplayer fantasy golf game. Choose a golfer and caddie, shape your shots with spell cards, and try to make the cut across nine holes. Wildwood and the Original course have separate layouts.
+Play nine holes of fantasy golf with a hand of spell cards. Pick Beginner for holes 1–9 or Intermediate for holes 10–18. Both courses play to par 36.
 
-## Play
+## Play offline
 
-Download the repository ZIP from **Code → Download ZIP**, extract it, and open **index.html** in a modern desktop browser. The game stores the current round and score history in that browser. Practice uses a separate, temporary round.
+Download the ZIP from **Code → Download ZIP**, extract it and open **index.html** in a modern desktop browser. Keep the `art` folder and `arcane.js` next to the page. No server or sign-in is needed.
 
-## Golfers
+Choose **New round → Rival match**, then choose a course, caddie, golfer and rival. Play your ball to the cup, then watch the rival play the same hole. Press Space or click **Speed up** to change playback speed. The scorecard shows strokes for each hole, the running totals and the lead. A circle marks a score under par and a square marks a score over par. The lower total wins. Equal scores are a tie.
+
+You can also play a tournament, a daily challenge, a co-op scramble or local versus. Use Practice to try any of the 18 holes without replacing a saved round. Runs and records use local browser storage when available. Nine-hole saves are kept separately from earlier editions.
+
+## Golfers and rivals
 
 | Golfer | Ability |
 | --- | --- |
-| Giant | 20% more distance |
-| Dwarf | 20% less spread |
-| Wizard | Draw six cards before each shot |
+| Dwarf | 15% more distance |
+| Giant | 15% less spread |
+| Wizard | +1 Focus on the tee |
+| Elric Sixhand | +1 card each shot, for six cards |
+| Grum Oakbreaker | +1 Topple on the tee to bypass an obstacle |
+| Prince Hopper | +1 Hop on water per shot |
+
+Rivals play their own cards, spend Focus and use the same clubs, terrain and shot physics as the player. Prince Hopper tests water skips against dry routes and considers the risk of a penalty before choosing.
 
 ## Controls
 
 | Action | Input |
 | --- | --- |
-| Aim | Click or drag on the course |
-| Adjust your line | Left or right arrow, with Shift for fine adjustments |
-| Shorten an approach | Aim at a reachable point on the green |
-| Aim at the flag | R |
-| Toggle full carry | F |
-| Cycle clubs or open the bag | Q / E or B |
+| Aim | Click or drag on the course or click the map |
+| Adjust direction | Left and right arrows, with Shift for fine adjustments |
+| Select club type | Q and E |
+| Swap models of the same type | [ and ] or the arrows under the club tabs |
+| View bag | B |
 | Play a card or undo | 1–8 or Z |
-| Swing or speed up a walk | Space |
-| Scout, return to the ball, or toggle map | Scroll, Home, or M |
-| Open practice, help, or menu | P, H, or Esc |
-| Open the Encyclopedia | I |
-| Inspect wind and lie modifiers | Click the wind compass |
-| Visit a stall | Click a destination or walk with WASD and press E |
+| Lock an overshooting wedge to the pin | F or aim at the green |
+| Swing or advance the scorecard | Space or Enter |
+| Scout and return | Scroll or arrow up/down, then Home |
+| View routes or the full hole | L or M |
+| Field guide, encyclopedia or practice | H, I or P |
+| Move around the Glade or shop | Click or use WASD, then E to interact |
 
-The inner circle is a four-yard gimme. On the green, the game adds one putt inside the circle and two outside it. A direct hole-out needs no putt.
+The aim circle includes the roll to the projected finish. Sand, water, the cup and obstacles can stop the ball early. Each Hop moves the ball forward 20 yards with a 3-yard apex. A wedge locked to the flag has 15% more spread.
 
-## Wind, terrain and roll
+## The Glade
 
-The arrow points **toward** the wind's destination. The compass also shows expected drift in yards for the current swing. Each hole draws one wind speed and direction, shared by both players and kept through reloads. A longer flight drifts farther.
+The marshal pays 50 gold for eagle or better, 25 for birdie, 15 for par and zero for bogey or worse. The Weirwood deals three cards for 15 gold. Keep one or skip all three. Skipping leaves your deck unchanged and spends the deal fee. Visit the tavern for next-hole wagers.
 
-| Wind speed | Chance |
-| --- | ---: |
-| 0–4 MPH | 50% |
-| 5–8 MPH | 30% |
-| 9–12 MPH | 15% |
-| 13–20 MPH | 5% |
+The Pro Shop rolls stock once per stop. Every stop includes a common ball. An uncommon ball appears half the time, a rare ball one third of the time and a single legendary club or ball one quarter of the time. Leaving and returning keeps the same stock.
 
-| Starting lie | Carry | Spread |
-| --- | ---: | ---: |
-| Tee box | Normal | Normal |
-| Fairway | Normal | Normal |
-| Rough | −20% | +20% |
-| Sand bunker | −40% | +40% |
+## Build and check
 
-The aiming ring shows the impact area. The ball rolls up to eight yards after a clear landing. The odds include roll, wind, hazards and the final distance to the pin. A roll can go into the cup or stop against a solid obstacle.
-
-## Encyclopedia
-
-Press **I** to see an illustrated record of 28 obstacles. An entry unlocks after an encounter in a round or practice and stays in this browser. Choose **All entries** for the index or use the left and right arrows to turn pages. Viewing the map or previewing a shot does not unlock an entry.
-
-## On the course
-
-- Land near the sleeping stone golem to get a free throw down the fairway.
-- Walk within seven yards of a poison mushroom and the next shot loses 30% range and gains 30% spread. Flying over the mushroom alone is safe.
-- Start a shot within 20 yards of a cursed rune and lose one Focus for that shot.
-- The witch in Witches Hollow mixes five curses into your deck. They expire after the hole.
-
-After a hole, see the marshal for your reward, talk to the shopkeeper to see the entire stock, or visit the tavern. The three dwarves offer three different wagers drawn from a pool of 25. A stake is paid in game gold, and the displayed payout includes that stake.
-
-| Result | Gold |
-| --- | ---: |
-| Eagle or better | 100 |
-| Birdie | 75 |
-| Par | 50 |
-| Bogey | 25 |
-| Double bogey or worse | 10 |
-
-## Project files
-
-- `index.html` loads the game directly from disk. Keep it beside `arcane.js` and the `art` folder.
-- `arcane.js` contains the game source. The scripts under `art` supply the embedded WebP sheets in loading order.
-- Run `python3 tools/standalone.py` to build **Arcane Open.html**, a portable copy with all art included.
-- Run `node tools/check.cjs` to check the golfer abilities, hole badges, wind, terrain, rollout, hazards, Encyclopedia discoveries, wager payouts and save behavior. The checks use Node’s built-in modules.
+Run `node tools/check.cjs` to simulate all five modes on both courses and test the rivals, physics, shop, scorecards and equipment with Node's built-in modules. Run `python3 tools/standalone.py` to pack the browser version into a portable **Arcane Open.html** file.

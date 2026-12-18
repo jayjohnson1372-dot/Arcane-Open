@@ -1,210 +1,160 @@
 const fs=require('fs'),noop=()=>{},cc=new Proxy({},{get:(t,k)=>t[k]??(()=>({addColorStop:noop}))}),canvasStub={getContext:()=>cc,addEventListener:noop}
 const document={getElementById:()=>canvasStub,createElement:()=>canvasStub},window={addEventListener:noop},localStorage={setItem:noop,getItem:noop},assets=[]
+const path=require('node:path')
+const root=path.join(__dirname,'..')
+const page=fs.readFileSync(path.join(root,'index.html'),'utf8')
+const sheets=[]
+for(const [,pack] of page.matchAll(/<script src="(art\/[^"]+)"><\/script>/g)){
+ const data=fs.readFileSync(path.join(root,pack),'utf8').trim()
+ if(!data.startsWith('window.arcaneArt.push(')||!data.endsWith(');'))throw Error(pack)
+ sheets.push(...JSON.parse('['+data.slice('window.arcaneArt.push('.length,-2)+']'))
+}
+if(sheets.length!==211)throw Error('Sheet count')
+for(const sheet of sheets)if(sheet&&(!sheet.startsWith('data:image/webp;base64,UklGR')||Buffer.from(sheet.split(',')[1],'base64').toString('ascii',8,12)!=='WEBP'))throw Error('Packaged art')
 const js=fs.readFileSync(require('path').join(__dirname,'../arcane.js'),'utf8')
 const src=js.split('(()=>{').slice(1).join('(()=>{').split('const assets=window.arcaneArt')[0]
-eval(src+'\n('+runTests.toString()+')()')
+eval(src+'\n;('+runTests.toString()+')()')
 function runTests(){
-const assert13=require('node:assert/strict')
-const eq=(a,b,n='')=>assert13.ok(Math.abs(a-b)<1e-6,n+' expected '+b+' got '+a)
-for(let h of [0,1,2]){
- newGame(0,0,true,-1,[h,0])
- eq(heroId(),h);eq(stats().range,h===1?252:210)
- eq(stats().spread,.13*(h===0?.8:1))
- for(let i=0;i<12;i++){
-  beginTurn()
-  eq(P.hand.length,h===2?6:5)
- }
- P.items=[5];beginTurn();eq(P.hand.length,h===2?7:6)
- P.items=[];beginTurn()
- P.hand=[{id:17},{id:18}]
- let s=stats();play(0);play(0);eq(stats().range,s.range*1.1);eq(stats().spread,s.spread*.9)
- revert();revert();eq(stats().range,s.range)
- for(let k of [0,1,2]){
-  P.club=k;P.spores=false;let normal=stats()
-  P.spores=true
-  let bad=stats();eq(bad.range,normal.range*.7);eq(bad.radius,normal.radius*1.30);eq(bad.spread,normal.spread*1.3)
- }
- P.spores=false;S.wind.mph=0
- for(let dy of [25,-25]){
-  P.ball={x:pin.x,y:pin.y+dy}
-  P.strokes=1;P.broken=trees.map((_,j)=>j);beginTurn()
-  for(let k of [0,1,2]){
-   changeClub(k);resetAim()
-   let st=stats();eq(st.travel,25);eq(dist(st.goal,pin),0)
-   assert13(landing(st,0,0).holed)
-   toggleApproach();assert13(!stats().short);eq(stats().travel,stats().range)
-   toggleApproach();assert13(stats().short)
-   aim({x:pin.x+7,y:pin.y});eq(stats().goal.x,pin.x+7)
-   aim({x:pin.x+24,y:pin.y});eq(stats().travel,stats().range)
-  }
- }
- P.ball={...tee};resetAim();P.club=0;P.spores=true;launchShot();assert13(!P.spores);assert13(flight.st.range<200)
-}
-console.log("All golfer hand sizes, club stats, poison, approach and full carry checks passed")
-newGame(3,0,true,-1,[1,2]);eq(stats().range,252);P.strokes=par;endHole(true);nextHole();eq(P.hand.length,6);eq(heroId(),2)
-newGame(2,0,true,-1,[1,2]);eq(stats().range,252);P.spores=true;launchShot();finishFlight();eq(P.hand.length,6);eq(heroId(),2);assert13(P.spores);launchShot();assert13(!P.spores)
-let caps13=0,golems13=0
-for(let wild of [false,true]){
- for(let hole=0;hole<9;hole++){
-  newGame(0,0,wild,hole)
-  if(hole==3)eq(P.deck.filter(c=>c.hollow).length,5)
-  for(let f of features){
-   if(f.type=='spore'){
-    caps13++;eq(f.r,7)
-    const line=y=>({route:[{x:f.x-20,y:f.y+y,d:0},{x:f.x+20,y:f.y+y,d:40}],length:40})
-    for(let dy of [0,6.999,7,7.00001,8]){
-     let a=line(dy),b=sporeEntry(a,a.route[0],a.route[1])
-     assert13.equal(!!b,dy<=7)
-     if(b)eq(dist(along(a,b.d),f),7)
-    }
-    let hit=landing({...stats(),goal:f,ignore:100},0,0,0,0,0)
-    assert13(!hit.penalty)
-    let walk=planWalk(P.ball,hit.q)
-    assert13.equal(sporeEntry(walk,P.ball,hit.q).cap,f)
-    assert13.equal(sporeRisk(P.ball,hit.q),f)
-   }
-   if(f.type=='golem'){
-    golems13++;assert13.equal(lie(f),'Fairway');assert13.equal(lie(f.exit),'Fairway')
-    let s={...stats(),goal:f,ignore:100}
-    let o=landing(s,0,0)
-    assert13.equal(o.event,f);assert13(!o.penalty);assert13.deepEqual(o.q,f.exit)
-    assert13(dist(o.q,pin)<dist(f,pin)-100)
-    let walk=planWalk(P.ball,o.q)
-    for(let q of walk.route)assert13(!wetGround(q.x,q.y))
-    assert13(dist(walk.route.at(-1),o.q)<10)
-    settle(o);eq(P.strokes,1);assert13.deepEqual(P.ball,f.exit)
-   }
+const assert=require('node:assert/strict')
+const eq=(x,y)=>assert(Math.abs(x-y)<1e-6,x+' should equal '+y)
+Math.random=()=>.341
+assert.equal(holes.length,18)
+assert.deepEqual(courses,['Beginner','Intermediate'])
+for(let n of [0,1]){
+ assert.equal(roundPar(n),36)
+ assert.equal(roundYards(n),[3426,3447][n])
+ for(let i=0;i<9;i++){
+  const ix=n*9+i
+  newGame(0,0,true,ix,[2,0])
+  assert.equal(S.nine,n);assert.equal(S.hole,i)
+  assert.equal(map,holes[ix]);assert.equal(layoutIndex(),ix)
+  assert.equal(lie(pin),'Green')
+  if([11,13,17,18].includes(ix+1)){
+   assert.equal(trees[0].kind,'tree');assert.equal(lie(trees[0]),'Fairway')
+   assert.equal(trees[0].height,23)
   }
  }
 }
-eq(golems13,4);eq(caps13,10)
-console.log('All',golems13,'throws and',caps13,'mushrooms checked, including exact radius and walking route')
-newGame();P.strokes=par;endHole(true)
-eq(contracts.length,25);let drawn=new Set()
-for(let i=0;i<512;i++){
- let ids=dealBets();eq(new Set(ids).size,3);assert13(ids.some(i=>contracts[i][2]<=15));ids.forEach(i=>drawn.add(i))
+for(let a=0;a<24;a++){
+ const grid=spriteRects[a]
+ assert(sheets[poseSources[a]]);assert.equal(grid.length,strideCount(a)*8)
+ assert(grid.every(t=>t.length===4&&t[2]>0&&t[3]>0))
 }
-eq(drawn.size,25)
-const yes=[{hazards:0},{blockedCount:0},{autoPuts:1},{d:0},{d:-1},{played:5},{first:1},{clubs:7},{drives:0},{longest:250},{sand:0,rough:0},{sand:1,d:1},{played:0},{maxCast:3},{finishFocus:0},{hasPrecision:true},{short:1,d:0},{teeLie:'Fairway'},{last:2},{near:2},{d:-2},{d:1},{clubs:4},{played:2,d:0},{autoPuts:0}]
-const no=[{hazards:1},{blockedCount:1},{autoPuts:2},{d:1},{d:0},{played:4},{first:0},{clubs:5},{drives:1},{longest:249.9},{sand:0,rough:1},{sand:1,d:2},{played:1},{maxCast:2},{finishFocus:1},{hasPrecision:false},{short:1,d:1},{teeLie:'Sand'},{last:0},{near:2.01},{d:-1},{d:0},{clubs:3},{played:3,d:0},{autoPuts:1}]
-for(let i=0;i<25;i++){
- let [name,,stake,pay]=contracts[i];assert13(pay>stake)
- for(let mode of [0,1,2]){
-  let test=mode?yes[i]:no[i]
-  Object.assign(P,{gold:200,contract:null,holed:mode<2},test)
-  P.roundStats={...emptyStats(),...test}
-  P.sale.bounties=[i]
-  acceptWager(i,0);acceptWager(i,0);eq(P.gold,200-stake)
-  let old=clone({S,screen:'reward',undo,choices});restoreRun(old)
-  completeContract(test.d??0);completeContract(test.d??0)
-  eq(P.gold,200-stake+(mode===1?pay:0),name)
+for(const [prefix,count] of [['reader',24],['cart',32],['mates',48],['keeper',48]]){
+ for(let j=0;j<count;j++)assert(tiles[prefix+j])
+}
+assert.equal(marshalPose(0),'reader0')
+assert.equal(marshalPose(1),'reader8')
+assert.equal(marshalPose(15),'reader23')
+console.log('Both nines, four drive trees, character poses and NPC frame tables passed.')
+for(const h of [3,4,5]){
+ newGame(4,0,true,-1,[2,h],0)
+ assert.equal(P.hand.length,5);assert.equal(P.focus,4)
+ P.strokes=1;beginTurn();assert.equal(P.focus,3);assert.equal(P.hand.length,5)
+ P.strokes=par;endHole(true)
+ assert(isRival());assert.equal(heroId(),h)
+ assert.equal(P.hand.length,h===3?6:5);assert.equal(stats().ignore,Number(h===4))
+ assert.equal(stats().waterHop,Number(h===5))
+ P.strokes=1;beginTurn();assert.equal(P.hand.length,h===3?6:5);assert.equal(stats().ignore,0)
+}
+newGame(0,0,true,-1,[2,1]);P.strokes=1;P.club=0;P.racks[0].push(1)
+const old=stats().range,hand=clone(P.hand)
+switchVariant();assert.equal(P.selected[0],1);assert(stats().range>old)
+switchVariant(-1);eq(stats().range,old);assert.deepEqual(P.hand,hand)
+P.strokes=par;endHole(true);assert.equal(screen,'tally')
+advanceFromCard();visit(3);const coins=P.gold,deck=clone(P.deck)
+askTree();assert.equal(new Set(P.treeOffer).size,3);skipLeaves()
+assert.equal(P.treeOffer,null);assert.deepEqual(P.deck,deck);assert.equal(P.gold,coins-15)
+askTree();takeLeaf(P.treeOffer[1]);assert.equal(P.deck.length,deck.length+1);leaveStall()
+let rare=0,uncommon=0,legend=0,stars=[0,0]
+const runs=24000
+for(let j=0;j<runs;j++){
+ P.sale={};stockForStop()
+ const seed=S.seed;stockForStop();assert.equal(S.seed,seed)
+ const [b,c]=P.sale.stock,bTier=b.map(id=>ballBook[id].tier),cTier=c.map(id=>clubBook[id].tier)
+ assert(bTier.includes(0));assert.equal(cTier.length,1)
+ assert(new Set(bTier).size===b.length)
+ rare+=Number(bTier.includes(2));uncommon+=Number(bTier.includes(1))
+ const count=[...bTier,...cTier].filter(x=>x===3).length
+ assert(count<=1);legend+=count
+ stars[0]+=Number(bTier.includes(3));stars[1]+=Number(cTier.includes(3))
+}
+assert(stars.every(x=>x>0))
+for(const [n,expected] of [[uncommon,.5],[rare,1/3],[legend,.25]])assert(abs(n/runs-expected)<.015)
+console.log('Shops',runs,'common 100%, uncommon / rare / legendary',...[uncommon,rare,legend].map(n=>(100*n/runs).toFixed(2)+'%'))
+newGame(0,0,true,1,[2,1])
+// A clear test strip allows exact distances and isolated obstacle heights.
+terrain=new Uint8Array(TW*TH).fill(1);trees=[];P.ball={x:500,y:550};pin={x:500,y:305}
+P.club=2;P.aim={...pin};P.approach=false
+let st=stats(),o=landing(st,0,0)
+assert.deepEqual(o.arcs.map(a=>a.phase),['flight','roll'])
+eq(o.arcs.at(-1).D,2);eq(dist(o.q,st.goal),0)
+for(let j=0;j<64;j++){
+ const a=j*TAU/64,trial=landing(st,.97*cos(a),.97*sin(a))
+ eq(dist(trial.q,shotCenter(st,o)),.97*st.radius)
+}
+P.fx.hops=1;st=stats();o=landing(st,0,0)
+const h=o.arcs.at(-1);eq(h.D,20);eq(pointOnArc(h,.5).height,3);eq(dist(o.q,st.goal),20)
+trees=[{x:500,y:460,height:1.5,r:2,kind:'stone'}];assert.equal(landing(st,0,0).block,-1)
+trees[0].height=4;assert.equal(landing(st,0,0).block,0)
+trees[0].kind='tree';trees[0].height=23;assert.equal(landing(st,0,0).block,0)
+st.ignore=1;assert.equal(landing(st,0,0).block,-1)
+trees=[];P.fx.hops=0;st=stats()
+terrain[cellAt(500,472)]=5
+assert.equal(landing(st,0,0).penalty,1)
+st.waterHop=1;o=landing(st,0,0);assert(o.princeHop&&!o.penalty);eq(dist(o.points[0],o.q),20)
+terrain[cellAt(500,452)]=5;o=landing(st,0,0);assert.equal(o.penalty,1);assert.equal(o.arcs.length,2)
+console.log('Roll, spread, Hop distance and apex, collision, Topple and water tests passed.')
+function decision(nine,hole,ids){
+ newGame(4,0,true,-1,[2,5],nine);S.hole=hole;startHole()
+ P.strokes=par;endHole(true)
+ P.hand=ids.map(id=>({id}));P.draw=[{id:2}]
+ const plan=prepareRival(),seed=S.seed
+ planRivalLine();assert.equal(S.seed,seed)
+ const saved=clone({S,screen,choices,undo,courseTime})
+ restoreRun(saved);assert(P.plan)
+ assert.equal(P.plan.bounce,plan.bounce)
+ return [plan,landing(stats(),0,0)]
+}
+const [skip,green]=decision(1,6,[4,3,1,7,10])
+assert(skip.bounce&&skip.skipValue<skip.dryValue)
+assert(green.princeHop&&green.putts&&!green.penalty)
+const [dry,safe]=decision(0,0,[1,1,5,2,8])
+assert(!dry.bounce&&dry.dryValue<dry.skipValue&&!safe.princeHop)
+console.log('Prince Hopper skips the river on 16 and declines a worse skip on 1.')
+for(let nine of [0,1])for(let mode of [0,1,2,3,4]){
+ for(const rival of mode===4?[3,4,5]:[2]){
+  newGame(mode,0,true,-1,[1,rival],nine)
+  let cards=0,swings=0
+  while(screen!=='end'&&swings<400){
+   if(screen==='tally'){
+    cards++
+    const saved=clone({S,screen,choices,undo,courseTime})
+    restoreRun(saved);assert.equal(screen,'tally')
+    if(mode===4)assert.equal(S.players[0].scores.length,S.players[1].scores.length)
+    advanceFromCard();continue
+   }
+   if(screen==='reward'){nextHole();continue}
+   assert.equal(screen,'')
+   if(isRival()){
+    clock+=2;stepRival();clock+=2;stepRival()
+   }else{
+    const d=dist(P.ball,pin)
+    if(d<statisticsAt(2).range){P.club=2;aim(pin)}
+    swing()
+   }
+   assert(flight);swings++
+   finishFlight()
+   if(screen==='pick'){
+    if(isRival())stepRival()
+    else settle(choices.reduce((a,b)=>lieValue(a)<lieValue(b)?a:b))
+   }
+  }
+  assert.equal(screen,'end');assert.equal(S.hole,8);assert.equal(cards,mode===3?18:9)
+  for(let p of S.players){assert.equal(p.scores.length,9);assert.equal(p.score,p.scores.reduce((a,b)=>a+b,0))}
+  if(mode===4)assert.equal(S.failed,S.players[0].score>=S.players[1].score)
+  console.log(courseName(),modes[mode],mode===4?golfers[rival][0]:'',swings,'swings',cards,'scorecards')
  }
 }
-console.log('25 wagers reached in rotation. All stakes, wins, misses, pickups and saves passed.')
-
-const ck=require('node:assert/strict')
-const near14=(a,b,n='')=>ck(Math.abs(a-b)<1e-6,n+' expected '+b+' got '+a)
-let buckets=[0,0,0,0],speeds=new Set()
-for(let i=0;i<10000;i++){
- let a=[(i+.5)/1e4,(i%100)/100,(i%16)/16]
- let {mph,bearing}=drawWind(4,()=>a.shift())
- ck(mph>=0&&mph<=20&&Number.isInteger(mph))
- speeds.add(mph);buckets[mph<=4?0:mph<=8?1:mph<=12?2:3]++
-}
-ck.deepEqual(buckets,[5000,3000,1500,500]);ck.equal(speeds.size,21)
-console.log('Wind bands',buckets)
-newGame(3);let first14=clone(S.wind);P.strokes=4;endHole(true);nextHole();ck.deepEqual(S.wind,first14)
-P.strokes=5;endHole(true);nextHole();ck.equal(S.wind.hole,1)
-newGame(1);let days14=[]
-for(let k=0;k<9;k++){S.hole=k;startHole();days14.push(clone(S.wind));for(let j=0;j<5;j++)nextRand()}
-newGame(1)
-for(let k=0;k<9;k++){
- S.hole=k;startHole();ck.deepEqual(S.wind,days14[k])
- P.strokes=2;beginTurn();ck.deepEqual(S.wind,days14[k])
- let d=clone({S,screen:'',undo:[],choices:[]});restoreRun(d);ck.deepEqual(S.wind,days14[k])
-}
-console.log('Same wind through strokes, local versus, reload and daily')
-newGame()
-const tee14={...P.ball}
-let t14=terrain
-for(let h of [0,1,2])for(let k of [0,1,2]){
- S.heroes[0]=h;P.club=k;terrain=new Uint8Array(TW*TH).fill(1)
- let s=stats()
- for(let [lieCode,carry,spread] of [[3,1,1],[1,1,1],[0,.8,1.2],[8,.6,1.4]]){
-  terrain.fill(lieCode);let v=stats()
-  near14(v.range,s.range*carry,'carry');near14(v.radius,s.radius*spread,'pattern');near14(v.spread,s.spread*spread,'rate')
-  P.spores=true
-  near14(stats().range,v.range*.7);near14(stats().radius,v.radius*1.3)
-  P.spores=false;P.fx.clean=true
-  near14(stats().range,s.range);near14(stats().radius,s.radius)
-  P.fx.clean=false
- }
-}
-console.log('All terrain multipliers and exemptions passed for every golfer and club type')
-S.wind={hole:0,mph:20,bearing:0};P.club=0;P.ball={x:500,y:580};P.aim={x:500,y:300}
-terrain.fill(1);trees=[];features=[]
-let st14=stats();near14(st14.drift.x,20);near14(st14.drift.y,0)
-let curved14=landing(st14,0,0,0,0,0)
-near14(curved14.q.x,520);near14(boardPos(curved14,airtime(st14)/2,st14).x,505)
-trees=[{x:505,y:475,r:2,height:99,kind:'tree',pic:'broad'}]
-let crash14=landing(st14,0,0,0,0,1)
-ck.equal(crash14.block,0);near14(crash14.rollYards,0)
-near14(boardPos(crash14,shotDuration(crash14,st14),st14).y,crash14.q.y)
-trees=[];S.wind.mph=0;st14=stats()
-let r14=landing(st14,0,0,0,0,1)
-near14(r14.rollYards,8)
-near14(boardPos(r14,airtime(st14)+r14.rollTime*.5,st14).y,364)
-near14(boardPos(r14,shotDuration(r14,st14),st14).y,362)
-near14(landing(st14,0,0,0,0,0).rollYards,0)
-near14(landing(st14,0,0,0,0,.53).rollYards,4.24)
-trees=[{x:500,y:364,r:2,height:5,kind:'log',pic:'mosslog'}]
-let blocked14=landing(st14,0,0,0,0,1);ck.equal(blocked14.block,0);near14(blocked14.rollYards,4)
-trees=[];features=[{type:'burrow',x:500,y:364,r:2}]
-ck.equal(landing(st14,0,0,0,0,1).event.type,'burrow')
-features=[];terrain[367*TW+300]=5
-let wet14=landing(st14,0,0,0,0,1);ck.equal(wet14.penalty,1);ck.equal(wet14.label,'Water')
-terrain.fill(2);P.ball.x=pin.x;let cup14=landing({...st14,goal:{x:pin.x,y:pin.y+4}},0,0,0,0,1)
-ck(cup14.holed);near14(cup14.rollYards,4)
-terrain=t14
-console.log('Curved flight, midair collision, roll path, water, solid obstacles, burrow, and cup passed')
-
-const ckBook=require('node:assert/strict')
-const validStops={addColorStop(t,col){ckBook(typeof col=='string'&&!!col.trim(),'Bad course gradient color')}}
-const restoreGrad=c.createLinearGradient
-c.createLinearGradient=()=>validStops
-// The test canvas has no real bitmap. Skip artwork while verifying all badge colors.
-const paintArt=itemArt
-itemArt=()=>{}
-for(let wild of [true,false])for(let hole=0;hole<9;hole++){newGame(0,0,wild,hole);sealFor(hole)}
-itemArt=paintArt
-c.createLinearGradient=restoreGrad
-journal={};bookNews=[]
-newGame(0,0,true,0)
-let f14=groundRune
-let force14={...stats(),goal:f14,radius:1,ignore:99}
-predict(force14)
-ckBook.equal(seenCount(),0,'preview may not unlock an entry')
-settle(landing(force14,0,0,0,0,0));ckBook(journal.rune);ckBook.equal(P.focus,2)
-let one14={...journal.rune}
-discover('rune');ckBook.deepEqual(one14,journal.rune)
-newGame(0,0,true,2)
-let o14=landing({...stats(),goal:stoneGolem,ignore:99},0,0,0,0,0)
-ckBook(!journal.golem)
-settle(o14);ckBook.equal(journal.golem.course,'Elder Pass')
-newGame(0,0,true,3)
-ckBook(journal.cave)
-let e14=features.find(f=>f.type==='spore')
-settle(landing({...stats(),goal:e14,ignore:99},0,0,0,0,0))
-ckBook(P.spores&&journal.spore)
-openBook();ckBook.equal(screen,'encyclopedia');ckBook(seenPage(bookPage));bookKey('arrowleft');ckBook(seenPage(bookPage))
-bookKey('escape');ckBook.equal(bookPage,-1);bookKey('escape');ckBook.equal(screen,'')
-const list14=new Set(['sand','water'])
-for(let wild of [true,false])for(let hole=0;hole<9;hole++){
- newGame(0,0,wild,hole)
- for(let e of features)list14.add(e.type)
- for(let a of trees)list14.add(a.pic)
-}
-ckBook.deepEqual(new Set(specimens.map(e=>e[0])),list14)
-for(let row of specimens)ckBook(tiles[row[2]]||row[2]==='bunker')
-console.log('All 18 hole badges, 28 Encyclopedia entries, interaction gating and navigation passed')
+console.log('All tests passed.')
 }
