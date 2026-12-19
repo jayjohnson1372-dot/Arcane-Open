@@ -40,7 +40,7 @@ Rivals play their own cards, spend Focus and use the same clubs, terrain and sho
 | Field guide, encyclopedia or practice | H, I or P |
 | Move around the Glade or shop | Click or use WASD, then E to interact |
 
-The aim circle includes the roll to the projected finish. Sand, water, the cup and obstacles can stop the ball early. Each Hop moves the ball forward 20 yards with a 3-yard apex. A wedge locked to the flag has 15% more spread.
+Spread favors the center. A shot has a 70% chance to fall within half the indicated radius before hazards. The lighter inner area marks this region. The shot and odds panel use the same circular normal distribution, bounded by the outer radius. The aim circle includes the roll to the projected finish. Sand, water, the cup and obstacles can stop the ball early. Each Hop moves the ball forward 20 yards with a 3-yard apex. A wedge locked to the flag has 15% more spread.
 
 ## The Glade
 

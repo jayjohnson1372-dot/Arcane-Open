@@ -89,6 +89,43 @@ P.club=2;P.aim={...pin};P.approach=false
 let st=stats(),o=landing(st,0,0)
 assert.deepEqual(o.arcs.map(a=>a.phase),['flight','roll'])
 eq(o.arcs.at(-1).D,2);eq(dist(o.q,st.goal),0)
+// A 2D normal truncated at one radius. Distinguish the requested CDF
+// from a flat 70/30 mixture or a clamped normal that piles up at the rim.
+eq(spreadRadiusAt(0),0);eq(spreadRadiusAt(.7),.5);eq(spreadRadiusAt(1),1)
+for(const samples of [planningSamples,dragSamples,oddsSamples]){
+ const inner=samples.filter(([x,y])=>hypot(x,y)<=.5).length
+ eq(inner/samples.length,.7)
+}
+S.seed=20261219
+const initialSeed=S.seed,quadrants=[0,0,0,0]
+for(let i=0;i<6;i++){
+ const motion=Array.from({length:80},(_,j)=>idleMotion(i,j/10))
+ assert(motion.some(f=>f.nod>.45)&&motion.some(f=>f.nod<-.35))
+ assert(motion.some(f=>f.blink>.55)&&motion.some(f=>f.breath>.95))
+ const a=idleMotion(i,.27),b=idleMotion(i,8.27)
+ for(const k of Object.keys(a))eq(a[k],b[k])
+}
+const odds=predict(st)
+assert.equal(initialSeed,S.seed)
+assert.equal(odds.n,1440)
+const shots=100000
+let inner=0,core=0
+for(let j=0;j<shots;j++){
+ const finish=calcLanding(st).q,err=dist(finish,st.goal)/st.radius
+ assert(err<1)
+ if(err<.5)inner++
+ if(err<.25)core++
+ quadrants[Number(finish.x>st.goal.x)*2+Number(finish.y>st.goal.y)]++
+}
+assert(abs(inner/shots-.7)<.005)
+assert(abs(core/shots-(1-Math.exp(-spreadFalloff/16))/spreadMass)<.005)
+assert(quadrants.every(n=>abs(n/shots-.25)<.006))
+console.log('Unobstructed finishes within half the radius',inner,'of',shots,'quadrants',quadrants)
+S.seed=initialSeed
+const pair=mirrorShot(st)
+assert.equal(pair.length,2)
+eq(pair[0].final.x+pair[1].final.x,2*st.goal.x)
+eq(pair[0].final.y+pair[1].final.y,2*st.goal.y)
 for(let j=0;j<64;j++){
  const a=j*TAU/64,trial=landing(st,.97*cos(a),.97*sin(a))
  eq(dist(trial.q,shotCenter(st,o)),.97*st.radius)

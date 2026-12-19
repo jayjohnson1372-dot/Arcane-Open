@@ -772,7 +772,7 @@ function openLine(){
  const atTee=dist(P.ball,tee)<1
  if(atTee&&centerShot.label==='Green')return
  if(!blocked(centerShot)&&(!atTee||['Fairway','Green'].includes(centerShot.label))){
-  if(!atTee||![[.65,0],[-.65,0],[0,.65],[0,-.65]].some(([x,y])=>landing(start,x,y).penalty))return
+  if(!atTee||!planningSamples.some(([x,y])=>landing(start,x,y).penalty))return
  }
  const a=atan2(start.a.y,start.a.x)
  let best=null,bestScore=Infinity
@@ -782,11 +782,11 @@ function openLine(){
   const shot=statisticsAt(P.club,currentClub(),goal,false),center=landing(shot,0,0)
   if(blocked(center)||dist(center.q,P.aim)>=dist(P.ball,P.aim))continue
   let risk=0
-  for(const [u,v] of [[.65,0],[-.65,0],[0,.65],[0,-.65]]){
+  for(const [u,v] of planningSamples){
    const o=landing(shot,u,v)
    risk+=o.penalty?24:o.block>=0?14:0
   }
-  const score=deg+risk+(center.label==='Rough'?34:center.label==='Sand'?40:center.label==='Fringe'?23:0)
+  const score=deg+risk*4/planningSamples.length+(center.label==='Rough'?34:center.label==='Sand'?40:center.label==='Fringe'?23:0)
   if(score<bestScore){bestScore=score;best={x:P.ball.x+d*dir.x,y:P.ball.y+d*dir.y}}
  }
  if(best){
@@ -1227,10 +1227,35 @@ function legDuration(arc,st){
  return skipTime*arc.end
 }
 function shotCenter(st,o){return o.final}
-function calcLanding(st){
- const a=nextRand()*TAU,r=sqrt(nextRand())
- return landing(st,r*cos(a),r*sin(a))
+// Isotropic 2D normal, conditioned on a miss of at most one ring radius.
+// F(r) = (1-exp(-k*r*r))/(1-exp(-k)). Solving F(.5)=.70 gives the
+// falloff below (per-axis sigma = .3249656552 of the displayed radius).
+// Invert the CDF instead of clamping misses or consuming extra seed draws.
+const spreadFalloff=4.734728455356033
+const spreadMass=-Math.expm1(-spreadFalloff)
+function spreadRadiusAt(p){
+ return min(1,sqrt(-Math.log1p(-p*spreadMass)/spreadFalloff))
 }
+function sampleOffset(){
+ const a=nextRand()*TAU,r=spreadRadiusAt(nextRand())
+ return [r*cos(a),r*sin(a)]
+}
+function calcLanding(st){
+ const [x,y]=sampleOffset()
+ return landing(st,x,y)
+}
+// Opposite pairs keep these estimates centered. Equal-probability bands
+// give exactly 70% of the samples to the inner half at all three sizes.
+function spreadSamples(n){
+ const points=[]
+ for(let i=0;i<n/2;i++){
+  const angle=i*PI*.618033988749895,r=spreadRadiusAt((2*i+1)/n)
+  const x=r*cos(angle),y=r*sin(angle)
+  points.push([x,y],[-x,-y])
+ }
+ return points
+}
+const planningSamples=spreadSamples(20),dragSamples=spreadSamples(240),oddsSamples=spreadSamples(1440)
 let oddsKey='',forecast=null,collapsedOdds=false
 function category(o){return o.putts?o.putts+' putt'+(o.putts==1?'':'s'):o.label=='Beyond'?'Out of bounds':o.label}
 function readLanding(o){
@@ -1245,9 +1270,9 @@ function predict(st,cache){
  let key=[st.roll,st.waterHop,st.peak,down,st.club,layoutIndex(),P.ball.x,P.ball.y,st.goal.x,st.goal.y,st.radius,st.hops,st.skips,st.ignore,st.bend.x,st.bend.y,st.a.x,st.a.y,onePutt(),P.broken].join(',')
  if(key===oddsKey&&forecast)return forecast
  if(cache?.has(key))return cache.get(key)
- let n=down?240:1440,bins={},targets=[],hits=new Uint16Array(trees.length)
+ const samples=down?dragSamples:oddsSamples,n=samples.length,bins={},targets=[],hits=new Uint16Array(trees.length)
  for(let i=0;i<n;i++){
- let t=i*2.399963229728653,r=sqrt((i+.5)/n),u=r*cos(t),v=r*sin(t)
+ const [u,v]=samples[i]
  let o=landing(st,u,v),name=readLanding(o)
  bins[name]=(bins[name]||0)+1
  if(o.block>=0){hits[o.block]++;if(i%3==0)targets.push([u,v])}
@@ -1270,7 +1295,7 @@ function oddsPanel(){
  frame(x,y,w,h,false,true)
  txt('Landing odds',x+17,y+24,19,gold,'left',1)
  txt(collapsedOdds?'+':'−',x+w-22,y+24,20,pale)
- zone(x,y,w,43,()=>{collapsedOdds=!collapsedOdds},'Includes roll, shot shape, obstacles and skips.')
+ zone(x,y,w,43,()=>{collapsedOdds=!collapsedOdds},'70% within half the radius before hazards, roll and skips.')
  if(collapsedOdds)return
  for(let [i,row] of data.rows.entries()){
  let [s,p,q]=row,col=colors[s]||cream,b=y+54+i*29
@@ -1625,7 +1650,7 @@ function drawMenu(){
  let y=panel(936,752,'Field Guide')
  ;[
  ['Pick a club','Q / E change clubs. [ and ] swap models. Click or drag to aim. Space swings.','If your wedge would pass the cup, click the green to lock on. Spread rises '+wedgeLockPercent+'%.'],
- ['Read the arc','Blue shows flight. Orange marks a collision. Gold shows roll inside the range.','Land in the cup to hole out. The inner circle takes one putt, the rest two.'],
+ ['Read the arc','70% of shots fall within half the aim radius before hazards. Yellow shows roll.','On the green, the dashed circle means one putt. Outside it takes two.'],
  ['Shape a shot','Fade bends 25 yd right. Draw bends 25 yd left. Use either to curl around obstacles.','The ring follows the projected finish. A gold diamond marks a shaped shot.'],
  ['Play cards','Use 1–8 or click a card to spend Focus. Z undoes a play. Focus resets each shot.','Hop goes 20 yards forward at a 3-yard apex. Each Topple ignores one obstacle.'],
  ['Build your deck','Scramble adds a ball. Keep the best result. Exile lasts until the next hole.','Weirwood deals three cards for 15 gold. Take one or skip. B opens your bag.'],
@@ -2862,7 +2887,7 @@ function openTee(){
 }
 function startTee(){if(assets.length)openTee()}
 function mirrorShot(st){
- let a=nextRand()*TAU,d=sqrt(nextRand()),x=d*cos(a),y=d*sin(a)
+ const [x,y]=sampleOffset()
  return [landing(st,x,y),landing(st,-x,-y)]
 }
 
@@ -3904,7 +3929,7 @@ function addressRow(to){
 const faceOffset=[
  [[-66,-16],[-69,-26],[59,-25],[63,-14]],
  [[-57,-15],[-61,-22],[50,-17],[48,-12]],
- [[-51,-6],[-50,-15],[52,-5],[56,-2]],
+ [[-69,-15],[-74,-19],[60,-15],[53,-5]],
  [[-58,-6],[-63,-14],[61,-14],[65,-12]],
  [[-64,-10],[-65,-26],[66,-10],[59,-6]],
  [[-63,0],[-66,-9],[66,3],[63,-4]]
@@ -3914,7 +3939,86 @@ function swingOrigin(h,row,b,height){
  const k=height/spriteRects[h*4+1][row*5][3]
  return {x:b.x-pair[0]*k,y:b.y-pair[1]*k}
 }
-function drawPose(sheet,row,frame,x,y,height){
+// Idle poses use the golfer's own atlas. The club, boots and lower body
+// stay in the same place. The torso turns at the belt, the head at the collar.
+// Timing comes entirely from the display clock, independent of the shot seed.
+const reduceIdle=window.matchMedia?.('(prefers-reduced-motion: reduce)')
+// Neutral first cells, before any reaction starts. The walk sheets otherwise
+// leave a golfer frozen in mid-stride when the player releases a movement key.
+const standingSheet=[3,6,11,14,18,20]
+const idleRig=[
+ // Breaths per cycle, belt and collar heights as fractions from the top,
+ // shoulder travel, and eyelid color.
+ [3,.57,.42,.020,'#efa264'], // Dwarf
+ [2,.58,.38,.027,'#fac18b'], // Giant
+ [2,.56,.416,.018,'#df964c'], // Wizard
+ [3,.57,.386,.016,'#f4c190'], // Elric
+ [2,.60,.407,.026,'#909449'], // Grum
+ [4,.60,.46,.023,'#c5d629']  // Hopper
+]
+// Eye centers on the four address views, then the front standing view.
+const restingEyes=[
+ [[66,53,7],[63,49,7],null,[80,52,7],[66,66,7,88]],
+ [[37,31,5],[35,29,5],[94,28,5],[99,30,5],[70,29,5,86]],
+ [[46,64,6],[40,61,5],[107,60,5],[99,64,6],[46,67,7,68]],
+ [[39,42,6],[38,40,5],null,[85,42,5],[46,47,6,65]],
+ [[38,48,6],[36,53,4],[83,48,4],[89,51,5],[55,48,6,74]],
+ [[49,67,9],[48,66,9],[107,59,7],[93,60,8],[49,62,9,111]]
+]
+function idleMotion(who,seconds){
+ const t=(seconds+who*1.21)%8,phase=TAU*t/8
+ const pulse=(at,span)=>.5+.5*cos(PI*clamp((t-at)/span,-1,1))
+ const breath=.5-.5*cos(phase*idleRig[who][0])
+ let nod
+ switch(who){
+  case 0:nod=pulse(2,.39)+.62*pulse(2.56,.31)-.42*pulse(6,.84);break
+  case 1:nod=.85*pulse(2.25,1.1)-.5*pulse(5.6,1.2);break
+  case 2:nod=-.78*pulse(1.52,.77)+pulse(4.44,.60)+.33*pulse(5.06,.35);break
+  case 3:nod=-.88*pulse(2.2,1.17)+.66*pulse(5.3,.4);break
+  case 4:nod=.95*pulse(1.9,.54)-.56*pulse(4.84,.73);break
+  case 5:nod=pulse(1.5,.29)+.78*pulse(1.94,.26)-.75*pulse(5,.51);break
+ }
+ const blink=max(pulse(1.91,.114),pulse(5.82,.112),who===5?pulse(6.12,.10):0)
+ return {breath,nod,blink,sway:sin(phase)+.25*sin(phase*3)}
+}
+function idleLayers(sheet,row,im,u,v,w,h,blend){
+ const who=floor(sheet/4),atBall=sheet%4===1
+ const {breath,nod,blink,sway}=idleMotion(who,clock)
+ const [,waist,collar,travel,lid]=idleRig[who]
+ const side=row===0||row===4?1:row<4?-1:1
+ // Keep the hands and the Wizard’s mug entirely above the leg joint.
+ const belt=round(h*(atBall?waist:[.85,.80,.835,.79,.81,.80][who]))
+ const neck=round(h*collar)
+ // Rigid layers overlap inside the costume to keep both joints closed.
+ function layer(y,end){c.drawImage(im,u,v+y,w,end-y,0,y,w,end-y)}
+ function turn(y,angle,drop){
+  const a=blend*angle
+  c.translate(w/2,y+blend*drop+abs(sin(a))*w*.37)
+  c.rotate(a);c.translate(-w/2,-y)
+ }
+ layer(belt,h)
+ turn(belt,side*(.017*sway+.021*nod),h*travel*breath*(atBall?1:.84))
+ layer(neck,belt+2)
+ turn(neck,side*(.062*nod-.016*sway),0)
+ layer(0,neck+2)
+ const eyes=restingEyes[who][atBall?[2,3,5,6].indexOf(row):row===0?4:-1]
+ if(!eyes||blink*blend<.08)return
+ const [x,y,r,other]=eyes
+ c.globalAlpha*=min(1,blink*blend*1.8)
+ c.lineCap='round';c.lineWidth=who===5?2.7:2.1;c.strokeStyle='#301616'
+ for(const cx of other?[x,other]:[x]){
+  oval(cx,y,r,r*(who===5?.86:.58),lid)
+  c.beginPath();c.moveTo(cx-r*.8,y);c.quadraticCurveTo(cx,y+r*.48,cx+r*.8,y);c.stroke()
+ }
+}
+function addressIdle(t){
+ // Ease back to the untouched address frame before the backswing.
+ if(!flight)return 1
+ const p=clamp(t/.16,0,1)
+ return 1-p*p*(3-2*p)
+}
+
+function drawPose(sheet,row,frame,x,y,height,idle=0){
  // The Giant's two right-facing downswing cells point left. Use the
  // opposite view mirrored about the boots to keep the head outside them.
  if(sheet===5&&(row===5||row===6)&&(frame===1||frame===3)){
@@ -3932,7 +4036,11 @@ function drawPose(sheet,row,frame,x,y,height){
  }else if(sheet%4===0)base=rects[0][3]
  const k=height/base
  c.save();c.imageSmoothingEnabled=true
- c.drawImage(assets[poseSources[sheet]],u,v,w,h,round(x-k*px),round(y-k*py),round(w*k),round(h*k))
+ const im=assets[poseSources[sheet]],left=round(x-k*px),top=round(y-k*py),width=round(w*k),high=round(h*k)
+ if(idle>0&&!reduceIdle?.matches){
+  c.translate(left,top);c.scale(width/w,high/h)
+  idleLayers(sheet,row,im,u,v,w,h,idle)
+ }else c.drawImage(im,u,v,w,h,left,top,width,high)
  c.restore()
 }
 const golferScale=[1,2,1.5,1.5,1.65,1.4]
@@ -3940,9 +4048,9 @@ const walkHeight=(size,h=heroId())=>size*[.75,1.35,1.17,1,1.1,1][h]*golferScale[
 const swingHeight=(size,h=heroId())=>size*[.75,1.35,1.17,1,1.1,1][h]*golferScale[h]
 function actor(x,y,row,step,size=44,h=heroId()){
  const moving=step>=0,height=walkHeight(size,h)
- const i=moving?floor(step*4/7)%4:h===2?0:1
  oval(x,y-1,height*.25,height*.064,'#17162668')
- drawPose(h*4,row,i,x,y,height)
+ if(moving)drawPose(h*4,row,floor(step*4/7)%4,x,y,height)
+ else drawPose(standingSheet[h],row,0,x,y,height,1)
 }
 const contactTime=.86
 function swingPose(h,t,row){
@@ -3970,7 +4078,7 @@ function swingCloseup(x,y,w,h,st){
  c.save();c.translate(bx-P.ball.x*z,by-P.ball.y*z);c.scale(z,z);pineView();c.restore()
  rect(x,y,w,h,grad(x,y,x,y+h,['#0e172668','#11211326','#0a17104a']))
  oval(px,py,height*.27,height*.067,'#13220979')
- drawPose(who*4+1,row,swingPose(who,t,row),px,py,height)
+ drawPose(who*4+1,row,swingPose(who,t,row),px,py,height,addressIdle(t))
  const elapsed=max(0,t-contactTime)
  if(elapsed<.27){
   const u=bx+elapsed*st.a.x*1150,v=by+elapsed*st.a.y*1150
@@ -4001,7 +4109,7 @@ function golfer(b,st,t){
  const row=addressRow(st.base),p=swingOrigin(h,row,b,height)
  const i=flight?swingPose(h,t,row):0
  oval(p.x,p.y,height*.29,max(1,height*.064),'#151a2266')
- drawPose(h*4+1,row,i,p.x,p.y,height)
+ drawPose(h*4+1,row,i,p.x,p.y,height,addressIdle(t))
 }
 
 let titleOpen=false,titleSave=null,pickHeroes=[0,1],pickingPractice=false,pickIndex=0
@@ -4368,7 +4476,7 @@ function airPoint(a,b,t,bend){
 function conditions(panel){
  const y=panel(914,705,'Playing conditions'),x=W/2,st=stats()
  txt(course[0]+'     •     '+map.distance+' yd     •     Par '+par,x,y+128,23,gold,'center',1)
- txt('The ring includes roll. Water, sand and trees can stop a shot early.',x,y+164,18)
+ txt('The ring includes roll. Before hazards, 70% of shots fall in the shaded center.',x,y+164,18)
  txt('Fade bends 25 yards right. Draw bends 25 yards left. Both can curve around obstacles.',x,y+193,17,fog)
  txt('The gold diamond marks a shaped finish. Hop travels 20 yards at a 3-yard apex.',x,y+219,17,fog)
  rule(x-383,y+243,766)
@@ -4852,10 +4960,6 @@ function scoreScroll(panel,settled){
 function isRival(){return !titleOpen&&S?.mode===4&&S.turn===1}
 function resetRival(){rivalReady=clock+.38}
 function toggleRivalSpeed(){S.rivalSpeed=S.rivalSpeed===1?4:1;checkpoint()}
-const rivalSamples=[[0,0],...Array.from({length:12},(_,i)=>{
- const a=i*PI/6,r=i%3===0?.52:.84
- return [cos(a)*r,sin(a)*r]
-})]
 function lieValue(o){
  if(o.holed)return -133
  if(o.putts)return o.putts===1?-68:-17
@@ -4912,8 +5016,8 @@ function planRivalLine(){
   if(center.penalty||center.block>=0&&dist(center.q,P.ball)<1)return
   const scores=[],bounce=center.princeHop&&center.block<0
   let risk=0,goodSkips=0
-  for(const [x,y] of rivalSamples){
-   const o=x||y?landing(st,x,y):center
+  for(const [x,y] of planningSamples){
+   const o=landing(st,x,y)
    if(o.penalty)risk++
    if(o.princeHop&&!o.penalty&&o.block<0)goodSkips++
    scores.push(lieValue(o))
@@ -4926,7 +5030,7 @@ function planRivalLine(){
   value+=danger*64+st.radius*.035+option.ids.length*.03
   const plan={value,danger,k,id:club.id,aim,lock,ids:option.ids,bounce,goodSkips}
   if(bounce){
-   if(danger<=.18&&goodSkips>=3&&(!skip||value<skip.value))skip=plan
+   if(danger<=.18&&goodSkips/n>=.2&&(!skip||value<skip.value))skip=plan
   }else if(!dry||value<dry.value)dry=plan
  }
  try{
@@ -5040,6 +5144,8 @@ function spellRing(g,r,data){
  let size=clamp(r/82,.45,1.13),within=r
  ring(0,0,r,r,'#1a385e91','#14536e38',4)
  if(r<10){ring(0,0,r,r,'#e3ffff',null,2);c.restore();return}
+ // Shade the 70% region without covering the cup or the one-putt guide.
+ if(r>=22)ring(0,0,r*.5,r*.5,'#90faffb0','#7ceefe24',1.3)
  for(let [u,v] of data.targets)dot(u*r,v*r,'#ff6041a3',max(2.4,r*.036))
  r+=16*size
  c.beginPath();c.arc(0,0,r,0,TAU);c.arc(0,0,within,0,TAU,true);c.fillStyle='#14304cce';c.fill()
