@@ -1,0 +1,54 @@
+// Compare the pose's original coverage with the lit sprite. The projected
+// shadow is a separate print, never a change to the boots or contact point.
+;(async()=>{
+ testWindow(1440,900);checkGame(25,0,true)
+ const save=JSON.stringify(S)
+ const load=async id=>{
+  if(!bank[id]){
+   const name=fs.readdirSync(path.join(root,'art')).find(s=>s.startsWith('art-'+id+'.'))
+   bank[id]=await loadImage(path.join(root,'art',name))
+  }
+  return bank[id]
+ }
+ let compared=0,covered=0,changed=0
+ const pixels=img=>img.getContext('2d').getImageData(0,0,img.width,img.height).data
+ const verify=(im,u,v,w,h,id)=>{
+  const key=[id,u,v,w,h].join('/')
+  const a=make(w,h,()=>c.drawImage(im,u,v,w,h,0,0,w,h))
+  lightOnCourse(()=>{
+   const draw=()=>modelInk(key,im,u,v,w,h)
+   const frame=draw()
+   assert(frame.shade&&frame===draw(),'cache reuse')
+   assert(litBytes<=figureBudget)
+   const original=pixels(a),col=pixels(frame.cel)
+   for(let i=3;i<original.length;i+=4){
+    assert(abs(original[i]-col[i])<=1,'Alpha '+original[i]+' → '+col[i]+' on '+key)
+    if(original[i]<150)continue
+    covered++
+    if(abs(original[i-1]-col[i-1])>4||abs(original[i-2]-col[i-2])>4||abs(original[i-3]-col[i-3])>4)changed++
+   }
+   c.save();c.scale(-1,1);assert(frame!==draw(),'opposite light direction');c.restore()
+  })
+  assert.equal(figureGround,null)
+  compared++
+ }
+ for(let h=0;h<8;h++){
+  for(const clip of Object.values(spriteBook.golfers[h]).filter(q=>q?.feet)){
+   const {image,cell,cols,row=0}=clip,im=await load(image)
+   const poses=clip.idleStart?[0,clip.idleStart]:[0,clip.frames-1]
+   for(const j of poses)verify(im,j%cols*cell,(floor(j/cols)+row)*cell,cell,cell,image)
+   if(image<430)delete bank[image]
+  }
+ }
+ for(const id of [499,500]){
+  const im=await load(id)
+  for(let i=0;i<9;i++)verify(im,i%3*512,[0,341,683][floor(i/3)],512,340,id)
+ }
+ assert.equal(compared,82)
+ assert(changed>covered*.17&&covered>1e5)
+ assert.equal(save,JSON.stringify(S))
+ assert.equal([...litFigures.values()].reduce((sum,q)=>sum+q.bytes,0),litBytes)
+ assert.throws(()=>lightOnCourse(()=>{throw Error('exit')}),/exit/)
+ assert.equal(figureGround,null)
+ console.log(compared+' registered exposures, '+covered+' solid pixels. Alpha, lighting direction, state, and bounded reuse checked.')
+})()

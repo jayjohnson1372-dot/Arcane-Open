@@ -1,0 +1,90 @@
+// Check actual layout scales, course objects and ring geometry, without
+// consuming the course PRNG or requiring a GPU to load all the atlases.
+;(()=>{
+ testWindow(1440,900)
+ preferences.motion='Full';preferences.environment=2
+ assert.equal(teeRegisters.length,holes.length)
+ let seen=0,checks=0,colliders=0,minimum=Infinity
+ const fit=(i,h,k)=>{
+  S.heroes[S.turn]=h;P.club=k;P.aim={...pin};P.effort=1
+  overview=true;updateView()
+  const st=sight(),g=touchdown(st),{x,y,z}=camGoal
+  const width=st.radius*z,outer=width+30*clamp(width/82,.45,1.13)
+  const dx=(g.x-x)*z,dy=(g.y-y)*z
+  const clear=min(H*.5+dy-outer,H*.5-dy-outer-66,W*.5-abs(dx)-outer-250)
+  assert(clear>=0,'sight escaped the board at '+[i,h,k,clear])
+  P.effort=.17;updateView()
+  assert.deepEqual(camGoal,{x,y,z},'power shifted overview')
+  P.effort=1
+  const m=playingFrame()
+  assert(max(abs(m.left-x),abs(m.right-x))*z<W/2-249)
+  assert(max(abs(m.top-y),abs(m.bottom-y))*z<H/2)
+  const field=fieldFigure(z);overview=false;assert.equal(fieldFigure(z),field)
+  minimum=min(minimum,clear);checks++
+ }
+ for(let i=0;i<holes.length;i++){
+  checkGame(i)
+  leaveWitch();journey=travel=passage=highlight=null;screen=''
+  const seed=S.seed,objs=trees.slice(),initial=JSON.stringify(trees)
+  const sorted=woodlandOrder()
+  assert.equal(woodlandOrder(),sorted)
+  assert(sorted.every((p,j,arr)=>!j||p.y>=arr[j-1].y))
+  assert.deepEqual(sorted.filter(p=>p.surveyId!=null).map(p=>p.surveyId).sort((a,b)=>a-b),
+     trees.flatMap((p,j)=>p.landscape?[]:[j]))
+  for(let h=0;h<8;h++)for(let k=0;k<3;k++)fit(i,h,k)
+  const sun=forestLight(sight()),near=localAir(sight(),shotWind())
+  assert.deepEqual(sun.wind,near?.mph>0?near:null)
+  assert.deepEqual(meadowPools(),meadowPools())
+  assert.equal(JSON.stringify(trees),initial)
+  assert(trees.every((u,j)=>objs[j]===u))
+  assert.equal(S.seed,seed)
+  colliders+=trees.length;seen++
+ }
+ // All eight winds. Downwind lean increases with wind, but remains
+ // bounded during a gale. Two nearby trees must never be phase-locked.
+ let n=0
+ for(let k=0;k<8;k++)for(const fir of [false,true])for(let j=0;j<120;j++){
+  const angle=TAU*k/8
+  const bend=(mph,x=51)=>windBend(x,16,fir,{angle,mph},j/11)
+  const quiet=bend(0),a=bend(5),b=bend(20),d=bend(40)
+  assert(!quiet.x&&!quiet.y)
+  assert(a.x*cos(angle)+a.y*sin(angle)/.64>=0)
+  assert(hypot(b.x,b.y)>hypot(a.x,a.y))
+  assert(abs(d.x)<=.058&&abs(d.y)<=.038)
+  if(b.x!==bend(20,72).x)n++
+ }
+ assert(n>1750)
+ preferences.motion='Reduced';S.wind.mph=20
+ assert.equal(forestLight(sight()).wind,null)
+ preferences.motion='Full';preferences.environment=0
+ assert.equal(forestLight(sight()).wind,null)
+ preferences.environment=2;S.wind.mph=0
+ assert.equal(forestLight(null).wind,null)
+ const tree=make(100,134,()=>{
+  rect(45,14,10,119,'#662819');oval(50,29,25,24,'#58972e')
+  oval(45,52,35,25,'#486c19');oval(53,77,34,16,'#18571c')
+ })
+ const exposure=(a,lo,hi)=>{
+  const x=(a.width-100)/2,y=(a.height-134)/2
+  return Buffer.from(a.getContext('2d').getImageData(x,lo+y,100,hi-lo).data)
+ }
+ for(const fir of [false,true]){
+  const fixed=branchSprite(tree,0,0,fir)
+  const left=branchSprite(tree,-.05,.01,fir),right=branchSprite(tree,.05,-.01,fir)
+  assert.equal(fixed,tree)
+  assert.equal(left,branchSprite(tree,-.05,.01,fir))
+  assert(!exposure(left,0,37).equals(exposure(right,0,37)))
+  for(const pose of [left,right])assert(exposure(pose,108,134).equals(exposure(tree,108,134)))
+  const glow=crownLight(tree,7,false,fir)
+  assert.equal(glow,crownLight(tree,7,false,fir))
+  assert(!exposure(glow,0,66).equals(exposure(tree,0,66)))
+ }
+ for(let j=0;j<360;j++){
+  const art=crownLight(tree,j%8+1,j%3===0,j%9===0)
+  branchSprite(art,(j%17-8)*.006,(floor(j/17)%11-5)*.006,true)
+  assert(canopyBytes<=celBudget)
+ }
+ assert.equal(canopyBytes,Array.from(branchCels.values()).reduce((sum,p)=>sum+4*p.width*p.height,0))
+ assert.equal(c,ctx)
+ console.log({seen,checks,minimum,colliders,windChecks:n,cache:canopyBytes})
+})()

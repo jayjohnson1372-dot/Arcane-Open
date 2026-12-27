@@ -1,0 +1,6 @@
+;(()=>{
+ for(let i of [0,10,18,47,60,65,70]){checkGame(i)
+ console.log(i,map.name,map.distance,map.hint,map.lanes.map(e=>[e.name,e.tip,e.path.length]))
+ }
+ console.log(P.fx,stats(),Object.keys(map),Object.keys(P.roundStats))
+})()

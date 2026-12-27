@@ -1,0 +1,31 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ let troop=0,falls=0,fish=0,frogs=0,shine=0
+ const shot=new Set()
+ for(let i=0;i<74;i++){
+  if(assets.length&&![1,5,65,68,72].includes(i))continue
+  checkGame(i,i%8);if(assets.length&&i===65){const tree=trees[0];scouting=true;camGoal={x:tree.x,y:tree.y-7,z:9};Object.assign(cam,camGoal);stepFrame(25,"Rooting");scouting=false}
+  const before=S.seed
+  placeFauna()
+  assert.equal(S.seed,before)
+  const deer=gladeWild.find(p=>p.deer)
+  for(const animal of gladeWild)assert.equal(ground(animal.x,animal.y),0)
+  if(assets.length){
+   for(const [name,p] of [['Falls',brookFall],['Deer',deer],['Otter',fishBeds[0]],['Rabbits',gladeWild.find(p=>!p.deer)],['Pondside',banks.find(p=>p.k>.72)]]){
+    if(!p||shot.has(name))continue
+    shot.add(name);scouting=true;camGoal={x:p.x,y:p.y-5,z:9.1};Object.assign(cam,camGoal)
+    courseTime={Falls:1,Deer:6,Otter:14.37,Rabbits:2.48,Pondside:5}[name]+140*12-p.v
+    stepFrame(14,name);scouting=false
+   }
+   console.log(i,gladeWild.length,banks.length,!!brookFall,fishBeds.length,mirrorTrees.length)
+  }
+  if(gladeWild.length)troop++
+  if(brookFall){console.log('cascade',i);falls++}
+  if(fishBeds.length)fish++
+  if(banks.some(p=>p.k>.72))frogs++
+  shine+=mirrorTrees.length
+  launchShot();ballMarks(flight);assert(P.roundStats.marks?.length>0);assert(!P.before.roundStats.marks)
+ }
+ console.log({troop,falls,fish,frogs,shine})
+})()

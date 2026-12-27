@@ -1,0 +1,92 @@
+;(()=>{
+ testWindow(1440,900)
+ const EPS=1e-7,equal=(a,b,key)=>assert(abs(a-b)<EPS,key+' '+a+' / '+b)
+ const sites=new Set(),tierSet=new Set(),labels=new Set(),edges=[]
+ let compared=0,matched=0,sweeps=0,fits=0,weathers=0,obHits=0
+ const covers=Array.from({length:9},()=>[0,0,0,0,0,0,0])
+ for(let i=0;i<83;i++){
+  checkGame(i);leaveWitch();journey=travel=passage=highlight=null;screen=''
+  const l=linksGround
+  assert(l&&l.id===courseId(i),i+' missing course')
+  sites.add(l.id);tierSet.add(l.id+'/'+l.tier)
+  assert(groundNote().length>10)
+  const prior=P.ball
+  if(woodlandEdges[i]){
+   const ob=trees.at(-1),d=dist(ob,tee),r=min(...map.lanes.map(lane=>dist(ob,lane.path[0])))
+   assert(ob.tourEdge&&r>26&&lie(ob)==='Rough',i+' guard position')
+   assert(!burrows.some(g=>dist(g,ob)<32))
+   const m=trees.length-1
+   const to={x:ob.x,y:ob.y},low=flightArc(tee,to,1,straight)
+   const hits=min(...(ob.segments||[ob]).map(b=>arcContact(low,b)))
+   assert(hits>0&&hits<1,i+' guard sweep')
+   const target={x:2*ob.x-tee.x,y:2*ob.y-tee.y}
+   const high=flightArc(tee,target,31,straight)
+   assert((ob.segments||[ob]).every(b=>arcContact(high,b)>1))
+   edges.push([i,m,round(d),round(r)])
+  }
+  for(let h=0;h<8;h++){
+   S.heroes[S.turn]=h;P.hand=[];P.effort=1;P.approach=false
+   S.wind={index:i,mph:3+3*(h%7),angle:.319+i*.7+h*.22}
+   S.sky.kind=Object.keys(seasons)[h];weathers++
+   for(let k=0;k<3;k++){
+    P.club=k;P.effort=1
+    const s=sight(),full=stats(),seed=S.seed
+    assert.deepEqual(s,full)
+    const aim=touchdown(s),indices=nearbyTrees(s)
+    const b=predict(s,undefined,true)
+    assert(b.n===240&&b.rows.reduce((a,x)=>a+x[2],0)===100&&shortOdds(b).length<=3)
+    assert(b.dial.length===36&&b.stains.length===b.n)
+    assert(b.dial.every(v=>!v||v.amount<=1&&v.amount>=v.share&&v.share>0))
+    const risk=riskDial(),hist={}
+    for(let j=0;j<b.n;j++){
+     const [u,v]=dragSamples[j],o=firstLanding(s,u,v,indices),category=readLanding(o)
+     const code=hazardCode(category),bin=(round(atan2(v,u)*36/TAU)+36)%36
+     assert.equal(b.stains[j],code)
+     if(code===2)obHits++
+     risk.count[bin]++;risk.parts[code][bin]++
+     hist[category]=(hist[category]||0)+1
+     if(j%40===0){
+      const shot=landing(s,u,v)
+      equal(shot.arcs[0].end,o.arcs[0].end,'first leg')
+      equal(dist(shot.points[0],o.points[0]),0,'first touch')
+      assert.equal(shot.arcs[0].hit,o.arcs[0].hit)
+      sweeps++
+     }
+     matched++
+    }
+    for(const [name,p] of b.rows){
+     equal(p/100,hist[name]/b.n,'percent');labels.add(name)
+    }
+    assert.deepEqual(b.dial,readRiskDial(risk))
+    P.effort=.19+((i+3*h+k)%8)*.1
+    const part=stats(),small=powerReading(part,true)
+    assert(small.n===240&&part.travel<=s.travel)
+    equal(dist(aim,touchdown(sight())),0,'power moved the ring')
+    equal(s.radius,sight().radius,'power resized ring')
+    updateView()
+    const gap=aim.y*camGoal.z+H/2-camGoal.y*camGoal.z-s.radius*camGoal.z
+    assert(gap>=38.9,'ring clipping '+i+' '+h+' '+k+' '+gap)
+    fits++
+    const values=[s.site.slope>.004,s.site.slope<-.004,s.site.wind<.94,s.site.wind>1.06,
+     abs(s.site.turn)>.1,s.site.widen>.001,!!iceLane]
+    for(let j=0;j<values.length;j++)if(values[j])covers[l.id][j]++
+    // Fixed directional offsets use the same first contact even with
+    // a scramble, extra roll or a post-landing curse.
+    if(h===1&&k===1){
+     const v={...s,slide:25,echo:1,farthest:true}
+     const other=predict(v,new Map(),true)
+     assert.deepEqual(other.rows,b.rows);assert.deepEqual(other.dial,b.dial)
+    }
+    assert.equal(seed,S.seed)
+    compared++
+   }
+  }
+  assert.equal(prior,P.ball)
+ }
+ assert.equal(sites.size,9);assert.equal(tierSet.size,27);assert.equal(edges.length,7)
+ assert.equal(compared,83*8*3)
+ assert(covers[0][2]>0&&covers[1][3]>0&&covers[2][2]>0&&covers[3][5]>0)
+ assert(covers[4][5]>0&&covers[5][6]>0&&covers[6][3]>0&&covers[7][2]>0&&covers[8][4]>0)
+ assert(obHits>0&&['Bunker','Water','Obstacle','OB'].every(a=>labels.has(a)))
+ console.log({edges,covers,compared,matched,sweeps,weathers,obHits,fits})
+})()

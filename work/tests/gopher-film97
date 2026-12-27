@@ -1,0 +1,20 @@
+;(()=>{
+ launch();testWindow(1440,900);preferences.assistance=false
+ checkGame(18);leaveWitch();highlight=journey=travel=passage=null;screen=''
+ const hole=burrows[0],at={x:hole.x+13,y:hole.y-8}
+ gopherVisit(gopherLie({final:at}))
+ const j=journey
+ cam={...camGoal};cameraStep(0)
+ // Cache the unobscured ground to keep frame export fast.
+ const draw=drawGopher
+ drawGopher=()=>{}
+ const plate=make(W,H,()=>world())
+ drawGopher=draw
+ const start=clock,n=ceil(j.len*30)
+ for(let i=0;i<n;i++){
+  j.t=i/30;clock=start+j.t
+  c.drawImage(plate,0,0);drawGopher(j);gopherHud()
+  fs.writeFileSync(path.join(out,i+'.jpg'),main.toBuffer('image/jpeg',94))
+ }
+ console.log(n+' frames exported, contact frame '+ceil(j.hit*30)+', turn '+ceil(j.turn*30))
+})()

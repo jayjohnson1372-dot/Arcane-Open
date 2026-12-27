@@ -1,0 +1,61 @@
+// Tavern entrance, panel, strike timing and the bounds of the hand-painted cels.
+;(async()=>{
+ testWindow(1440,900);checkGame(18,0,false);preferences.assistance=false
+ for(const id of [417,496,498,502,504])bank[id]=await loadImage(path.join(root,'art','art-'+id+'.png'))
+ P.strokes=par-1;endHole(true);journey=highlight=null;advanceFromCard()
+ quickVisit(0);leaveStall();passage=null;bazaar.intro=false;bazaar.goal=null
+ Object.assign(bazaar,{x:1083,y:337,dir:5})
+ preferences.motion='Full'
+ const cue=fieldSound,played=[]
+ fieldSound=(...args)=>played.push(args)
+ let start=0
+ const observed=new Set()
+ for(const [i,length] of tavernCels){
+  assert.equal(timedDrawing(tavernCels,start+length/2),i)
+  start+=length
+  const {id,x,y,w,h,offset,foot,scale}=scuffleDrawings[i],pic=assets[id]
+  assert(x>=0&&y>=0&&x+w<=pic.width&&y+h<=pic.height)
+  const tmp=make(w,h,()=>c.drawImage(pic,x,y,w,h,0,0,w,h))
+  const data=tmp.getContext('2d').getImageData(0,0,w,h).data
+  let l=w,r=0,b=0,t=h,size=0,radius=0
+  for(let j=3;j<data.length;j+=4)if(data[j]>125){
+   let u=(j-3)/4%w,v=floor(j/(4*w))
+   radius=max(radius,hypot((u*scale-offset)*aleFrame.width/512,(v*scale-foot)*aleFrame.width/512+aleFrame.sole))
+   l=min(u,l);r=max(u,r);t=min(t,v);b=max(b,v);size++
+  }
+  assert(size>20000&&t>0&&l>0&&r<w-1&&b<h-1,'bounds for '+i)
+  assert(abs(b*scale-foot)<5,'boots drift on '+i)
+  assert(radius<.537,'outside the inner rim at '+i)
+  observed.add([id,x,y].join('/'))
+ }
+ assert.equal(observed.size,36)
+ assert.equal(timedDrawing(tavernCels,scufflePeriod-.001),timedDrawing(tavernCels,0))
+ const before=JSON.stringify(S)
+ for(const outside of [true,false]){
+  if(!outside){quickVisit(2);passage=null}
+  for(const hz of [24,30,60,120]){
+   heardBrawl=null;played.length=0
+   for(let i=0;i<=ceil(hz*2*scufflePeriod);i++){
+    scuffleSound(i/hz,outside)
+    scuffleSound(i/hz,outside)
+   }
+   assert.deepEqual(played.map(v=>v[0]),Array(2).fill(['land','paper','land','paper','land']).flat())
+  }
+  played.length=0
+  preferences.motion='Reduced'
+  const renderBrawl=t=>{clock=t
+   const frame=make(330,330,()=>outside?tavernBrawl(165,198,218,t,true):tavernScene(165,165,227))
+   return frame.toBuffer('image/png')
+  }
+  assert(renderBrawl(1.5).equals(renderBrawl(2.566)))
+  for(let i=0;i<300;i++)scuffleSound(i/50,outside)
+  assert(!played.length)
+  preferences.motion='Full'
+  assert(!renderBrawl(1.5).equals(renderBrawl(2.566)))
+  assert.equal(c,ctx)
+  assert.equal(c.globalAlpha,1)
+  if(outside)assert.equal(JSON.stringify(S),before)
+ }
+ fieldSound=cue
+ console.log('36 framed poses. Two punches and one landing at 24, 30, 60 and 120 Hz in both locations. Reduced motion holds still and silent.')
+})()

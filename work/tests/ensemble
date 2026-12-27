@@ -1,0 +1,50 @@
+;(()=>{
+ if(assets.length){launch();testWindow(1440,900);pickGolfer(false)}
+ const seen=[]
+ for(let i=0;i<8;i++){
+  if(assets.length){
+   titleKey(String(i+1))
+   assert.equal(pickHeroes[0],i)
+   stepFrame(31,[0,4,7].includes(i)?'Choose'+i:undefined)
+  }
+  for(const style of [0,1]){
+   const deck=houseDeck(i,style)
+   assert.equal(deck.length,15)
+   for(const a of deck)assert(cardPool.includes(a.id))
+   if(style)seen.push(deck.map(a=>a.id).join(','))
+   else assert.deepEqual(deck.map(a=>a.id),starter)
+  }
+  for(const club of [0,1,2,3]){
+   // Painted gallery clips keep their own anchors. tests/links checks the course rig.
+   const clip=golferClip(i,club)
+   for(const h of [46,74,135,221])for(const dir of [2,3,5,6]){
+    const p={x:132,y:620},q=portraitOrigin(i,dir,p,h,club),scale=h/clip.height
+    const [u,v]=clip.feet,[dx,dy]=facePoint(i,club)
+    const ball={x:q.x+(dx-u)*scale*(dir<4?-1:1)*figureWidth(i),y:q.y+(dy-v)*scale}
+    assert(dist(p,ball)<1e-5)
+    assert.equal(readStroke(i,club,0,.8).j,club===3?3:0)
+   }
+  }
+ }
+ assert.equal(new Set(seen).size,8)
+ if(assets.length){
+  visitGallery();showSelect('h',6);showSelect('action',6);showcase.at=.67;stepFrame(43,'Reel')
+  const cast=make(1540,1480,()=>{
+   for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+    const y=185*i
+    rect(j*192,y,192,185,grad(0,y,0,y+185,['#0c172b','#244655']))
+    oval(j*192+94,y+169,53,8,'#102433')
+    const f=j<4?'joy':'dismay'
+    const track=expressionTrack(i,f),k=track[0][0]
+    track[0][0]=j;drawExpression(i,95+j*192,y+170,153,f,.012);track[0][0]=k
+   }
+  })
+  save('Expressions',cast)
+ }else for(let i=0;i<8;i++){
+  deckStyle=1;checkGame(18,i,false);assert.equal(heroId(),i)
+  assert(!S.campOrder.includes(i))
+  assert.deepEqual(P.deck.map(a=>a.id),houseDeck(i,1).map(a=>a.id))
+  checkpoint();restoreRun(clone(read('run',null)));assert.equal(heroId(),i)
+ }
+ console.log('8 profiles, 512 contact positions, 8 signature decks')
+})()

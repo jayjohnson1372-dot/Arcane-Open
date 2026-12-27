@@ -1,0 +1,61 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ showTitle()
+ const snap=n=>{if(assets.length)stepFrame(182,n)}
+ snap('Home79')
+ openHall()
+ assert.equal(screen,'hall')
+ for(let j=0;j<9;j++){hallPick(j);snap('JournalEmpty'+j)}
+ hallKey('escape');assert.equal(screen,'title')
+ const ep=clone(emptyArchive())
+ assert.equal(Object.keys(career.counts).length,0)
+ for(let j=0;j<9;j++){
+  let order=roundOrder(j),scores=[]
+  for(const [k,b] of order.entries()){
+   const score=k%4-2
+   scores.push(score)
+   const row={hole:k,round:'demo/'+j,i:b,nine:j,par:holes[b].par,hero:j%8,score,date:'2026-12-25',made:true,
+    putts:k%2+1,mode:'daily',conditions:'rain',fair:k%2===0,gir:k%3!==0,sand:0,recovered:false,water:1,out:0,trees:k%5,
+    drive:276,chip:57,earned:40,spells:[1,2,6,k%3+127],gear:['c'+shopRacks[j%3][k].id,'b'+(k+1)],trace:[],
+    feats:[k],sets:['grove'],duel:k===0?'win':'',guest:3,relics:[3],course:courses[j],wind:8,event:null,
+    token:true,gate:false,weatherSeed:232,weather:'',isEnd:k===order.length-1,total:scores.reduce((s,i)=>s+i,0),history:[...scores]}
+   assert(tallyRecord(ep,row));assert(!tallyRecord(ep,row))
+  }
+ }
+ career=ep
+ assert.equal(career.rounds.length,9)
+ assert.equal(career.counts.holes,83)
+ assert.equal(career.guests[3].win,9)
+ assert.equal(career.counts.casts,4*83)
+ assert.equal(career.counts.earned,40*83)
+ assert.equal(career.cards[1],83)
+ assert.equal(career.master[1],46)
+ assert.equal(Object.keys(career.byHero).length,8)
+ assert.equal(Object.keys(career.byCourse).length,9)
+ assert.equal(ghostCourses().length,9)
+ assert(hasDye(0))
+ openHall()
+ for(let j=0;j<9;j++){
+  hallPick(j)
+  if(j===2){hall.slot=2;suitUp(2)}
+  if(j===3)hall.slot=6
+  snap('Journal'+j)
+  if(j===7){hall.slot=9;snap('Honor2')}
+  if(j===1){hall.slot=2;snap('Round11')}
+  if(j===4||j===5||j===6){
+   for(let i=1;i<=[0,0,0,0,5,4,2][j];i++){
+    hall.filter=i;hall.slot=0
+    snap('Tab'+j+'-'+i)
+   }
+  }
+ }
+ closeMenu()
+ if(assets.length){
+  for(const row of [...shopRacks,ballBook.slice(1)])for(const a of row){
+   const p=tile(a.pic)
+   assert(p.width>0&&p.height>0)
+  }
+ }
+ console.log('83 logged holes, duplicate receipts ignored, 9 summaries & ghosts, 8 golfer records, 129 equipment pictures')
+})()

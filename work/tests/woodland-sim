@@ -1,0 +1,142 @@
+;(()=>{
+ // Matched, fully played holes. Keep the weather, hero, club kit, opening
+ // permutation of the other cards and spread samples fixed between arms.
+ // A candidate is inserted in one uniformly random slot each tee.
+ const env=process.env,mix=(x,y,z,w)=>{
+  let q=Math.imul(x+7,0x85ebca6b)^Math.imul(y+11,0xc2b2ae35)^Math.imul(z+31,0x45d9f3b)^Math.imul(w+129,0x9e3779b9)
+  q=Math.imul(q^(q>>>16),0x7feb352d);q=Math.imul(q^(q>>>15),0x846ca68b);return (q^(q>>>16))>>>0
+ }
+ const list=(s,d)=>s?s.split(',').map(Number):d
+ const heroes=list(env.HEROES,[0,1,2,3,4,5,6,7]),coursesToPlay=list(env.COURSES,[2,1,0,3])
+ const stock=env.STOCK==='1',noBonus=env.NO_BONUS==='1'
+ if(noBonus)woodlandReady=()=>false
+ const table=env.TABLE
+ const additions=table==='roster'?[...cardPool,...myths]:table?cardPool.filter(id=>table==='all'||(table==='old'?id<wildwoodFirst:id>=wildwoodFirst)):list(env.INCLUDE,[1,2,3,4,7,8,10,26,49,50,51,85,88,92,125,...cardPool.filter(k=>k>=wildwoodFirst)])
+ const ids=[0,...additions],iterations=+(env.ROUNDS||1),start=+(env.START||0),quick=env.FULL!=='1'
+ const file=path.join(out,(env.BATCH||'test')+'.json')
+ const groups=[]
+ assert.equal(assets.length,0)
+ assert(additions.every(id=>playablePrint(id)&&rivalEffect(id)))
+ // No specimen-specific plays. Only this harness marks the added print, to
+ // count its appearances. All choices use the real rival and visible hand.
+ const persistent=env.RESET!=='1'
+ const initialLoad=loadCourse,actualShuffle=shuffle,rawCast=resolveCast,rawPlan=planRivalLine,receive=takeCard
+ // The simulation has no screen or persistent user data. Retain only
+ // the current course's terrain grids. No shortcuts for landings.
+ isRival=()=>true;checkpoint=updateView=startTee=()=>{}
+ const land=new Map()
+ loadCourse=()=>{
+  const i=layoutIndex()
+  if(land.has(i))Object.assign(holes[i],land.get(i))
+  initialLoad(false);land.set(i,{terrain:map.terrain,road:map.road})
+ }
+ let teeSlot=0,record=null,agent=0,shuffling=false,exposed=false,initial=null
+ takeCard=(card,i)=>{if(card.specimen)exposed=true;receive(card,i)}
+ shuffle=a=>{
+  if(shuffling){
+   // Randomize the same full 15-card order and add a random position
+   // for the extra print. Filtering previously removed serials keeps the
+   // surviving order paired, including the Practice Swing counterfactual.
+   const sorted=actualShuffle(initial.slice(0,15))
+   if(initial.length>15)sorted.splice(Math.floor(teeSlot*16),0,initial[15])
+   if(a.length===initial.length)return clone(sorted)
+   const live=new Set(a.map(card=>card.serial))
+   const kept=sorted.filter(card=>live.has(card.serial))
+   assert.equal(kept.length,a.length)
+   return clone(kept)
+  }
+  return actualShuffle(a)
+ }
+ resolveCast=(i,paid,peek)=>{
+  const card=P.hand[i]
+  if(card?.specimen&&!peek){
+   const word=groveSpecs[card.id-groveFirst]?.word
+   record.casts++
+   record.qualified+=Number(!!word&&woodlandReady(word,paid,P.focus,P.fx.cast,P.ball))
+   record.paid+=paid
+  }
+  rawCast(i,paid,peek)
+ }
+ // Memoize a route only when every visible input matches. Hidden draws
+ // and dispersions never enter either the cache or the planner.
+ const lines=new Map()
+ planRivalLine=q=>{
+  if(env.MEMO==='0')return rawPlan(q)
+  const key=[P.club,P.strokes,P.pass,P.retee,P.ball.x,P.ball.y,P.focus,P.spores,P.warm,P.broken.join(),
+   P.hand.map(a=>printId(a)+'@'+(a.discount||0)).join(),P.discard.map(a=>a.id).join(),P.draw.length,
+   P.hand.some(a=>a.id===19)?P.deck.map(a=>a.id).join()+'@'+P.draw.length:'',P.fx.power,P.fx.reduce,
+   P.fx.extraSpread,P.fx.cast,P.fx.hops,P.fx.ignore,P.fx.echo,P.fx.princeDoubles,P.fx.usedBig,P.fx.rough,P.fx.sand,P.fx.low,P.fx.bullseye,P.fx.circle,P.fx.trim,P.fx.curve,P.fx.bank,P.fx.safe,P.fx.extraCarry,firstSpell()].join('/')
+  if(!lines.has(key))lines.set(key,rawPlan(q))
+  return lines.get(key)
+ }
+ const began=Date.now()
+ for(const n of coursesToPlay){
+  land.clear()
+  newGame(0,0,true,firstHole(n),[0,1]);assert.equal(S.nine,n)
+  for(let r=start;r<start+iterations;r++)for(const h of heroes){
+   if(env.SIGNATURE_ONLY==='1'&&r%2===0)continue
+   S.heroes[0]=h
+   const seed=mix(r,h,n,33)
+   S.weatherSeed=mix(r,h,n,500)
+   const group={n,h,r,rows:ids.map(id=>({id,strokes:0,seen:0,casts:0,qualified:0,paid:0,gold:0,penalties:0,capped:0,pruned:0,hops:0,skips:0,stale:0,front:0,back:0,first:[],cuts:{}}))}
+   const deck=houseDeck(h,stock?0:r%2)
+   assert.equal(deck.length,15)
+   assert(deck.every(c=>playablePrint(c.id)))
+   if(stock)assert.deepEqual(deck.map(a=>a.id),starter)
+   const rosters=new Map(ids.map(id=>{
+    const owner=player();owner.deck=clone(deck)
+    if(id)owner.deck.push({id,specimen:true})
+    bindPrints(owner)
+    return [id,{start:owner.deck,current:owner.deck}]
+   }))
+   for(let k=0;k<runLength();k++){
+    lines.clear();S.hole=k
+    teeSlot=mix(seed,n,k,67)/4294967296
+    for(record of group.rows){
+     S.seed=mix(seed,n,k,51);S.wind=null;S.sky=null
+     const roster=rosters.get(record.id)
+     initial=roster.start
+     P=S.players[0]=player();P.deck=clone(persistent?roster.current:initial)
+     const before=P.deck.slice()
+     exposed=false;shuffling=true;startHole();shuffling=false
+     assert.equal(heroId(),h)
+     let shots=0
+     while(!screen){
+      assert(!flight&&shots<19)
+      const plan=prepareRival(quick)
+      if(stats().hops)record.hops++
+      if(plan.bounce)record.skips++
+      assert(P.focus>=0&&!screen&&Number.isFinite(plan.effort))
+      S.seed=mix(seed,n,k,503+shots++)
+      swing();assert(flight);finishFlight()
+      if(screen==='pick'){
+       const best=rivalBest(choices)
+       settle(best)
+      }
+     }
+     assert.equal(screen,'practiceDone')
+     record.strokes+=P.strokes
+     record.first.push(P.strokes)
+     if(k<4)record.front+=P.strokes
+     else record.back+=P.strokes
+     if(before.length>P.deck.length){
+      for(const cut of before.filter(a=>!P.deck.some(b=>a.serial===b.serial))){
+       record.cuts[cut.id]=(record.cuts[cut.id]||0)+1
+       record.pruned++
+      }
+     }
+     roster.current=P.deck
+     record.gold+=P.gold-P.purseAtTee-P.gain-P.gearBonus
+     record.penalties+=P.hazards
+     record.capped+=+!P.holed;record.seen+=+exposed
+     undo=[];parts=[]
+    }
+   }
+   group.count=runLength()
+   groups.push(group);agent+=runLength()*ids.length
+   const data={quick,ids,agent,groups,stock,noBonus,persistent,prints:ids.map(id=>id?{name:spells[id][0],price:spells[id][1],word:groveSpecs[id-groveFirst]?.word||'',lines:cardEffects(id)}:null)}
+   fs.writeFileSync(file+'.partial',JSON.stringify(data));fs.renameSync(file+'.partial',file)
+   console.log(n,h,r,agent,'holes',Math.round((Date.now()-began)/100)/10,'seconds')
+  }
+ }
+})()

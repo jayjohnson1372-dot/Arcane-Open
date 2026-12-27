@@ -1,0 +1,55 @@
+;(()=>{
+ testWindow(1440,900)
+ const reload=()=>{
+  const saved=read('run',null)
+  const now=[screen,S.nine,S.hole,P.gold,P.score,P.deck.map(a=>a.id),S.tour.length]
+  career=loadArchive();restoreRun(saved)
+  assert.deepEqual([screen,S.nine,S.hole,P.gold,P.score,P.deck.map(a=>a.id),S.tour.length],now)
+ }
+ // A player who just cleared Beginner starts afresh on Intermediate.
+ const first=emptyArchive();first.tourCleared=1;storeData('archive',first);career=loadArchive()
+ let holesSeen=0,turns=0
+ for(const slot of [1,2,3]){
+  showTitle();newRun();titleKey(String(slot+1))
+  assert.equal(startingNine(),courseOrder[slot])
+  courseKey('enter');confirmHero()
+  assert.equal(S.nine,courseOrder[slot]);assert.equal(S.tour.length,0)
+  assert.equal(P.deck.length,15);assert.equal(P.gold,75)
+  for(let k=slot;k<4;k++){
+   const course=courseOrder[k],target=cutByCourse[course]
+   for(let j=0;j<9;j++){
+    assert.equal(layoutIndex(),firstHole(course)+j)
+    assert.equal(S.nine,course);assert.equal(S.hole,j)
+    leaveWitch();journey=flight=travel=highlight=passage=null
+    assert.equal(screen,'')
+    if(j===0||j===7){checkpoint();reload()}
+    P.strokes=par-(j< -target?1:0);endHole(true);holesSeen++
+    assert.equal(screen,'tally')
+    if(j===8){
+     assert.equal(P.score,target)
+     assert.equal(career.tourCleared,slot===1?k+1:4)
+     reload()
+     assert(madeCut())
+    }
+    advanceFromCard(null)
+    if(k===3&&j===8){
+     assert.equal(screen,'end');assert(!S.failed)
+     assert.equal(S.tour.length,4-slot);reload()
+     assert.deepEqual(S.tour.map(t=>t.nine),courseOrder.slice(slot))
+     continue
+    }
+    assert.equal(screen,'reward')
+    quickVisit(0);leaveStall();const purse=P.gold
+    if(j===8){reload();turns++}
+    nextHole()
+    assert(P.gold>=purse)
+   }
+  }
+  assert.equal(loadArchive().tourCleared,4)
+ }
+ // An unreadable primary archive still leaves the earned difficulty intact.
+ storeData('scores',[])
+ localStorage.setItem(storageKey('archive'),'broken')
+ assert.equal(loadArchive().tourCleared,4)
+ console.log(holesSeen+' holes starting on each later difficulty, '+turns+' turns, ninth-hole saves, final results and archive recovery passed')
+})()

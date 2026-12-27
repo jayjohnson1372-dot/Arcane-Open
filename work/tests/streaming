@@ -1,0 +1,176 @@
+// Run without ART=1. Only files requested by the live scene are provided,
+// and completion is held until the test explicitly delivers the images.
+;(async()=>{
+ const records=new Map(fs.readdirSync(path.join(root,'art')).map(file=>[+file.match(/art-(\d+)/)[1],file]))
+ assert(!assets.length,'Leave ART unset')
+ const queue=new Set()
+ bank.length=Math.max(...records.keys())+1;bank.fill(false)
+ const lights={children:[1,2,3],hidden:true,style:{}}
+ const originalElement=document.getElementById
+ document.getElementById=id=>id==='travel-lights'?lights:originalElement(id)
+ let copies=0,released=0,plain=0
+ global.createImageBitmap=async (field,opts)=>{
+  await Promise.resolve()
+  if(!opts){
+   if(++plain%2===0)throw Error('Exercise synchronous fallback')
+   const pic=createCanvas(field.width,field.height)
+   pic.getContext('2d').drawImage(field,0,0)
+   pic.close=()=>released++
+   return pic
+  }
+  const {resizeWidth:w,resizeHeight:h}=opts
+  if(++copies%2===0)throw new TypeError('No resize overload')
+  const pic=createCanvas(w,h),brush=pic.getContext('2d')
+  brush.imageSmoothingEnabled=true;brush.imageSmoothingQuality='medium'
+  brush.drawImage(field,0,0,w,h)
+  pic.close=()=>released++
+  return pic
+ }
+ const boot=window.arcaneBoot={status:'ready',registered:[...records.keys()],request(ids){
+  for(const id of ids){
+   assert(records.has(id),'Missing record '+id)
+   if(!bank[id])queue.add(id)
+  }
+  return ids.every(id=>bank[id])
+ }}
+ const drain=async(wanted=[...queue])=>{
+  for(const id of wanted)if(queue.delete(id))bank[id]=await loadImage(path.join(root,'art',records.get(id)))
+ }
+ const count=()=>bank.filter(Boolean).length
+ const step=(name)=>{stepFrame(17,name);assert.equal(c,ctx,'Leaked drawing surface');assert.equal(ctx.globalAlpha,1)}
+ const stage=async(name)=>{
+  for(let i=0;i<8&&waitingForArt();i++)await drain()
+  assert(!waitingForArt(),screen)
+  step(name)
+  console.log(name||screen,count(),'images')
+ }
+ const arrive=async(name,skip=true)=>{
+  const job=travel
+  assert(job)
+  cardFaces.clear()
+  if(skip)job.skip=true
+  const slices=[]
+  const origin=rand
+  for(let i=0;travel&&i<480;i++){
+   if(job.paint?.waiting)await new Promise(resolve=>setImmediate(resolve))
+   if(waitingForArt())await drain()
+   if(queue.size)await drain()
+   const paint=!!job.paint,t=ms()
+   step()
+   if(paint)slices.push(ms()-t)
+   assert.equal(rand,origin,'Course random stream leaked at '+i)
+   if(job.paint&&!reduceIdle.matches)assert(!lights.hidden)
+   if(job.tour)job.skip=true
+  }
+  assert(!travel,'Transition stuck')
+  assert(!job.action&&!job.paint&&lights.hidden)
+  assert(!waitingForArt())
+  if(screen!=='reward'){
+   assert(slices.length>1,'Field was built in one frame')
+   if(!screen&&!isRival()&&P.hand.length)assert(turfKey&&turfBitmap,'Tee not ready at first frame')
+   if(!screen&&!isRival())for(const card of P.hand){
+    const key=(isHex(card.id)?3:heroId()>2?1:heroId())+'-'+printId(card)+'-'+cost(card)+(foilOn(card.id)?'F':'')
+    assert(cardFaces.has(key),'Cold card on first visible frame '+key)
+   }
+   assert(courseSheets().every(id=>assets[id]),'Missing player frame sheet')
+
+  }
+  console.log(name,slices.length,'painting frames',count(),'images',Math.round(Math.max(0,...slices)),'max slice with postcard, ms')
+  step(name)
+ }
+ performance.now=ms
+ boot.request([39,322]);await drain()
+ launch();testWindow(1440,900)
+ await stage('Home');assert.equal(count(),2)
+ if(process.env.LESSONS){
+  for(const k of ['settings','controller','newcomers','tutorial']){
+   openMenu(k)
+   for(let i=0;i<(k==='tutorial'?lessons.length:1);i++){page=i;await stage()}
+   closeMenu()
+  }
+  assert(!sharedSheets)
+  console.log('Early menus and tutorial ready')
+  return
+ }
+ newRun()
+ assert(waitingForArt());await drain([158,159,160,...printSet(2)])
+ await stage('Campaign')
+ pickGolfer(false);await drain([395]);await stage('Roster')
+ pickHeroes[0]=2
+ confirmHero()
+ await arrive('Briarwatch',false)
+ assert.equal(heroId(),2)
+ assert(playerSheets[1].filter(i=>!playerSheets[2].includes(i)).every(i=>!bank[i]),'Loaded the spare campaign golfer')
+ assert(burrowSheets.every(i=>bank[i]),'Missing burrow sprites for Laurel Bend')
+ assert(editionSheets(2).every(i=>!!bank[i]))
+ assert(editionSheets(0).slice(0,3).every(i=>!bank[i]),'Loaded both alternate editions')
+ openMenu('tutorial')
+ for(let i=0;i<lessons.length;i++){page=i;await stage()}
+ closeMenu()
+ assert(!assets[443]&&!assets[396]&&!assets[459]&&!assets[spriteBook.breeze])
+ assert(count()<160)
+ const bytes=()=>[field,miniField,distantWood].map(o=>o.data())
+ const saved=bytes()
+ scheduleCourse()
+ for(const [i,pic] of bytes().entries())assert(pic.equals(saved[i]),'art mismatch layer '+i)
+ console.log('Staged and direct paintings are identical')
+ P.strokes=3;endHole(true);highlight=null;journey=null
+ await stage('Score')
+ advanceFromCard(P.offer.ids[0])
+ await stage('Glade')
+ assert(gladeSheets.every(i=>assets[i]))
+ assert.equal(assets[spriteBook.breeze].width,384)
+ assert(assets[443+heroId()],'Glade walk frames available')
+ quickVisit(0);leaveStall()
+ // Visit the tree before the second tee, without preloading the gallery.
+ quickVisit(5);passage=null;P.gold=150
+ await stage('Tree')
+ const blessing=P.sale.wood.offers.find(d=>treeCharms[d.kind])
+ assert(blessing)
+ payTree(blessing)
+ const elapsed=woodLift.at
+ for(const t of [.35,.81,1.1,1.7]){clock=elapsed+t;await stage()}
+ const pick=treeIndices(blessing.kind)[0],serial=P.deck[pick].serial
+ selectTreeCard(pick);await stage('Chosen')
+ signTree();assert.equal(P.deck[pick].charm,blessing.kind)
+ clock+=.53;await stage('Charmed')
+ clock+=1;await stage('Complete')
+ leaveStall();passage=null
+ scoutTee();await stage('Planning');closeMenu()
+ const next=nextTee()
+ travelTo(layoutIndex(next),()=>{bazaar=null;nextHole()},'',next.hole)
+ await arrive('Second')
+ assert.equal(layoutIndex(),19)
+ assert.equal([...P.hand,...P.draw].find(a=>a.serial===serial)?.charm,blessing.kind)
+ // On cold entry all three faces must render before play resumes.
+ assert(witchSheets.every(id=>!bank[id]))
+ travelTo(22,()=>{S.hole=4;startHole()},'',4)
+ await arrive('Watchtower')
+ assert(witchPass&&witchSheets.every(id=>bank[id]))
+ assert.deepEqual(witchPass.ids,visitation())
+ assert(witchPass.ids.every((id,i)=>curseFamilies[i].includes(id)))
+ assert.equal(P.draw.length+P.hand.length,P.deck.length)
+ for(const id of witchPass.ids)assert(cardFaces.has('3-'+printId({id})+'-'+spells[id][1]))
+ assert.equal(P.hand.length,5)
+ assert.equal([...P.hand,...P.draw].filter(a=>isHex(a.id)).length,3)
+ leaveWitch()
+ await stage('AfterVesper')
+ showTitle()
+ for(const n of [54,65,74,36]){
+  pickHeroes[0]=n%8
+  tryHole(n)
+  await arrive('Practice'+n)
+  assert.equal(layoutIndex(),n)
+  showTitle()
+ }
+ openMenu('atlas')
+ for(const n of allRounds){page=n;await stage();assert(printSet(n).every(id=>assets[id]))}
+ closeMenu();visitGallery()
+ for(let h=0;h<8;h++){showSelect('h',h);await stage();assert(playerSheets[h].every(id=>assets[id]))}
+ closeMenu()
+ openHall();hall.tab=3;await stage()
+ closeMenu()
+ for(const id of eventKeys){otherModes(id);await stage()}
+ assert.equal(copies,7);assert.equal(plain,3);assert.equal(released,6)
+ console.log('Art streaming checks passed')
+})()

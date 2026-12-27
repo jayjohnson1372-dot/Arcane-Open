@@ -1,0 +1,26 @@
+;(async()=>{
+ testWindow(1440,900);checkGame(18,0,false)
+ const sz=116,mid=sz/2,height=93,base=106
+ const buf=fn=>make(sz,sz,()=>{c.imageSmoothingEnabled=true;fn()}).getContext('2d').getImageData(0,0,sz,sz).data
+ for(let h=0;h<8;h++){
+  for(const id of [golferClip(h).image,443+h])bank[id]=await loadImage(path.join(root,'art','art-'+id+(id>=443?'.webp':'.png')))
+  const row=[]
+  for(let r=0;r<5;r++){
+   let pose=buf(()=>restPose(h,r,mid,base,height,0,false))
+   const p=walkPace(h,120,height),m=[]
+   for(let j=0;j<100;j++){
+    const frame=buf(()=>courseStride(h,mid,base,height,r,j/100*p.pixels,p,1))
+    let error=0
+    for(let b=0;b<frame.length;b+=4){
+     const a=frame[b+3]/255,d=pose[b+3]/255,y=floor(b/(4*sz))
+     const e=abs(a-d)*120+min(a,d)*(abs(frame[b]-pose[b])+abs(frame[b+1]-pose[b+1])+abs(frame[b+2]-pose[b+2]))/3
+     error+=e*(y>83?2.65:y>53?1:.25)
+    }
+    m.push({j,error:round(error)})
+   }
+   row.push([0,50].map(start=>{const sorted=m.filter(q=>abs((q.j-start+150)%100-50)<=24).sort((a,b)=>a.error-b.error);return sorted[0].j}))
+  }
+  assert.deepEqual(row,plantPoses[h],'Resting exposure changed for hero '+h)
+ }
+ console.log('All forty sheets matched their two settling exposures.')
+})()

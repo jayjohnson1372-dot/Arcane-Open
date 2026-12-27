@@ -1,0 +1,44 @@
+;(()=>{
+ launch()
+ const marks=[]
+ const sheet=createCanvas(1026,1692),sc=sheet.getContext('2d')
+ const dst=path.join(out,'Pine Hollow')
+ fs.mkdirSync(dst,{recursive:true})
+ for(let k=0;k<9;k++){
+  const i=k+65
+  checkGame(i)
+  assert.equal(layoutIndex(),i);assert.equal(ground(pin.x,pin.y),2);assert.equal(ground(tee.x,tee.y),3)
+  console.log(k,map.name,trees.length,map.traps.length,map.greenFactor.toFixed(3))
+  const b=map.atlas
+  marks.push([1000*(pin.x-b.x-b.w/2)/b.h,1000*(pin.y-b.y)/b.h,1000*(tee.y-b.y)/b.h])
+  function draw(w,h,post){
+   return make(w,h,()=>{
+    sx=sy=h/b.h;ox=-b.x*sx;oy=-b.y*sy
+    c.save();c.translate(ox,oy);c.scale(sx,sy);pineView()
+    for(const tree of trees)if(!tree.landscape)drawCourseObject(tree)
+    c.restore()
+    if(post){
+     const pos=screenPos(pin);c.save();c.translate(pos.x,pos.y)
+     c.scale(1.6,1.6);openCup(7);flag(0,0,{mph:11,angle:0},true,true);c.restore()
+    }
+   })
+  }
+  const mini=draw(480,792,false)
+  fs.writeFileSync(path.join(out,'art-'+(433+k)+'.webp'),mini.toBuffer('image/webp',91))
+  const full=draw(1200,1980,true)
+  const file=String(k+1).padStart(2,'0')+'-'+map.name.replaceAll(' ','-')+'.png'
+  fs.writeFileSync(path.join(dst,file),full.toBuffer('image/png'))
+  sc.drawImage(full,k%3*342,Math.floor(k/3)*564,342,564)
+ }
+ save('Nine',sheet)
+ fs.writeFileSync(path.join(out,'marks.json'),JSON.stringify(marks))
+ if(process.env.ATLAS){
+  const sp=path.join(root,'spriteBook.json')
+  const v=JSON.parse(fs.readFileSync(sp,'utf8'));v.hollowMarks=marks
+  fs.writeFileSync(sp,JSON.stringify(v))
+  for(let k=0;k<9;k++){
+   const name='art-'+(k+433)+'.webp'
+   fs.copyFileSync(path.join(out,name),path.join(root,'art',name))
+  }
+ }
+})()

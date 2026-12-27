@@ -1,0 +1,5 @@
+if(assets.length) launch()
+testWindow(1440,900)
+checkGame(65)
+console.log('Ready',course[0],stats().travel,screen)
+if(assets.length)stepFrame(33,'Hollow')

@@ -1,0 +1,30 @@
+;(()=>{
+ testWindow(1440,900);checkGame(18,0,false)
+ const first=storageKey('run'),same=()=>memory[first]===memory[first+'.backup']
+ assert(same()&&!read('run',{}).S.format)
+ const before=memory[first]
+ checkGame(67,0,true);assert.equal(memory[first],before)
+ openCircuit(fixture('daily'));checkpoint()
+ assert(same()&&read('run',{}).S.format==='daily')
+ console.log('Practice leaves the campaign intact, starting a daily replaces both run copies.')
+ const unseen=Array(6).fill(0),ready=unseen.slice(),cases=unseen.slice(),average=unseen.slice()
+ let rounds=4000
+ for(let i=0;i<rounds;i++){
+  S.seed=Math.imul(i+11,8192514321)>>>0
+  let pieces=crests.map(()=>new Set())
+  for(let stop=0;stop<8;stop++){
+   P.sale={stock:[[],[]]}
+   for(let d=0;d<2;d++)for(let j=0;j<3;j++){
+    fillOffer(d,j)
+    const a=(d?clubBook:ballBook)[P.sale.stock[d][j]]
+    const k=crestOf(a)
+    pieces[k].add(d?a.kind:3)
+    if(pieces[k].size>=3&&!cases[k]){cases[k]=1;average[k]+=stop+1}
+   }
+  }
+  pieces.forEach((p,k)=>{if(p.size<2)unseen[k]++;ready[k]+=cases[k];cases[k]=0})
+ }
+ console.table(crests.map((v,i)=>({name:v.name,noPair:unseen[i],possibleBefore9:(100*ready[i]/rounds).toFixed(1),avgFirst:(average[i]/ready[i]).toFixed(2)})))
+ console.log('One-copy opening chance without thinning, five cards drawn', [15,23,32,41,50].map(l=>[l,round(5000/l)/10+'%']))
+ console.log('Shop items without any purchases. No assumptions about player gold.')
+})()

@@ -1,0 +1,1 @@
+console.log(cardPool.map(id=>id+' '+spells[id][0]+' '+(groveCard(id)?Object.keys(groveFx(id)).join(','):spells[id][2])).join('\n'))

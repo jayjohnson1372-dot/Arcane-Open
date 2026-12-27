@@ -1,0 +1,35 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ let checked=0,panels=0,err=0
+ assert.equal(atlasMarks.length,83)
+ for(let i=0;i<83;i++){
+  if(!assets.length||i===0)checkGame(i)
+  const h=holes[i],b=printedBounds(i)
+  if(!assets.length)for(const k of ['x','y','w','h'])err=Math.max(err,Math.abs(map.atlas[k]-b[k]))
+  for(const p of [h.start,h.finish])assert(p.x>=b.x&&p.y>=b.y&&p.x<=b.x+b.w&&p.y<=b.y+b.h,h.name)
+  if(assets.length){
+   const im=assets[landscapeId(i)],ratio=im.width/im.height
+   assert(Math.abs(ratio-b.w/b.h)<.0001)
+   const saved=nextTee
+   nextTee=()=>({nine:courseId(i),hole:i-firstHole(courseId(i))})
+   openMenu('nextMap')
+   nextMark=null
+   for(nextLine=0;nextLine<2;nextLine++){
+    nextMapPanel(()=>43);panels++
+   }
+   nextLine=0
+   if([4,18,34,41,54,55,56,65,68,74,81].includes(i))stepFrame(46,'Survey-'+i)
+   closeMenu()
+   nextTee=saved
+  }
+  checked++
+ }
+ assert(err<.01)
+ console.log({checked,panels,err})
+ if(assets.length){
+  openMenu('atlas')
+  for(const n of [0,6,7,8]){page=n;stepFrame(47,'Guide-'+n)}
+  closeMenu()
+ }
+})()

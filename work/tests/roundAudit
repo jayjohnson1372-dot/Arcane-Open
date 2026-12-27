@@ -1,0 +1,28 @@
+;(()=>{
+ testWindow(1440,900);preferences.assistance=false
+ checkGame(18,0,false);checkpoint()
+ const original=memory[storageKey('run')],records=[],t=ms()
+ for(let i=0;i<(+process.env.COUNT||83);i++){
+  for(let h=0;h<8;h++){
+   Math.random=rng((+process.env.SEED||93287)+21203*i)
+   checkGame(i,h);let steps=0,shots=0,pens=0,casts=0,beats=0
+   const move=[]
+   while(screen!=='practiceDone'&&steps++<70){
+    if(flight){finishFlight();continue}
+    if(screen==='pick'){settle(rivalBest(choices));continue}
+    assert.equal(screen,'',i+'/'+h)
+    const plan=prepareRival(process.env.QUICK==='1')
+    casts+=plan.ids.length;move.push({k:P.club,carry:Math.round(stats().range),effort:P.effort,ids:plan.ids.slice()})
+    swing();assert(flight);shots++
+   }
+   assert.equal(screen,'practiceDone');checkpoint()
+   assert.equal(memory[storageKey('run')],original)
+   records.push({i,h,name:map.name,region:courseName(),par,golfer:golfers[h][0],shots,putts:P.autoPuts,casts,strokes:P.strokes,holed:P.holed,d:P.score,penalty:P.hazards,move})
+  }
+  if((i+1)%9===0||i===82||!i){
+   fs.writeFileSync(path.join(out,'field.json'),JSON.stringify(records))
+   console.log(records.length,'finishes',i,map.name,records.filter(a=>!a.holed).length,'caps',round(ms()-t),'ms')
+  }
+ }
+ console.log('No lost campaign after',records.length,'practice holes')
+})()

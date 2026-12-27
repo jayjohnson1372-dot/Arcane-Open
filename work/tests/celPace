@@ -1,0 +1,28 @@
+// Measure changes in the painted outline and the boot poses against each
+// previous drawing. Repeated poses should have short exposures.
+;(()=>{
+ launch()
+ const table=[]
+ for(let h=0;h<8;h++){
+  const clip=golferClip(h),d=clip.cell
+  const ctx=make(clip.cols*d,ceil(clip.idleStart/clip.cols)*d,()=>c.drawImage(assets[clip.image],0,0)).getContext('2d')
+  const sample=id=>{
+   const u=id%clip.cols*d,v=floor(id/clip.cols)*d
+   const data=ctx.getImageData(u,v,d,d).data
+   const bins=new Float32Array(28*28*2)
+   for(let y=55;y<215;y++)for(let x=0;x<224;x++){
+    const a=(y*d+x)*4,k=((y>>3)*28+(x>>3))*2
+    const weight=(y>=155?2:y>97?1:.25)*data[a+3]/255
+    bins[k]+=weight;bins[k+1]+=weight*(data[a]+data[a+1]+data[a+2])/382
+   }
+   return bins
+  }
+  table[h]=clip.reels.map(row=>{
+   const frames=row.map(sample),n=row.length
+   const ds=frames.map((a,i)=>{const b=frames[(i+1)%n];let d=0;for(let j=0;j<a.length;j++)d+=abs(a[j]-b[j]);return d})
+   const avg=ds.reduce((a,b)=>a+b,0)/n
+   return ds.map(a=>clamp(round(10*(a/avg)**.85),5,16))
+  })
+  console.log(JSON.stringify(table[h]))
+ }
+})()

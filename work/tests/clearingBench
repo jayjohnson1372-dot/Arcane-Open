@@ -1,0 +1,53 @@
+// Relative renderer timings, no animation or save data added to the game.
+// The readback makes Canvas finish its work. These timings are not display FPS.
+;(async()=>{
+ testWindow(1440,900);checkGame(18,0,false)
+ preferences.assistance=false;preferences.motion='Full'
+ for(const id of [396,398,417,496,498,502,504,418,429,495,427,428,371,443])
+  bank[id]=await loadImage(path.join(root,'art','art-'+id+(id===495||id===443?'.webp':'.png')))
+ P.strokes=par-1;endHole(true);journey=highlight=null;advanceFromCard()
+ quickVisit(0);leaveStall();passage=null;bazaar.intro=false;bazaar.goal=null;bazaar.route=[]
+ Object.assign(bazaar,{x:536,y:593,dir:5})
+ P.gold=110;mx=my=-200;clock=40
+ const stamp=()=>Number(process.hrtime.bigint())/1e6
+ const result={}
+ function prep(){
+  if(!process.env.PREP)return
+  const times=[]
+  for(let i=0;i<=36;i++){
+   const start=stamp(),name=warmGladeSlice()
+   if(!name)break
+   times.push(name+' '+(stamp()-start).toFixed(1))
+  }
+  console.log('Prepared',times.join(', '))
+  assert(!gladeWork())
+ }
+ function check(name,fn,frames=40){
+  const list=[]
+  for(let n=0;n<=frames;n++){
+   const start=stamp();clock+=1/60;buttons=[]
+   c.save();fn();c.restore()
+   c.getImageData(598,147,2,2)
+   list.push(stamp()-start)
+  }
+  const first=list.shift()
+  list.sort((a,b)=>a-b)
+  result[name]={first:+first.toFixed(2),p50:+list[frames/2].toFixed(2),p90:+list[floor(frames*.9)].toFixed(2)}
+  console.log(name,JSON.stringify(result[name]))
+ }
+ function clearing(){
+  const v=gladeView()
+  c.translate(v.x,v.y);c.scale(v.r,v.r);gladeArt();gladeGolfer(bazaar,117)
+ }
+ const specs=['common','dawn','rare'].map((kind,i)=>({kind,price:treeDeals[kind].cost,seed:28+i}))
+ P.sale.wood={offers:specs}
+ prep()
+ check('Glade',clearing)
+ quickVisit(5);passage=null
+ // Measure the first actual offer frame right after entering the room.
+ // The separate portrait benchmarks then change the camera position.
+ check('Stones',()=>treeInvitation(56,48,specs))
+ check('Guardian',()=>woodScene(56,48,true,clock))
+ check('Two',()=>woodScene(56,48,false,clock))
+ fs.writeFileSync(path.join(out,'cost.json'),JSON.stringify(result,null,2))
+})()

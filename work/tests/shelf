@@ -1,0 +1,53 @@
+;(()=>{
+ const art=!!assets.length
+ if(art)launch()
+ testWindow(1440,900);checkGame(18,0,false);preferences.assistance=false
+ const original=JSON.stringify(P.draw)
+ // No count or rarity ornament may enter the printable area. Measure
+ // the actual draw commands for both sizes and single/double digit stacks.
+ const oldBadge=enamel,oldStar=tierStar,oldText=fieldText
+ let badgeBoxes=0,limit=0
+ const belowInk=top=>{assert(top>=limit+1,'Overlapping badge at '+top+' for '+limit);badgeBoxes++}
+ enamel=(x,y)=>belowInk(y)
+ tierStar=(x,y,tier,r)=>belowInk(y-r*1.05)
+ fieldText=()=>{}
+ for(const w of [136,242]){
+  const h=w*1.374
+  limit=961/1050*h
+  for(const count of [2,11])libraryBadge({id:130},count,false,0,0,w,h)
+  libraryBadge({id:130},1,true,0,0,w,h)
+ }
+ enamel=oldBadge;tierStar=oldStar;fieldText=oldText
+ assert.equal(badgeBoxes,5)
+ const see=(name)=>{if(art){passage=null;mx=my=-999;warm(testTime+400,3);stepFrame(28,name)}}
+ openMenu('deck')
+ if(art){
+  const keep=P.deck
+  P.deck=[130,134,135,137,138,139,140,141,19,5].flatMap(id=>Array.from({length:id===130?10:2},()=>({id})))
+  selectPile(0);see('Stacks')
+  assert.equal(libraryItems().length,10)
+  P.deck=keep
+ }
+ selectPile(libraryLists().length-1)
+ const pile=libraryLists().at(-1)[1],tabs=libraryLenses(pile)
+ assert.equal(libraryItems().length,pile.length)
+ for(const key of tabs){
+  assert.equal(libraryLens,key)
+  const want=pile.filter(c=>key==='new'?c.id>=130:!key||treeTier(c.id)===key).map(c=>c.id)
+  assert.deepEqual(libraryItems().map(a=>a.card.id).sort(),want.sort())
+  assert.equal(page,0);assert.equal(libraryIndex,0)
+  if(key==='rare'||key==='new')see('Index'+key)
+  libraryKey('pagedown');libraryKey('f')
+ }
+ libraryKey('e');assert.equal(libraryTab,0);assert.equal(libraryLens,'')
+ closeMenu();assert.equal(JSON.stringify(P.draw),original)
+ P.strokes=par-1;endHole(true);highlight=journey=null
+ P.offer.ids=spells[130]?[130,136,141]:[1,49,26]
+ see('Rewards')
+ if(art){
+  warm(testTime+550,12);stepFrame(25,'Draft')
+  mx=W/2;my=490;warm(testTime+600,11);stepFrame(28,'Reading')
+  assert(buttons.filter(overButton).length===1)
+ }
+ console.log('Library, filters and scorecard. '+tabs.join(' / ')+'. No changes to active draw order.')
+})()

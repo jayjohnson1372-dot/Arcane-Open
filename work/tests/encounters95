@@ -1,0 +1,29 @@
+;(()=>{
+ launch();testWindow(1440,900);preferences.assistance=false;preferences.motion='Full'
+ const video=(name,len,draw)=>{
+  const frames=[],w=768,h=480,s=make(w,h,()=>{})
+  for(let i=0;i<len*24;i++){
+   const t=i/24
+   make(w,h,()=>{c.scale(w/W,h/H);c.imageSmoothingEnabled=true;draw(t)},s)
+   frames.push(Buffer.from(s.getContext('2d').getImageData(0,0,w,h).data))
+  }
+  require('sharp')(Buffer.concat(frames),{raw:{width:w,height:h*frames.length,pageHeight:h,channels:4}}).webp({delay:42,loop:0,quality:86}).toFile(path.join(out,name+'.webp')).then(console.log)
+ }
+ checkGame(18);leaveWitch();highlight=journey=travel=passage=null;screen=''
+ const hole=burrows[0],at={x:hole.x+13,y:hole.y-8}
+ const o=gopherLie({final:at})
+ gopherVisit(o)
+ const j=journey
+ cam={...camGoal};cameraStep(0)
+ const draw=drawGopher
+ drawGopher=()=>{}
+ const plate=make(W,H,()=>world())
+ drawGopher=draw
+ video('Gopher',j.len,t=>{
+  j.t=t;c.drawImage(plate,0,0);drawGopher(j);gopherHud()
+ })
+ journey=null
+ cam={x:hole.x,y:hole.y,z:3};camGoal=cam;cameraStep(0)
+ const base=make(W,H,()=>world(true)),event={ids:witchSeals[22],still:false}
+ video('Vesper',witchTiming.end,t=>{clock=t;c.drawImage(base,0,0);visitArt(event,t)})
+})()

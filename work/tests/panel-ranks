@@ -1,0 +1,32 @@
+// Each possible upgrade, compatible tree engraving and both level IVs
+// must have the exact same main effect panel as the unadorned print.
+;(()=>{
+ const roster=[...cardPool,...myths],ranks=[[1,0],[2,0],[3,0],[4,0],[4,1]]
+ assert.equal(roster.length,86)
+ const panel=pic=>Buffer.from(pic.getContext('2d').getImageData(107,697,533,280).data.buffer)
+ let checked=0,marks=0,counts={}
+ for(const id of roster){
+  assert(inksById[id])
+  career.master[id]=0
+  const price=spells[id][1]
+  const ref=panel(cardFace({id},price,1))
+  for(const hero of [0,2,3,7]){
+   assert(panel(cardFace({id},price,hero)).equals(ref),'trim '+hero+' on #'+id)
+   checked++
+  }
+  for(const [level,branch] of ranks){
+   const a={id,level,branch}
+   const states=[null,...Object.keys(treeCharms).filter(k=>treeIndices(k,{deck:[a]}).length)]
+   for(const charm of states){
+    career.master[id]=checked%2?3:0
+    const face=cardFace({...a,charm},max(0,price-checked%2),1)
+    assert(panel(face).equals(ref),'changed rules panel on '+JSON.stringify([id,level,branch,charm]))
+    checked++
+    if(charm)marks++
+    counts[charm||'plain']=(counts[charm||'plain']||0)+1
+   }
+  }
+  if(checked%29<2)console.log('checked',checked,'through',id)
+ }
+ console.log('Verified',roster.length,'cards,',checked,'panels,',marks,'with tree enchantments',JSON.stringify(counts))
+})()

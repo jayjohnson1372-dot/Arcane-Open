@@ -1,0 +1,43 @@
+; (async()=>{
+ testWindow(1440,900);checkGame(18,0,false)
+ preferences.assistance=false
+ for(const id of [396,398,417,496,498,502,504,418,429,495,427,428])bank[id]=await loadImage(path.join(root,'art','art-'+id+(id===495?'.webp':'.png')))
+ P.strokes=par-1;endHole(true);journey=highlight=null;advanceFromCard()
+ quickVisit(0);leaveStall();passage=null;bazaar.intro=false;bazaar.goal=null;bazaar.route=[]
+ Object.assign(bazaar,{x:536,y:593,dir:5})
+ P.gold=110;mx=my=-200
+ const player=()=>[bazaar.x,bazaar.y,bazaar.dir,bazaar.goal,clone(bazaar.route)]
+ const before={deck:clone(P.deck),gold:P.gold,seed:S.seed,player:player()}
+ const capture=(tm,n)=>{
+  clock=tm
+  const v=gladeView()
+  c.save();c.translate(v.x,v.y);c.scale(v.r,v.r);gladeArt();c.restore()
+  assert.equal(c,ctx)
+  assert.equal(c.globalAlpha,1)
+  if(process.env.SHOTS)save(n)
+  return Buffer.from(main.getContext('2d').getImageData(0,0,main.width,main.height).data)
+ }
+ const quiet=preferences.motion
+ preferences.motion='Full';assert(!reduceIdle.matches)
+ const a=capture(10,'Clear'),plate=gladePlate,fountain=sprayReel,flag=silkFrames
+ const b=capture(11.6,'Bright'),v=gladeView()
+ assert.equal(plate,gladePlate);assert.equal(fountain,sprayReel);assert.equal(flag,silkFrames)
+ const delta=(x,y,w,h)=>{
+  let n=0
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
+   const k=4*(round(v.y+j*v.r)*main.width+round(v.x+i*v.r))
+   if(abs(a[k]-b[k])+abs(a[k+1]-b[k+1])+abs(a[k+2]-b[k+2])>13)n++
+  }
+  return n
+ }
+ for(const [key,region] of Object.entries({eyes:[724,94,92,47],rune:[727,164,84,84],flag:[142,462,122,82],spray:[680,318,175,138],brook:[360,855,166,52],butterfly:[49,371,156,205]})){
+  assert(delta(...region)>14,'No motion in '+key)
+ }
+ assert.equal(delta(652,598,74,91)<100,true,'Road should remain clear')
+ capture(14.3,'High');capture(19.4,'Water')
+ preferences.motion='Reduced';assert(reduceIdle.matches)
+ assert(capture(1,'Quiet1').equals(capture(15,'Quiet2')),'Moving in reduced motion')
+ preferences.motion=quiet
+ assert.deepEqual(before,{deck:P.deck,gold:P.gold,seed:S.seed,player:player()})
+ console.log('Glade eyes, rune, pennant, fountain, brook and butterflies animate. Reduced motion is pixel-identical over time. Plate and reels reused, no change to the player, cards, balance or seed.')
+})()

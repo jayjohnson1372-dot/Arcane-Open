@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>The Arcane Open · Card Ledger · 87</title>
+<style>
+/*STYLES*/
+</style>
+<body>
+<header class="banner">
+ <div class="top">
+  <div class="insignia"><img data-art="rare" alt="" width="57" height="57"><div><span>THE ARCANE OPEN</span><h1>Card Ledger</h1></div></div>
+  <div class="collections" aria-label="Collections" role="group">
+   <button type="button" data-set="all" aria-pressed="true">All cards <small>86</small></button>
+   <button type="button" data-set="original" aria-pressed="false">Originals <small>22</small></button>
+   <button type="button" data-set="new" aria-pressed="false">Wildwood <small>12</small></button>
+   <button type="button" data-set="myth" aria-pressed="false">Legendary <small>3</small></button>
+  </div>
+  <div class="actions">
+   <button id="quickCopy" type="button" hidden>Copy cuts</button>
+   <button id="review" class="wood"><span>Review cuts</span> <b id="count">0</b></button>
+  </div>
+ </div>
+</header>
+<main>
+ <section class="placards" aria-label="Filter by keyword">
+  <button data-word="Lead" aria-pressed="false"><img data-art="Lead" alt=""><span><strong>Lead</strong>Play this card first on a shot.</span></button>
+  <button data-word="Clutch" aria-pressed="false"><img data-art="Clutch" alt=""><span><strong>Clutch</strong>Pay your last Focus. A free play won’t count.</span></button>
+  <button data-word="Rescue" aria-pressed="false"><img data-art="Rescue" alt=""><span><strong>Rescue</strong>Play from rough or sand.</span></button>
+ </section>
+ <div class="filters">
+  <label class="search">
+   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+   <input id="query" type="search" aria-label="Search cards" placeholder="Name, number or effect" autocomplete="off">
+  </label>
+  <select aria-label="Rarity" id="rarity"><option value="">Every rarity</option><option>Common</option><option>Uncommon</option><option>Rare</option><option>Legendary</option></select>
+  <select aria-label="Focus cost" id="price"><option value="">Any cost</option><option value="0">0 Focus</option><option value="1">1 Focus</option><option value="2">2 Focus</option><option value="3">3 Focus</option></select>
+  <select aria-label="Order" id="sort"><option value="set">Set order</option><option value="id">Card number</option><option value="name">Name A–Z</option><option value="cost">Focus cost</option><option value="tier">Rarity</option><option value="rank">Strongest first</option><option value="weak">Weakest first</option><option value="gold">Most gold</option></select>
+  <button type="button" id="clear">Reset</button>
+ </div>
+ <div class="inventory">
+  <div id="status" role="status"></div>
+  <div class="tools"><button type="button" id="numbers" class="inkLink">About the scores</button>
+    <div class="switch" role="group" aria-label="View mode"><button id="gallery" aria-pressed="true">Gallery</button><button id="table" aria-pressed="false">List</button></div>
+  </div>
+ </div>
+ <div id="cutHelp">Check <b>Cut</b> on any card, then choose <b>Copy cuts</b> and paste the list into chat. Review cuts lets you undo or save your choices.</div>
+ <p id="copyStatus" role="status" hidden></p>
+ <div id="cards"></div>
+ <p id="empty" hidden>No cards match these filters. <button id="restore" class="inkLink">Show the collection</button></p>
+ <footer>The Arcane Open <span>•</span> Build 87 <span>•</span> Offline edition</footer>
+</main>
+<dialog id="inspect" aria-labelledby="name">
+ <div class="inner">
+ <div class="illustration">
+  <img id="large" alt="">
+  <div id="variants" class="switch" role="group" aria-label="Art edition" hidden>
+    <button id="shared">Shared</button><button id="dwarf">Dwarf</button><button id="wizard">Wizard</button>
+  </div>
+  <div class="flip"><button aria-label="Previous card" id="prev">‹</button><span id="position"></span><button aria-label="Next card" id="next">›</button></div>
+ </div>
+ <div class="notes">
+  <button class="x" aria-label="Close card" autofocus>×</button>
+  <div id="lineage"></div>
+  <h2 id="name"></h2>
+  <div id="totals" hidden></div>
+  <div id="advice"></div>
+  <div id="result"></div>
+  <div id="gloss"></div>
+  <details id="ranks"><summary>Upgrade paths</summary><div></div></details>
+  <button class="wood" id="mark">Mark for cut</button>
+ </div>
+ </div>
+</dialog>
+<dialog id="cuts" class="paper" aria-labelledby="cutTitle">
+ <button class="x" aria-label="Close review">×</button>
+ <h2 id="cutTitle">Review cuts</h2>
+ <p id="cutNote"></p>
+ <div id="chosen"></div>
+ <p id="caution" hidden></p>
+ <textarea aria-label="Selected card names and IDs" spellcheck="false" readonly rows="5" id="list"></textarea>
+ <div class="bottom"><button id="copy" class="wood">Copy list</button><button id="download">Save list</button><button id="undoList" class="muted">Clear marks</button></div>
+ <p class="feedback" role="status"></p>
+</dialog>
+<dialog id="method" class="paper" aria-labelledby="methodTitle">
+ <button class="x" aria-label="Close explanation">×</button>
+ <h2 id="methodTitle">Reading the ledger</h2>
+ <p>The star marks the card’s rarity at the tree. Gold stars mark legendary cards earned during play. Each price on the card is its base Focus cost.</p>
+ <p>The 86 permanent cards are ranked on uncursed holes. Vesper’s three temporary curses vanish after the hole and never appear as rewards.</p>
+ <div id="bench"></div>
+ <p>Marking a cut adds the card’s permanent number and name to a list you can copy. The ledger never edits your game or save.</p>
+</dialog>
+<script id="records" type="application/json">/*DATA*/</script>
+<script>
+/*LOGIC*/
+</script>
+</body>
+</html>

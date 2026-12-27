@@ -1,0 +1,51 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ let passes=0,flights=0
+ const counts={}
+ for(let i=0;i<74;i++){
+  if(assets.length&&![5,18,51,65,72].includes(i))continue
+  checkGame(i,i%8)
+  const before=clone(S)
+  const w=clone(S.sky);loadCourse();assert.deepEqual(S.sky,w)
+  for(const kind of Object.keys(seasons)){
+   S.sky=courseWeather(S.weatherSeed,i,map.winter,kind)
+   assert.equal(skyKind(),kind);counts[kind]=(counts[kind]||0)+1
+   const st=stats(),base=JSON.stringify(S)
+   if(!assets.length){
+    const d=predict(st),b=clone(S),first=calcLanding(st)
+    S.seed=b.seed
+    assert.equal(JSON.stringify(S),base)
+    const a=cardPreviewForTest()
+    function cardPreviewForTest(){
+     const inv=cardValues(),index=P.hand.findIndex(c=>!castBlocker(c,cost(c)))
+     if(index>=0)inspectCast(index)
+     return predict(st)
+    }
+    assert.equal(d,a);assert.equal(JSON.stringify(S),base)
+    assert.deepEqual(calcLanding(st),first)
+    S.seed=b.seed;flights++
+   }
+   passes++
+  }
+  if(assets.length){
+   S.sky.kind=({5:'rain',18:'mist',51:'snow',65:'storm',72:'clear'})[i]
+   warm(testTime+1308,24,55)
+   stepFrame(16,'Day'+i)
+   if(i===18){scouting=true;stepFrame(16,'ScoutFog');scouting=false}
+   if(i===65){openMenu('terrain');stepFrame(17,'WeatherHelp');closeMenu();padCard=1;stepFrame(17,'ThunderCard');padCard=-1}
+   if(i===5){for(const j of [0,3,6,7,8]){S.hole=j;S.sky.kind='clear';stepFrame(17,'Light'+j)}}
+  }
+ }
+ checkGame(0)
+ terrain.fill(1);trees=[];burrows=[]
+ let g=[]
+ for(const kind of ['clear','drizzle','rain','storm']){
+  S.sky.kind=kind
+  const a=flightArc(tee,{x:tee.x,y:tee.y-23},0)
+  a.runBudget=8;g.push(a.D*rollingStop(a))
+ }
+ assert(g.slice(1).every((m,i)=>m<g[i]))
+ assert(strongAir(20,33)>strongAir(20,15));assert.equal(strongAir(15,35),1)
+ console.log('Skies',counts,passes,flights,'Roll',g)
+})()

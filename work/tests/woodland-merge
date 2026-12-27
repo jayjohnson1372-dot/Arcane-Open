@@ -1,0 +1,46 @@
+// Joins matched arms only after every baseline row and setting agrees.
+// Batches can be run on separate cores without duplicating the control.
+;(()=>{
+ const halves=(process.env.PAIRS||'legacy-north:woods-north,legacy-south:woods-south').split(',')
+ const read=k=>JSON.parse(fs.readFileSync(path.join(out,k+'.json'),'utf8'))
+ const key=g=>[g.n,g.h,g.r].join('/')
+ const checked=new Set(),groups=[]
+ const ids=[0,...cardPool]
+ let quick=null
+ for(const pair of halves){
+  const [a,b]=pair.split(':').map(read)
+  if(quick===null)quick=a.quick
+  assert.deepEqual([...a.ids,...b.ids.slice(1)],ids)
+  for(const d of [a,b]){
+   assert(!d.stock&&!d.noBonus&&d.quick===quick)
+   assert.equal(d.agent,d.groups.reduce((n,g)=>n+d.ids.length*g.count,0))
+   for(const [i,id] of d.ids.entries())if(id){
+    assert.equal(d.prints[i].name,spells[id][0])
+    assert.equal(d.prints[i].price,spells[id][1])
+    if(id>=wildwoodFirst)assert.deepEqual(d.prints[i].lines,cardEffects(id))
+   }
+  }
+  assert.equal(a.groups.length,b.groups.length)
+  const match=new Map(b.groups.map(g=>[key(g),g]))
+  for(const g of a.groups){
+   const hit=match.get(key(g))
+   assert(hit&&!checked.has(key(g)),key(g))
+   assert.equal(g.count,hit.count)
+   assert.deepEqual(g.rows[0],hit.rows[0],'Control mismatch in '+key(g))
+   const rows=[...g.rows,...hit.rows.slice(1)]
+   assert.deepEqual(rows.map(r=>r.id),ids)
+   checked.add(key(g))
+   groups.push({...g,rows})
+  }
+ }
+ const reps=Number(process.env.ROUNDS||6)
+ assert.equal(groups.length,9*8*reps)
+ assert.equal(new Set(groups.map(g=>g.n)).size,9)
+ assert.equal(new Set(groups.map(g=>g.r)).size,reps)
+ assert.equal(new Set(groups.map(g=>g.h)).size,8)
+ const agent=groups.reduce((n,g)=>n+ids.length*g.count,0)
+ assert.equal(agent,83*8*reps*ids.length)
+ const prints=ids.map(id=>id?{name:spells[id][0],price:spells[id][1],word:groveSpecs[id-groveFirst]?.word||'',lines:cardEffects(id)}:null)
+ fs.writeFileSync(path.join(out,(process.env.KEY||'joint')+'.json'),JSON.stringify({quick,ids,agent,groups,stock:false,noBonus:false,prints}))
+ console.log(groups.length,'paired rounds matched, with equal controls on all',agent/ids.length,'holes.',agent,'observations including one shared control.')
+})()

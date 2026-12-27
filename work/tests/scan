@@ -1,0 +1,36 @@
+;(()=>{
+ testWindow(1440,900);preferences.assistance=false
+ const all=[],label=Object.create(null), samples=process.env.EXACT?oddsSamples:planningSamples
+ const n=+process.env.N||83
+ let time=ms()
+ const runStats=(r)=>{
+  const v=a=>r.reduce((tot,o)=>tot+Number(a(o)),0)
+  return {shots:r.length,fair:v(o=>o.good),startsPenalty:v(o=>o.loss),startsBlocked:v(o=>o.block),shorterRed:v(o=>o.cheaper),fairAvg:+(100*v(o=>o.fair)/r.length).toFixed(1),riskAvg:+(100*v(o=>o.red)/r.length).toFixed(1),quarter:v(o=>o.red>=.25),half:v(o=>o.red>=.5),high:v(o=>o.red>=.75),autoPower:v(o=>o.effort!==1)}
+ }
+ for(let i=0;i<n;i++){
+  for(let who=0;who<8;who++){
+   Math.random=rng((+process.env.SEED||93287)+21203*i)
+   checkGame(i,who)
+   const a=stats(),first=landing(a,0,0),idx=nearbyTrees(a),r=samples.map(([x,y])=>landing(a,x,y,idx))
+   const dry=o=>['Green','Fairway','In the cup'].includes(o.label)&&o.block<0&&!o.penalty
+   const better=()=>[.92,.85,.75,.65,.55].some(e=>{
+    const b=statisticsAt(P.club,currentClub(),P.aim,false,e,currentSkill(),a.pointAim)
+    if(!dry(landing(b,0,0)))return false
+    const id=nearbyTrees(b)
+    return spreadSamples(samples.length,e).filter(([x,y])=>landing(b,x,y,id).penalty).length<=samples.length*.1
+   })
+   const red=r.filter(o=>o.penalty).length/r.length
+   const o={i,h:who,name:map.name,region:courseName(),par,kind:a.short?'locked':clubs[P.club],effort:P.effort,
+    weather:S.sky?.kind||"standard",wind:S.wind.mph,good:dry(first),loss:!!first.penalty,block:first.block>=0,
+    center:first.label,fair:r.filter(dry).length/r.length,red,cheaper:red>=.25&&better()}
+   label[o.center]=(label[o.center]||0)+1;all.push(o)
+  }
+ }
+ const groups={}
+ for(const field of ['region','par','h','kind'])for(const key of new Set(all.map(o=>o[field])))groups[field+key]=runStats(all.filter(o=>o[field]===key))
+ const risk=[]
+ for(let i=0;i<n;i++)risk.push({i,name:holes[i].name,...runStats(all.filter(o=>o.i===i))})
+ console.log('Total',runStats(all),label,samples.length,'samples',round(ms()-time),'ms')
+ console.table(groups);console.table(risk.sort((a,b)=>b.riskAvg-a.riskAvg).slice(0,15))
+ fs.writeFileSync(path.join(out,'scan.json'),JSON.stringify({all,groups,label,risk,summary:runStats(all)}))
+})()

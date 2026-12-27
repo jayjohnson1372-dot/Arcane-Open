@@ -1,0 +1,12 @@
+launch();testWindow(1440,900);checkGame(12,3)
+P.hand=[8,4,7,9,6].map(id=>({id}));P.focus=6
+stepFrame(210)
+for(let j=0;j<5;j++){
+ const card=P.hand[0]
+ play(0)
+ for(let i=0;i<10;i++)stepFrame(51,(i===3||i===6)?'Spell'+card.id+'-'+i:null)
+}
+stepFrame(85,'SpellAll')
+dealShot()
+for(let i=0;i<9;i++)stepFrame(43,i===2?'NextHand':null)
+console.log('cast and deal done')

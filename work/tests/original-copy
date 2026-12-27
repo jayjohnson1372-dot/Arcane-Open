@@ -1,0 +1,42 @@
+// Independent reading of the legacy illustrated cards. A visual reflow
+// can break at another space, but it must preserve words and punctuation.
+;(()=>{
+ const originals={
+  1:'+10% Distance.',
+  2:'-10% Spread.',
+  3:'+1 Scramble',
+  4:'Draw 1. -5% Spread',
+  5:'Draw 3 Put a card on top of deck',
+  6:'+1 Topple.',
+  7:'+1 Hop.',
+  8:'+30% Distance. +5% Spread',
+  9:'+1 Focus. Exile.',
+  10:'-50% Spread',
+  12:'+70% Distance +20% Spread',
+  13:'Gain 15 Gold. Exile.',
+  14:'Double your Hop.',
+  15:'You can take up to 20 yards off your shot.',
+  16:'+2 Hop. Draw 2 cards.',
+  17:'+2 Hop. -10% Spread.',
+  18:'The cards in your hand cost 1 less.',
+  19:'Permanently Exile a card in your discard. Exile.',
+  20:'Give your shot a 25 yard curve to the right.',
+  21:'Give your shot a 25 yard curve to the Left.',
+  22:'Lower your Arc. +20% Distance.',
+  23:'Draw 1.',
+  24:'Ignore rough penalties.',
+  25:'+30% Distance and -30% Spread after this shot.',
+  26:'+3 Scramble.',
+  27:'Move the ball 10 yards to the side before your shot.',
+  28:'Draw 2. Ignore rough penalties.',
+  29:'Re-do your last shot with your current hand.',
+  45:'+20% Distance -30% Spread',
+  46:'Discard any number of cards, and draw that many',
+  47:'+1 Bullseye.',
+  48:'+2 Bullseye. -10% Spread.'
+ }
+ for(const [id,expected] of Object.entries(originals)){
+  assert.equal(cardEffects(+id).join(' '),expected,'Text changed on '+spells[+id][0])
+ }
+ console.log('Original text matched for all '+Object.keys(originals).length+' illustrated cards.')
+})()

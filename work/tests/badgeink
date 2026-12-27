@@ -1,0 +1,29 @@
+// Audit the corners of card menus and repeated counts on duplicate prints.
+;(()=>{
+ const report={}
+ const windows=[
+ ['library',136,136*1.374,43,136*1.374-12,93,136*1.374],
+ ['large',242,242*1.374,96,242*1.374-18,146,242*1.374],
+ ['star',136,136*1.374,112,136*1.374-14.1,136,136*1.374],
+ ['tree',157,219,0,219-21.5,19.5,219],
+ ['fountain',139,191,112,179,139,191],
+ ['reward',236,330,236-30.5,330-30.5,236,330]
+ ]
+ for(const id of [...cardPool,...myths]){
+  const ink=make(750,290,()=>{
+    c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#000'
+    for(const row of measureEffects(cardEffects(id),id>=wildwoodFirst).rows)c.fillText(row.text,row.x,row.y-695)
+  })
+  const img=ink.getContext('2d').getImageData(0,0,750,290).data
+  for(const [label,w,h,x1,y1,x2,y2] of windows){
+    let count=0
+    for(let j=max(0,floor(y1/h*1050-695));j<min(290,y2/h*1050-695);j++)for(let i=floor(x1/w*750);i<x2/w*750;i++){
+      if(img[(i+j*750)*4+3]>60)count++
+    }
+    if(count)(report[label]??=[]).push([id,count])
+  }
+ }
+ for(const [k,v] of Object.entries(report))console.log(k,v.length,v.slice(-6).map(([i,n])=>spells[i][0]+' '+n).join(', '))
+ assert(!Object.keys(report).length)
+ console.log('No text pixels under the stack counts, library stars, tree, fountain or scorecard labels for all 92 active and legendary cards')
+})()

@@ -1,0 +1,99 @@
+;(()=>{
+ testWindow(1440,900)
+ checkGame(18,3,false);checkpoint()
+ const saveA=localStorage.getItem(storageKey('run'))
+ const careerA=JSON.stringify(career)
+ showTitle();startDesigner()
+ assert.equal(screen,'editor')
+ const h=myPlot(),source=JSON.stringify(studio.doc)
+ assert.deepEqual(decodeDesign(source),studio.doc)
+ assert.equal(studio.report.error,'')
+ const pointer=(x,y)=>{
+  const b=workshopBounds()
+  return {clientX:b.cx+(x-150)*b.z,clientY:b.cy+(y-280)*b.z,
+   preventDefault(){},isPrimary:true,pointerId:0,button:0}
+ }
+ const move=(x,y,X=x,Y=y)=>{
+  handlers.pointerdown(pointer(x,y));handlers.pointermove(pointer(X,Y));handlers.pointerup({...pointer(X,Y),type:'pointerup'})
+  assert(!studio.drag)
+ }
+ const key=(key,ctrlKey=false)=>handlers.keydown({key,ctrlKey,preventDefault(){}})
+ selectTool('fir');move(113,403,217,377);assert.equal(mySelection().x,217)
+ key('r');assert.equal(mySelection().angle,15)
+ key(']');assert.equal(mySelection().size,2)
+ key('Delete');assert.equal(myPlot().objects.length,h.objects.length)
+ key('z',true);assert.equal(myPlot().objects.length,samplePlan().holes[0].objects.length+1)
+ key('y',true);assert.equal(JSON.stringify(studio.doc),source)
+ selectTool('move');move(204,82,50,43);assert.match(studio.report.error,/green/)
+ playDesign(true);assert.equal(screen,'editor');key('z')
+ assert.equal(myPlot().pin.x,204)
+ nameDraft('course');for(const ch of 'Play & Test')key(ch);key('Enter')
+ assert.equal(studio.doc.name,'Play & Test')
+ addPlot('new');assert(studio.report.error)
+ selectTool(1);move(150,427,150,142)
+ selectTool(2);move(150,108)
+ assert(!studio.report.error,studio.report.error)
+ selectTool(5);studio.radius=11;move(22,248,270,248)
+ selectTool('bridge');studio.size=1;move(150,248)
+ assert(!studio.report.error,studio.report.error)
+ selectTool('gate');move(150,320);assert.match(studio.report.error,/violet/)
+ move(140,175);assert(!studio.report.error)
+ selectTool('rune');move(164,359)
+ selectTool('turret');move(180,286)
+ selectTool('camp');move(193,209)
+ assert(!studio.report.error,studio.report.error)
+ myPlot().weather='snow';movePlot(-1);assert.equal(studio.index,0)
+ assert.equal(studio.doc.holes.length,2)
+ chooseShelf();namedSave(0);assert.deepEqual(activeDraft(0).doc,studio.doc)
+ const str=JSON.stringify(studio.doc)
+ takeDesignFile(str,'append');assert.equal(studio.doc.holes.length,4)
+ stepBack();assert.deepEqual(studio.doc,JSON.parse(str))
+ let n=0
+ for(const fn of [o=>o.version=0,o=>o.holes[0].name='<iframe>',o=>o.holes.length=0,
+  o=>o.holes[0].land[0]=-1,o=>o.holes[0].land=[1900000],o=>o.holes[0].land=[10],
+  o=>o.holes[0].objects[0].size=10,o=>o.holes[0].objects[0].type='constructor',
+  o=>o.holes[0].tee.x=-1,o=>o.holes[0].weather=[],o=>o.holes[0].par='4']){
+  const bad=JSON.parse(str);fn(bad);assert.throws(()=>decodeDesign(JSON.stringify(bad)));n++
+ }
+ const isolated=clone(myPlot()),g=openGrass(isolated)
+ for(let j=180;j<395;j++)g.fill(5,j*300,j*300+300)
+ isolated.objects=[];isolated.land=packGrass(g)
+ assert.match(inspectPlot(isolated).error,/route/)
+ const pond=openGrass(newPlot())
+ paintSpot(pond,{x:100,y:250},52,5);paintSpot(pond,{x:100,y:250},35,0);paintSpot(pond,{x:100,y:250},25,1)
+ paintSpot(pond,{x:100,y:250},17,2);paintSpot(pond,{x:100,y:250},7,8)
+ assert.deepEqual(planOutlines(pond).map(a=>a.type),[5,0,1,2,8])
+ playDesign(true)
+ let shots=0
+ for(let j=0;j<2;j++){
+  assert.equal(layoutIndex(),83+j)
+  assert.equal(ground(pin.x,pin.y),2);assert.equal(ground(tee.x,tee.y),3)
+  assert.equal(courseName(),'Play & Test');assert.equal(runLength(),2)
+  if(!j){
+   assert.equal(skyKind(),'snow');assert.equal(map.gates.length,1)
+   const p=map.point([450,248*3]);assert.equal(ground(p.x,p.y),10)
+   assert.equal(gateTravel(stats(),map.gates[0].from,[],[]).to.y,map.gates[0].to.y)
+  }
+  for(let g=0;g<8;g++)for(let k=0;k<3;k++){
+   S.heroes[0]=g;P.club=k
+   const st=stats(),idx=nearbyTrees(st)
+   for(const [x,y] of planningSamples){
+    const a=landing(st,x,y),b=landing(st,x,y,idx)
+    assert.equal(a.label,b.label);assert(dist(a.q,b.q)<.0001);shots++
+   }
+  }
+  P.strokes=par-1;P.autoPuts=1
+  endHole(true);highlight=null;assert.equal(screen,'practiceDone')
+  assert.equal(trialBook.marks.length,j+1)
+  key('Enter')
+ }
+ assert.equal(screen,'editor');assert.equal(studio.index,1)
+ assert.deepEqual(studio.doc,JSON.parse(str))
+ assert.equal(localStorage.getItem(storageKey('run')),saveA)
+ assert.equal(JSON.stringify(career),careerA)
+ assert.equal(holes.length,83)
+ exitDesigner();assert.equal(screen,'title')
+ startDesigner();assert.deepEqual(studio.doc,JSON.parse(str))
+ exitDesigner();resumeTitle();assert.equal(S.practice,false);assert.equal(layoutIndex(),18)
+ console.log({shots,invalid:n},'two holes, editor, terrain, undo, portals, save, reload and campaign isolation OK')
+})()

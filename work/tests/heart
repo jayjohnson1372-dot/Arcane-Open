@@ -1,0 +1,92 @@
+// Render a paid visit using the same selectors, animation and checkpoints as the player.
+;(()=>{
+ const art=assets.length>0
+ if(art)launch()
+ testWindow(1440,900)
+ checkGame(18,1,false)
+ preferences.assistance=false
+ const snapshot=(n,ms=68)=>{if(art){clock+=max(0,ms-24)/1000;stepFrame(min(ms,24),n)}else clock+=ms/1000}
+ P.strokes=par-1;endHole(true);highlight=journey=null;advanceFromCard()
+ quickVisit(0);leaveStall()
+ passage=null;P.gold=125
+ const settle=()=>{passage=null;clock+=4;shopMessage='';mx=my=-300}
+ settle()
+ snapshot('Glade')
+ // Stopping point sits clear of the trunk even with the Giant.
+ quickVisit(5);leaveStall();settle();snapshot('Beside')
+ quickVisit(5);settle()
+ console.log('Organic offers',P.sale.wood.offers.map(o=>o.kind))
+ snapshot('Offers')
+ if(art){
+  const j=P.sale.wood.offers.findIndex(o=>treeCharms[o.kind])
+  if(j>=0){
+   const pos=woodPose(W/2-664,H/2-402,P.sale.wood.offers.length,j)
+   mx=pos.cx;my=pos.cy+96
+   snapshot('Hovered');mx=my=-300
+  }
+ }
+ const terms=(...kinds)=>({offers:kinds.map((kind,i)=>({kind,price:treeDeals[kind].cost,seed:8743+i}))})
+ const first=terms('surge','dawn','still')
+ P.sale.wood=terms('well','briar')
+ snapshot('Pair')
+ P.sale.wood=first
+ snapshot('Trio')
+ if(art){
+  mx=W/2;my=H/2+268;snapshot('TrioHover');mx=my=-300
+ }
+ if(art){P.sale.wood=terms('surge','rare','still');snapshot('Stones');P.sale.wood=first}
+ for(const spec of Object.values(treeDeals)){
+  for(const ch of spec.title.toUpperCase())assert(woodCaps[ch],ch+' missing on '+spec.title)
+ }
+ const deal=first.offers[1]
+ if(art)assert.equal(buttons.filter(b=>b.contains).length,3)
+ payTree(deal)
+ snapshot('Lift',375);snapshot('Rune',220);snapshot('Unfold',539);snapshot('Choose',480)
+ treeKey('1')
+ const chosen=woodChoice
+ assert.equal(chosen.i,0);assert.equal(chosen.id,1)
+ snapshot('Compare')
+ treeKey('enter')
+ assert.equal(P.deck[0].charm,'dawn')
+ snapshot('Inking',527);snapshot('Bound',632)
+ leaveStall();settle();snapshot('After')
+ const u=P.deck.findIndex(a=>a.id===1&&!a.charm)
+ assert(u>0)
+ P.deck[u].level=3
+ P.sale.wood=terms('surge','rare');quickVisit(5);settle()
+ payTree(P.sale.wood.offers[0]);woodLift=null
+ const slots=woodSlots(treeHere())
+ assert.equal(slots.length,4)
+ treeKey('1');assert.equal(woodChoice.i,u)
+ snapshot('Power')
+ signTree();snapshot('Gilded',1280);leaveStall()
+ P.sale.wood=terms('rare','still','briar');quickVisit(5);settle()
+ snapshot('Mixed')
+ payTree(P.sale.wood.offers[1]);woodLift=null
+ treeKey('1');assert.equal(woodChoice.id,2)
+ snapshot('Spread');treeKey('enter');snapshot('Stillwind',1195);leaveStall()
+
+ if(art){
+  const book=make(1450,550,()=>{
+   rect(0,0,1450,550,'#132837')
+   for(const [i,kind] of Object.keys(treeCharms).entries()){
+    const id=[1,8,2,10,52][i]
+    const a={id,charm:kind,level:[1,2,4,1,1][i],branch:0}
+    c.imageSmoothingEnabled=true
+    c.drawImage(cardFace(a,spells[id][1],0),22+285*i,28,265,371)
+    charmMark(kind,155+285*i,466,105)
+   }
+  })
+  save('Book',book)
+  openMenu('deck');snapshot('Library')
+  libraryIndex=libraryItems().findIndex(i=>i.card.charm==='surge')
+  page=floor(libraryIndex/10);snapshot('Catalogue');closeMenu()
+ }
+ nextHole();journey=highlight=passage=travel=null
+ assert.equal(P.hand[0].charm,'dawn')
+ assert.equal(P.hand.length,5)
+ settle()
+ if(art)warm(testTime+1088,9,120)
+ snapshot('Tee',620)
+ console.log('All title caps, two and three offers, selected the right copy by index, dealt Dawncall.')
+})()

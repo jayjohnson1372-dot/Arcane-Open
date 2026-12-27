@@ -1,0 +1,219 @@
+// Paid tree deals, exact-copy selection, opening hand, casting and saves.
+;(()=>{
+ assert.equal(treeCharms.surge.power,.15)
+ assert.equal(treeCharms.still.reduce,.15)
+ assert.equal(treeCharms.surge.tag,'+15% Distance')
+ assert.equal(treeCharms.still.tag,'−15% Spread')
+ assert(charmDetail('surge',{id:1}).includes('+25%'))
+ assert(charmDetail('still',{id:2}).includes('−25%'))
+ const reload=()=>{const save=read('run',null);assert(save);restoreRun(clone(save))}
+ const near=(a,b)=>assert(abs(a-b)<1e-8,a+' expected '+b)
+ const newStop=(hero=0)=>{
+  checkGame(18,hero,false)
+  P.strokes=par-1;endHole(true);journey=highlight=null;advanceFromCard()
+  quickVisit(0);leaveStall()
+  P.gold=200;quickVisit(5)
+ }
+ const table=(...ks)=>({offers:ks.map((kind,i)=>({kind,price:treeDeals[kind].cost,seed:84630+i}))})
+ const produce=kind=>(P.sale.wood=table(kind,'rare')).offers[0]
+ const choose=i=>{
+  const indices=treeIndices(treeHere().kind),offset=indices.indexOf(i)
+  assert(offset>=0,'Missing position '+i)
+  if(offset>=woodSize)turnTree(floor(offset/woodSize))
+  treeKey(String(offset%woodSize+1))
+  assert(woodChoice&&woodChoice.i===i)
+  const old=woodChoice
+  treeKey('enter')
+  signTree(old)
+  assert(treeHere().done)
+ }
+ const base=()=>{journey=highlight=travel=passage=null;handStart=clock-1}
+ for(const [kind,i] of [['dawn',12],['surge',2],['still',6],['well',10],['briar',10]]){
+  newStop();P.deck[i].level=3
+  const originals=clone(P.deck),card=P.deck[i],serial=card.serial,kindref=treeCharms[kind]
+  const quote=produce(kind),alt=P.sale.wood.offers[1],seed=S.seed
+  P.gold=quote.price-1;payTree(quote);assert(!treePending());assert.equal(P.gold,quote.price-1)
+  P.gold=200;payTree(quote);payTree(quote);payTree(alt)
+  assert.equal(P.gold,200-quote.price);assert(treePending())
+  assert.equal(P.deck[i].charm,undefined)
+  leaveStall();nextHole();assert(treePending());assert.equal(P.marketTab,5)
+  reload();assert(treePending());assert.equal(P.marketTab,5);assert.equal(P.gold,200-quote.price);assert.equal(S.seed,seed)
+  assert.equal(treeHere().kind,kind);assert(!woodLift);assert(!woodChoice)
+  assert(!treeCandidate(-1));assert(!treeCandidate(P.deck.length));assert(!treeCandidate(1.25))
+  const wrong=P.deck.findIndex((a,k)=>!treeIndices(kind).includes(k))
+  if(wrong>=0){selectTreeCard(wrong);assert(!woodChoice)}
+  choose(i)
+  assert(!treePending());assert.equal(P.gold,200-quote.price)
+  const original=originals[i]
+  assert.deepEqual(treeHere().oldPrint,original);original.charm=kind
+  assert.deepEqual(P.deck,originals);assert.deepEqual(treeHere().print,original)
+  assert.equal(nextInk(P.deck[i],1).charm,kind);assert.equal(P.deck[i].serial,serial)
+  assert(!treeIndices('well').includes(i));assert(!treeIndices('briar').includes(i))
+  assert(treeIndices('copy').includes(i));assert(treeIndices('transform').includes(i))
+  leaveStall();reload();quickVisit(5)
+  assert(treeHere().done);payTree(quote);payTree(alt);assert.equal(P.gold,200-quote.price)
+  assert.deepEqual(P.deck,originals)
+  leaveStall();nextHole();base();assert.equal(S.hole,1);assert.equal(P.hand.length,5)
+  reload();base()
+  const all=P.hand.concat(P.draw)
+  assert.equal(all.length,P.deck.length)
+  assert.deepEqual(all.filter(c=>c.charm),[original])
+  assert.equal(new Set(all.map(c=>c.serial)).size,P.deck.length)
+  if(kind==='dawn')assert.equal(P.hand[0].serial,serial)
+  // Same owned deck, with the specific print in the first position this time.
+  const pos=all.findIndex(a=>a.serial===serial);all.unshift(...all.splice(pos,1))
+  P.hand=all.slice(0,5);P.draw=all.slice(5)
+  const live=P.hand[0],f=clone(P.fx),before=stats(),snapshot=clone(P),cursor=S.seed
+  const info=inspectCast(0)
+  assert(info&&!info.reason);assert.deepEqual(P,snapshot);assert.equal(S.seed,cursor)
+  const ink=gilding(live),effect=rivalEffect(live.id)
+  const extra=(effect.power||0)+(ink.range||0)/100+(kindref.power||0)
+  const tight=(effect.reduce||0)+(ink.aim||0)/100+(kindref.reduce||0)
+  const take=kindref.draw||0
+  assert.equal(info.drawn,take)
+  play(0)
+  near(P.fx.power-f.power,extra);near(P.fx.reduce-f.reduce,tight)
+  near(P.fx.ignore-f.ignore,(effect.ignore||0)+(kindref.ignore||0))
+  const after=stats()
+  near(after.range-before.range,extra*currentClub().carry)
+  near(after.radius-before.radius,((effect.extraSpread||0)-tight)*currentClub().spread)
+  assert.equal(P.hand.length,4+take)
+  if(take)assert.deepEqual(P.hand.at(-1),snapshot.draw[0])
+  assert.equal(P.spent[0].serial,serial);assert.equal(P.spent[0].charm,kind)
+  reload();assert.equal(P.spent[0].charm,kind)
+  revert();assert.deepEqual(P.hand,snapshot.hand);assert.equal(P.hand[0].charm,kind);assert.deepEqual(P.fx,f);assert.deepEqual(P.draw,snapshot.draw)
+  console.log(kindref.title,'cost, one print, save, tee deal, level III, preview, play, reload and undo passed')
+ }
+ // Each effect adds fifteen percentage points to the printed club
+ // stat even with a previous cast in play, at any effort, for every golfer.
+ let samples=0
+ for(let h=0;h<8;h++){
+  checkGame(18,h,false)
+  for(const club of [0,1,2])for(const effort of [.3,.75,1]){
+   P.club=club;P.approach=false;setEffort(effort)
+   P.fx.power=.30;P.fx.reduce=.21;P.fx.cast=1;P.focus=7
+   P.hand=[{id:1,charm:'surge'},{id:2,charm:'still'}]
+   const st=stats(),kit=currentClub()
+   play(0);const a=stats()
+   near(a.range-st.range,kit.carry*.25);near(a.radius,st.radius)
+   play(0);const b=stats()
+   near(b.range,a.range);near(a.radius-b.radius,kit.spread*.25)
+   near(b.travel-st.travel,kit.carry*.25*effort)
+   revert();revert()
+   near(stats().range,st.range);near(stats().radius,st.radius)
+   samples++
+  }
+ }
+ console.log('Additive +15% and −15% against original club stats passed in',samples,'combinations across 8 golfers.')
+ newStop()
+ const probe=clone(P.deck)
+ P.deck=[...cardPool,...myths].map(id=>newPrint(P,id))
+ // The tree is visited between holes. Quotes must handle both ordinary
+ // casts and conditional bonuses independent of the last shot's lie.
+ let rough
+ for(let x=tee.x-200;x<tee.x+200&&!rough;x+=5)
+  for(let y=tee.y-140;y<tee.y+80;y+=5)if(lie({x,y})==='Rough'){rough={x,y};break}
+ assert(rough&&lie(tee)!=='Rough')
+ assert.equal(charmDetail('surge',{id:130}),'Base +10% → +25%   ·   Lead +20% → +35%')
+ assert.equal(charmDetail('still',{id:136}),'Base 0% → −15%   ·   Lead −20% → −35%')
+ assert.equal(charmDetail('surge',{id:133}),'Base 0% → +15%   ·   Rescue +25% → +40%')
+ let candidates=0
+ for(const kind of ['surge','still']){
+  for(const [level,branch] of [[1,0],[2,0],[3,0],[4,0],[4,1]]){
+   for(const card of P.deck)Object.assign(card,{level,branch})
+   const valid=treeIndices(kind)
+   for(const [i,a] of P.deck.entries()){
+    const initial=clone(P.fx),stash=P,word=groveSpecs[a.id-groveFirst]?.word
+    let eligible=false
+    for(const active of word?[false,true]:[false]){
+     const playTest=enchanted=>{
+      P=clone(stash);P.hand=[enchanted?{...a,charm:kind}:{...a}];P.spent=[]
+      P.fx.cast=active?0:1;P.ball=active?rough:tee;P.focus=active?1:3
+      if(word)assert.equal(woodlandReady(word,1,P.focus,P.fx.cast,P.ball),active)
+      if(a.id===29)P.lastLie={ball:{...tee},strokes:1,shotsTaken:1}
+      resolveCast(0,1,{cursor:S.seed,drawn:0})
+      const change=kind==='surge'?P.fx.power-initial.power:P.fx.reduce-initial.reduce-P.fx.extraSpread+initial.extraSpread
+      P=stash
+      return change
+     }
+     const change=playTest(false)
+     near(charmStat(kind,a,active),change)
+     if(valid.includes(i))near(playTest(true),change+.15)
+     if(change>1e-8)eligible=true
+    }
+    assert.equal(valid.includes(i),eligible,kind+' '+a.id+' L'+level+' branch '+branch)
+    if(eligible)candidates++
+   }
+  }
+ }
+ console.log('Checked all base, rank II, rank III and both rank IV paths against real casts.',candidates,'eligible matches')
+ P.deck=probe
+ let counts={},pairs=0
+ const visits=1500
+ for(let j=0;j<visits;j++){
+  S.seed=Math.imul(0x9e3779b1,j+1)>>>0
+  const seed=S.seed,previous=P.treeKinds
+  P.sale.wood=null;planTree()
+  const t=P.sale.wood,original=clone(t),k=t.offers.map(q=>q.kind)
+  assert([2,3].includes(k.length));pairs+=Number(k.length===2)
+  assert.equal(new Set(k).size,k.length)
+  assert(k.some(a=>treeCharms[a])&&k.some(a=>!treeCharms[a]))
+  assert(!previous||previous.length!==k.length||k.some(a=>!previous.includes(a)))
+  for(const d of t.offers){
+   assert(treeOptions(d.kind).length>=(treeDeals[d.kind].n||1))
+   counts[d.kind]=(counts[d.kind]||0)+1
+   assert(!d.choices)
+  }
+  planTree();assert.deepEqual(t,original);assert.equal(S.seed,seed)
+ }
+ assert(pairs>500&&pairs<1000)
+ assert.deepEqual(Object.keys(counts).sort(),Object.keys(treeDeals).sort())
+ console.log('Repeated visits',visits,'pairs',pairs,'triples',visits-pairs,'counts',JSON.stringify(counts))
+ P.sale.wood=table('rare','dawn','surge')
+ const keep=clone(P.sale.wood.offers[0])
+ P.deck=P.deck.filter(a=>!treeIndices('surge').includes(P.deck.indexOf(a)))
+ P.deck[0].charm=P.deck[1].charm='dawn'
+ planTree()
+ assert(!P.sale.wood.offers.some(o=>['dawn','surge'].includes(o.kind)))
+ assert.equal(P.sale.wood.offers.length,3);assert.deepEqual(P.sale.wood.offers[0],keep)
+ const saved=P.gold
+ P.sale.wood={kind:'surge',paid:true,price:30,choices:[]};checkpoint();reload()
+ assert.equal(P.gold,saved+30);assert(!treePending());assert(P.sale.wood.offers.length>=2)
+ reload();assert.equal(P.gold,saved+30)
+ for(const a of P.deck)a.charm='well'
+ P.sale.wood=null;planTree();assert(P.sale.wood.offers.every(d=>!treeCharms[d.kind]))
+ for(const kind of ['copy','transform']){
+  newStop()
+  const i=4,s=P.deck[i].serial
+  Object.assign(P.deck[i],{level:4,branch:1,charm:'dawn'})
+  payTree(produce(kind));choose(i)
+  const deal=treeHere()
+  assert.equal(deal.oldPrint.serial,s);assert.equal(deal.oldPrint.charm,'dawn')
+  assert(!deal.print.charm);assert.notEqual(deal.print.serial,s)
+  if(kind==='copy'){
+   assert.equal(P.deck[i].charm,'dawn');assert.equal(deal.print.level,4);assert.equal(deal.print.branch,1)
+  }else assert(!P.deck.some(a=>a.charm))
+  reload();assert.deepEqual(P.sale.wood,deal)
+ }
+ // Two guarantees use the ordinary draw size, including hole nine.
+ let sequences=new Set()
+ for(let j=0;j<80;j++){
+  checkGame(j%2?26:18,0)
+  P.deck[2].charm=P.deck[0].charm='dawn'
+  P.deck[3].charm='dawn';P.deck[5].charm='missing'
+  bindPrints(P)
+  assert(!P.deck[3].charm&&!P.deck[5].charm)
+  assert(!treeIndices('dawn').length)
+  S.seed=j*6973
+  const shuffled=shuffle(clone(P.deck)),endSeed=S.seed
+  S.seed=j*6973;setupLie();dealShot()
+  const pile=P.hand.concat(P.draw)
+  assert.equal(S.seed,endSeed);assert.equal(P.hand.length,5)
+  assert.equal(P.hand.filter(a=>a.charm==='dawn').length,2)
+  assert(pile.every(c=>spells[c.id]&&!removedHex(c.id)))
+  assert.deepEqual(pile.filter(a=>!a.charm),shuffled.filter(a=>!a.charm))
+  sequences.add(pile.map(a=>a.serial).join())
+ }
+ assert.equal(sequences.size,80)
+ console.log('Fountain repair, refund, Echo, Alchemy, shuffled openers and two-card cap passed')
+})()

@@ -1,0 +1,29 @@
+// Measure print preparation independently of the map and the GPU.
+;(()=>{
+ assert(assets.length)
+ launch()
+ testWindow(1440,900)
+ const checksum=require('node:crypto').createHash('sha256'),rows=[]
+ const ids=[1,2,3,4,6,7,8,9,10,19,25,35,49,63,72,88,99,104,127,128,129,...cardPool.filter(id=>id>=130)]
+ for(const hero of [1,0,2]){
+  const times=[],hot=[]
+  for(const id of ids){
+   const q={id},price=spells[id][1],start=ms()
+   const pic=cardFace(q,price,hero)
+   handTexture(pic,169)
+   times.push(ms()-start)
+   const repeat=ms()
+   for(let j=0;j<20;j++)handTexture(cardFace(q,price,hero),169)
+   hot.push((ms()-repeat)/20)
+   const pixels=pic.getContext('2d').getImageData(0,0,750,1050).data
+   checksum.update(pixels)
+  }
+  const stats=series=>{
+   series.sort((a,b)=>a-b)
+   return [series[floor(series.length/2)],series[floor(series.length*.95)],series.reduce((v,n)=>v+n,0)].map(n=>+n.toFixed(3))
+  }
+  rows.push({hero,cold:stats(times),hot:stats(hot)})
+ }
+ console.log('median, 95th and sum (ms)',JSON.stringify(rows))
+ console.log('Print pixels',3*ids.length,checksum.digest('hex'))
+})()

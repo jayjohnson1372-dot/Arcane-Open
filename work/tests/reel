@@ -1,0 +1,56 @@
+// Optional 60 Hz game capture. Saves are isolated by tests/run.cjs.
+// The cut to Buttercup skips the travel screen. All visible animation is in-game.
+;(()=>{
+ assert(assets.length,'Capture requires ART=1')
+ launch();testWindow(1440,900)
+ preferences.assistance=false;preferences.confirm=false;preferences.replays=false
+ checkGame(18,0,false)
+ P.strokes=par-1;endHole(true);highlight=journey=null;advanceFromCard()
+ quickVisit(0);leaveStall();quickVisit(2)
+ const id=P.sale.bounties[1]
+ acceptWager(id,1);leaveStall()
+ passage=null;clock+=4;shopMessage='';mx=my=-300
+ const dir=path.join(out,'frames'),dry=!!process.env.STILLS
+ fs.mkdirSync(dir,{recursive:true})
+ let count=0
+ function frame(n=1){
+  for(let i=0;i<n;i++){
+   stepFrame(1000/60)
+   count++
+   if(!dry)fs.writeFileSync(path.join(dir,String(count).padStart(5,'0')+'.jpg'),main.toBuffer('image/jpeg',94))
+   if(!(count%120))console.log('Frame',count,clock,P.marketTab,screen)
+  }
+ }
+ function still(s){save(s);console.log('Frame',count,s)}
+ frame(40);still('Glade')
+ goStand(stands[5])
+ while(P.marketTab===-1&&count<420)frame()
+ assert.equal(P.marketTab,5)
+ frame(74);still('Offers')
+ const j=P.sale.wood.offers.findIndex(o=>o.kind==='dawn')
+ assert(j>=0)
+ const b=buttons.filter(b=>b.contains)[j]
+ mx=b.x+b.w/2;my=b.y+b.h/2;frame(36)
+ const price=P.sale.wood.offers[j].price,money=P.gold
+ buttons.slice().reverse().find(overButton).fn()
+ assert.equal(P.gold,money-price);assert.equal(treeHere().kind,'dawn')
+ mx=my=-200;frame(33);still('Charge')
+ frame(82);still('Choices')
+ turnTree(1);frame(27)
+ assert(woodSlots(treeHere()).some(s=>s.i===12))
+ selectTreeCard(12);assert.equal(woodChoice.id,8)
+ frame(75);still('Choose')
+ signTree();frame(95);still('Granted');leaveStall();frame(47)
+ nextHole();travel=passage=journey=highlight=null;cam={...camGoal}
+ assert.equal(P.hand[0].charm,'dawn');assert.equal(P.hand[0].id,8)
+ frame(85);still('Tee')
+ keyboardCard=P.hand[0];frame(44);play(0);clearCardFocus();frame(66)
+ const punch=P.hand.findIndex(a=>a.id===2)
+ assert(punch>=0)
+ keyboardCard=P.hand[punch];frame(34);play(punch);clearCardFocus();frame(68);still('Before')
+ swing();assert(flight)
+ frame(24);still('Windup');frame(28);still('Impact')
+ while((flight||journey)&&count<1900)frame()
+ frame(80);still('After');console.log('Captured',count,'frames',P.roundStats.longest,wagerProgress())
+ assert(!flight&&!journey);assert(P.roundStats.longest>280)
+})()

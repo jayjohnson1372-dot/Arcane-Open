@@ -1,0 +1,80 @@
+// Exercise the real renderer, its input handlers, and the tee checkpoint.
+;(()=>{
+ assert(witchSheets.every(id=>assets[id]),'Set ART=1')
+ launch();testWindow(1440,900)
+ preferences.motion='Full';preferences.pace='Standard'
+ preferences.assistance=false;preferences.confirm=false
+ checkGame(18,0,false)
+ const shape=()=>JSON.stringify([S.seed,S.hole,S.turn,P.draw,P.hand,P.deck,P.fx,P.focus,P.aim,P.strokes,P.club,P.effort])
+ const count=()=>[...P.hand,...P.draw].filter(c=>isHex(c.id)).length
+ const queue=()=>[...P.hand,...P.draw].filter(a=>isHex(a.id)).map(c=>c.id).sort()
+ const key=(key,repeat=false)=>gameKey({key,repeat,preventDefault(){}})
+ const point={pointerId:2,clientX:1327,clientY:847,button:0,isPrimary:true,pointerType:'touch',preventDefault(){}}
+ const onTee=i=>{
+  checkGame(18,0,false)
+  S.nine=courseId(i);S.hole=i-firstHole(S.nine)
+  S.seed=i===22?741652:741625;P.scores=Array(S.hole).fill(0)
+  startHole();journey=travel=passage=highlight=null;screen='';mx=my=-999
+  updateView();cam={...camGoal}
+  assert(witchActive());assert.equal(P.hand.length,5)
+  if(i===22)assert(witchPass.ids.every(id=>heldHex(id)))
+  assert.equal(count(),3);assert.deepEqual(queue(),witchPass.ids.slice().sort())
+  stepFrame(23)
+  assert(!buttons.length)
+  return shape()
+ }
+ const skipped=before=>{
+  assert(!witchPass&&!flight&&!down&&!screen&&!keyboardCard)
+  assert.equal(shape(),before);assert.equal(count(),3)
+ }
+ let before=onTee(22)
+ witchPass.age=2.23;stepFrame(40,'FirstCast')
+ handlers.wheel({...point,deltaY:460})
+ handlers.pointerdown({...point,isPrimary:false})
+ handlers.pointerdown({...point,button:2})
+ key('Tab');key('5');key(' ' ,true);key('ArrowUp');swing()
+ assert(witchActive());assert.equal(shape(),before)
+ handlers.pointerdown(point);handlers.pointerup({...point,type:'pointerup'})
+ skipped(before)
+ key(' ',true);assert(!flight)
+ before=onTee(14)
+ key('Enter');key('Enter',true);skipped(before)
+ before=onTee(2)
+ padEnabled=padFocused=true;padLast=null
+ window.arcanePadState([0,0,0,0],new Array(16).fill(false))
+ pollPad(.01)
+ padNative.buttons[7]=true;pollPad(.01)
+ assert(witchActive());assert.equal(shape(),before)
+ padNative.buttons[0]=true;pollPad(.01);pollPad(.01)
+ skipped(before)
+ padReset();padNative=null;padEnabled=false
+ preferences.motion='Reduced'
+ testWindow(390,844)
+ before=onTee(35);assert(witchPass.still)
+ const still=Buffer.from(main.data())
+ for(let n=0;n<5;n++)stepFrame(48)
+ assert(still.equals(main.data()),'Reduced-motion card reveal moved')
+ stepFrame(48,'QuietCast')
+ assert.equal(shape(),before)
+ restoreRun(lastRun(null))
+ skipped(before)
+ stepFrame(17,'Resumed')
+ assert.equal(count(),3);assert.equal(P.hand.length,5)
+ preferences.motion='Full';preferences.pace='Quick'
+ testWindow(1280,800)
+ before=onTee(22)
+ assert(witchPass.pace>1)
+ const t=clock
+ for(let i=0;i<100&&witchPass;i++)stepFrame(48)
+ assert(clock-t<3.5&&clock-t>2.8)
+ skipped(before)
+ for(let i=0;i<8;i++)stepFrame(40)
+ const charged=P.hand.find(a=>isHex(a.id))
+ for(let i=0;i<=P.hand.indexOf(charged);i++)key('Tab')
+ assert.equal(keyboardCard,charged)
+ const left=P.focus-cost(charged)
+ key('Enter');assert.equal(P.focus,left);assert.equal(count(),2)
+ assert(!heldHex(charged.id)&&!flight)
+ restoreRun(lastRun(null));assert(!witchPass);assert.equal(P.focus,left);assert.equal(count(),2)
+ console.log('Four campaign tees. Pointer, repeat keys, wheel, gamepad, Reduced, Quick, rotated view, reload during cast and after payment passed.')
+})()

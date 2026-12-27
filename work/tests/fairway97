@@ -1,0 +1,87 @@
+;(()=>{
+ testWindow(1440,900);checkGame(18,0,false)
+ const near=(a,b)=>assert(abs(a-b)<1e-5,[a,b].join(' != '))
+ const ballAt=(r,a)=>({x:pin.x+cos(a)*r,y:pin.y+sin(a)*r})
+ const within=(p,q,u)=>({x:p.x+u*(q.x-p.x),y:p.y+u*(q.y-p.y)})
+ const green=pin
+ P.club=2;P.hand=[];P.fx.bullseye=0
+ P.approach=false;P.aim={...pin}
+ P.ball=ballAt(20,.7)
+ const st=stats()
+ // Same pointer path on a touch display and the normal landscape screen.
+ const click=(x,y,tp,shiftKey=false)=>handlers.pointerdown({isPrimary:true,pointerType:tp,pointerId:1,button:0,shiftKey,
+    clientX:window.innerWidth*(rotated?1-y/H:x/W),clientY:window.innerHeight*(rotated?x/W:y/H),preventDefault(){}})
+ for(const [width,height,type] of [[1440,900,'mouse'],[390,844,'touch']]){
+  testWindow(width,height)
+  cam={x:pin.x,y:pin.y,z:7};sx=sy=7;ox=W/2-pin.x*sx;oy=H/2-pin.y*sy
+  const p=screenPos(pin)
+  buttons=[];mx=my=-100;down=false;screen='';flight=journey=highlight=travel=passage=null;leaveWitch()
+  for(const part of ['cup','pole','flag']){
+   const wave=pennantShape(shotWind(),courseTime),z=pinScale(),f=52
+   const tx=part==='flag'?p.x+z*wave.edge[f]:p.x
+   const fy=p.y+z*(part==='cup'?0:part==='flag'?wave.edge[f+1]:-23)
+   setEffort(.29)
+   assert(!P.approach)
+   click(tx,fy,type)
+   assert(stats().short&&P.approach&&!down,part+' missed on '+type)
+   assert.equal(P.effort,1)
+   near(stats().travel,20)
+   near(dist(shotCenter(stats(),firstLanding(stats(),0,0,[])),pin),0)
+   assert(tapCup(p.x,p.y)&&stats().short)
+   toggleApproach();assert(!stats().short)
+  }
+  P.club=1;assert(!tapCup(p.x,p.y));P.club=2
+  measuring=true;assert(!tapCup(p.x,p.y));clearRuler()
+  P.ball=ballAt(st.range+5,.5);assert(!tapCup(p.x,p.y));assert(!stats().short)
+  P.ball=ballAt(20,.7)
+ }
+ testWindow(1440,900)
+ terrain.fill(2);trees=[];burrows=[];S.wind={mph:0,angle:0}
+ let rolls=0,firsts=0,nearMiss=0
+ for(const multiplier of [0,1,2]){
+  P.fx.bullseye=multiplier
+  const edge=holeRadius()+rimOverlap
+  for(let angle=0;angle<360;angle++){
+   const a=angle*PI/180,dx=cos(a),dy=sin(a)
+   const start=ballAt(25,a+PI)
+   P.ball=start;P.aim=pin
+   const direction=strokeRow({a:{x:dx,y:dy},base:{x:P.ball.x-8*dx,y:P.ball.y-8*dy}})
+   if(abs(dx)>.000001)assert.equal(direction<4,dx<0)
+   // Draw the same putt path computed by the game for each approach.
+   for(const lag of [2,3]){
+    let p=ballAt(lag===2?7:16,a)
+    for(let j=lag;j>1;j--){
+     const q=puttTarget(p,j)
+     for(let i=0;i<=36;i++)assert(!inCup(within(p,q,i/36)),'putt crossed the cup '+angle)
+     assert(dist(q,pin)<dist(p,pin));p=q;nearMiss++
+    }
+   }
+   // A landing on the edge must drop. A high carry over the opening is never a hit.
+   const probe={...stats(),roll:0,peak:15,hops:0,bend:straight,slide:0}
+   for(const delta of [0,.001,-.001]){
+    const goal=ballAt(edge+delta,a)
+    assert.equal(landing({...probe,goal},0,0,[]).holed,delta<=0);firsts++
+   }
+   assert(!landing({...probe,goal:ballAt(8,a)},0,0,[]).holed)
+   for(const clearance of [0,edge-.01,edge,edge+.02]){
+    const point=d=>({x:pin.x+dx*d-dy*clearance,y:pin.y+dy*d+dx*clearance})
+    const arc=flightArc(point(-5),point(5),0)
+    arc.phase='roll';arc.end=rollingStop(arc)
+    const end=pointOnArc(arc,arc.end)
+    assert.equal(inCup(end),clearance<=edge,'roll '+angle+' offset '+clearance)
+    const time=legDuration(arc,probe)
+    near(dist(rollPosition(arc,time),end),0);rolls++
+   }
+  }
+ }
+ P.fx.bullseye=0
+ for(let n=0;n<=180;n++){
+  const a=n/180,b=.4
+  const z={x:green.x,y:green.y+35},arc=iceGlide(z,25,a,b)
+  const q=pointOnArc(arc,.56)
+  const vect={x:green.x-q.x,y:green.y-q.y}
+  const path=iceGlide({x:z.x+vect.x,y:z.y+vect.y},25,a,b)
+  assert(inCup(pointOnArc(path,path.end)))
+ }
+ console.log('Mouse and rotated touch wedge locks, all 360 bearings, '+firsts+' landings, '+rolls+' ground rolls, '+nearMiss+' lag putts and 181 ice approaches passed.')
+})()

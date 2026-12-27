@@ -1,0 +1,22 @@
+;(()=>{
+ testWindow(1440,900)
+ let checked=0,maxLeft=0,minRoom=999,problems=[]
+ for(let i=0;i<83;i++){
+  checkGame(i)
+  for(let h=0;h<8;h++)for(let k=0;k<3;k++)for(let wide of [false,true]){
+   S.heroes[0]=h;P.club=k;P.aim={...pin};P.effort=1;overview=wide
+   updateView();Object.assign(cam,camGoal)
+   sx=sy=camGoal.z
+   const {a,b,w,angle,h:d}=cutTee(sx,wide),height=heightOnCourse(h)
+   for(const row of [2,3,5,6]){
+   const pos=swingOrigin(h,row,{x:0,y:0},height,k)
+   const u=pos.x*cos(angle)+pos.y*sin(angle),v=pos.y*cos(angle)-pos.x*sin(angle)
+   const foot=height*.251
+   const room=min(u-foot+a,b-u-foot,d*.48-abs(v)-height*.066)
+   if(room<-.01)problems.push([i,h,k,row,sx,room])
+   minRoom=min(minRoom,room);maxLeft=max(maxLeft,(foot-u)/w);checked++
+   }
+  }
+ }
+ console.log({checked,minRoom,maxLeft,problems:problems.slice(0,3)});assert(!problems.length)
+})()

@@ -1,0 +1,29 @@
+;(()=>{
+ assert(assets.length)
+ launch();testWindow(1440,900);preferences.assistance=false
+ checkGame(18);leaveWitch();journey=flight=travel=passage=highlight=null;screen=''
+ const original=heroId()
+ const sheet=make(4*316,4*264,()=>{
+  for(let h=0;h<8;h++)for(let side of [-1,1]){
+   S.heroes[0]=h;P.club=0;P.aim={x:tee.x+side*98,y:tee.y-200}
+   const st=stats()
+   assert.equal(strokeRow(st)<4,side===-1)
+   const n=h*2+(side===1),x=n%4*316,y=floor(n/4)*264
+   c.save();c.beginPath();c.rect(x,y,316,264);c.clip()
+   c.translate(x+158,y+200)
+   rect(-158,-200,316,264,'#557926')
+   sx=sy=6;ox=-tee.x*sx;oy=-tee.y*sy;overview=false
+   c.save();c.translate(ox,oy);c.scale(sx,sy);teeBank(true);c.restore()
+   ln(0,0,side*100,-204,'#b6f3df',1.8)
+   const height=heightOnCourse(h),row=strokeRow(st)
+   const foot=swingOrigin(h,row,{x:0,y:0},height,0)
+   foothold(foot.x,foot.y,height)
+   linkStroke(h,row,0,foot.x,foot.y,height,0,1)
+   oval(0,0,4.4,4.4,'#543831');oval(0,0,3.2,3.2,'#fff6eb')
+   c.restore()
+  }
+  S.heroes[0]=original
+ })
+ save('Facing',sheet)
+ console.log('Both painted strike exposures rendered on the playing pad for all eight golfers')
+})()

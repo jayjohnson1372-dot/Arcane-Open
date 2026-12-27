@@ -1,0 +1,49 @@
+// Play two shots on Watchtower from a reproducible deal. Break Thorncup
+// on the actual approach. Keep ball, aim and power fixed across frames.
+;(()=>{
+ testWindow(1440,900)
+ if(assets.length)launch()
+ preferences.motion='Full';preferences.pace='Standard'
+ preferences.assistance=preferences.confirm=false
+ checkGame(18,0,false);S.vesperOrder=witchSeals
+ S.nine=courseId(22);S.hole=4;S.seed=741613
+ P.scores=Array(4).fill(0);S.wind=S.sky=null
+ startHole();journey=travel=passage=highlight=null;screen='';leaveWitch()
+ for(let i=0;i<2;i++){
+  swing();assert(flight);finishFlight()
+  for(let step=0;journey&&step<6;step++)advanceScene(10)
+  assert(!journey&&!flight&&!screen)
+  highlight=null
+ }
+ assert.equal(P.strokes,2)
+ assert.equal(hexMask(P.hand),4);assert.equal(onePutt(),0)
+ const before=stats(),hold=clone([P.aim,P.effort,P.ball,S.seed])
+ const probe=d=>landing({...stats(),roll:0,goal:{x:pin.x+d,y:pin.y},ignore:100,hops:0},0,0)
+ assert(probe(0).holed);assert.equal(probe(2).putts,2)
+ const order=P.hand.findIndex(a=>a.id===thorncup)
+ const next=inspectCast(order)
+ assert(next.rows.some(r=>r[0]==='1-putt ring'&&r[1]==='Off'&&r[2]==='5 yd'))
+ const key=key=>gameKey({key,preventDefault(){}})
+ const tick=(n,file='')=>{
+  if(!assets.length)return
+  for(let i=1;i<=n;i++)stepFrame(40,i===n?file:undefined)
+ }
+ mx=my=-999;updateView();cam={...camGoal}
+ tick(42,'Held')
+ const visible=()=>{const g=screenPos(pin);assert(g.x>280&&g.x<W-280&&g.y>32&&g.y<H-250)}
+ if(assets.length)visible()
+ for(let i=0;i<=order;i++)key('Tab')
+ assert.equal(keyboardCard.id,thorncup)
+ tick(11,'Hover')
+ key('Enter');tick(28,'Broken')
+ assert.equal(onePutt(),5);assert.equal(probe(2).putts,1);assert(probe(0).holed)
+ assert.deepEqual(hold,[P.aim,P.effort,P.ball,S.seed])
+ assert.equal(P.focus,2)
+ if(assets.length)visible()
+ assert.equal(before.radius,stats().radius);assert.equal(before.range,stats().range)
+ assert.equal(P.strokes,2);assert.equal(rackHistory()[0],thorncup)
+ revert();tick(18,'Undo')
+ assert.equal(onePutt(),0);assert.equal(probe(2).putts,2)
+ assert.equal(P.focus,3);assert.deepEqual(hold,[P.aim,P.effort,P.ball,S.seed])
+ console.log('Watchtower, after two real shots. Off, 5 yards, off. Two putts, one putt, two putts. Direct hits drop in all three states. Camera-independent checks passed.')
+})()

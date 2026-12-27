@@ -1,0 +1,65 @@
+; (async()=>{
+ testWindow(1440,900);checkGame(18,1,false)
+ P.strokes=par-1;endHole(true);journey=highlight=null;advanceFromCard()
+ quickVisit(0);leaveStall();quickVisit(5);P.gold=90
+ clock=2
+ for(const id of [427,428,429])if(!bank[id])bank[id]=await loadImage(path.join(root,'art','art-'+id+'.png'))
+ bank[spriteBook.breeze]??=await loadImage(path.join(root,'art','art-'+spriteBook.breeze+'.webp'))
+ const list=[['common','dawn'],['surge','rare','still'],['copy','briar','transform'],['well','uncommon','fresh']]
+ const group=(ks)=>ks.map((kind,i)=>({kind,price:treeDeals[kind].cost,seed:50+i}))
+ const render=(name,ks)=>{
+  buttons=[];rect(0,0,W,H,'#142f27')
+  P.sale.wood={offers:group(ks)};treeInvitation(56,48,P.sale.wood.offers)
+  if(process.env.SHOTS)save(name)
+ }
+ const seed=S.seed
+ for(const [j,set] of list.entries()){
+  P.gold=86;render('Stones'+j,set)
+  const pay=buttons.filter(b=>b.contains)
+  assert.equal(pay.length,set.length)
+  for(const [i,b] of pay.entries()){
+   const p=woodPose(56,48,set.length,i)
+   const on=(x,y)=>b.contains(p.cx+x*cos(p.a)-y*sin(p.a),p.cy+x*sin(p.a)+y*cos(p.a))
+   assert(on(0,97)&&on(54,81)&&on(-62,85))
+   for(const pt of [[0,-114],[65,0],[0,66],[114,91],[0,131],[103,108],[-96,101]])assert(!on(...pt))
+   mx=b.x+b.w/2;my=b.y+b.h/2;assert(overButton(b))
+  }
+  mx=my=-300
+  for(const b of pay){padNavigate(1,0);assert(overButton(b))}
+  padNavigate(0,-1);assert(overButton(buttons.find(b=>!b.contains)))
+  padNavigate(0,1);assert(overButton(pay[set.length===3?1:0]))
+  mx=my=-300
+ }
+ mx=W/2;my=H/2+267
+ render('Focus',list[1]);P.gold=19;render('Low',list[0])
+ assert.equal(buttons.filter(b=>b.contains).length,1)
+ mx=my=-400;P.gold=90;render('Three',list[1])
+ // Use the real input handlers. Mouse and touch both go through this path.
+ passage=travel=null
+ const tap=(x,y)=>{
+  const a=window.innerWidth,b=window.innerHeight
+  handlers.pointerdown({isPrimary:true,button:0,clientX:a*(rotated?1-y/H:x/W),
+   clientY:b*(rotated?x/W:y/H),preventDefault(){}})
+ }
+ const buy=buttons.filter(b=>b.contains)[0],offer=P.sale.wood.offers[0]
+ for(const [w,h] of [[1440,900],[390,844],[1512,982]]){
+  testWindow(w,h,2)
+  for(const dx of [1,buy.w-1])for(const dy of [1,buy.h-1]){
+   tap(buy.x+dx,buy.y+dy)
+   assert.equal(P.gold,90);assert.equal(P.sale.wood.offers[0],offer)
+  }
+ }
+ testWindow(1440,900)
+ tap(buy.x+buy.w/2,buy.y+buy.h/2)
+ tap(buy.x+buy.w/2,buy.y+buy.h/2)
+ assert.equal(treeHere(),offer);assert(treeHere().paid)
+ mx=my=-300
+ if(process.env.SHOTS){
+  for(let i=1;i<=4;i++){
+   clock=woodLift.at+i*.185
+   woodCeremony(56,48,treeHere());save('Travel'+i)
+  }
+ }
+ assert.equal(S.seed,seed);assert.equal(P.gold,60)
+ console.log('All 11 deals, controller traversal, curved payment areas, desktop and rotated touch input, double clicks and balance passed.')
+})()

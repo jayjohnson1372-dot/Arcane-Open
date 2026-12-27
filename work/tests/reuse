@@ -1,0 +1,27 @@
+;(()=>{
+ testWindow(1440,900)
+ checkGame(18,2)
+ P.hand=[{id:1},{id:2},{id:5},{id:10}]
+ P.focus=5
+ const base=predict(stats(),null,false),test=inspectCast(0)
+ assert(test?.proposal)
+ const before=clone(S)
+ resolveCast(0,cost(P.hand[0]));const st=stats()
+ const shot=landing
+ let calls=0;landing=(...a)=>{calls++;return shot(...a)}
+ const first=predict(st,null,false)
+ assert.equal(calls,0)
+ assert.notEqual(first,base)
+ oddsKey='';previewOdds.clear()
+ assert.deepEqual(predict(st,null,false),first)
+ assert.equal(calls,1440)
+ for(let k=0;k<35;k++){P.effort=.59+k*.01;predict(stats(),null,false)}
+ assert(previewOdds.size<=24)
+ calls=0
+ const teeShot={...stats(),radius:0}
+ const o=predict(teeShot,null,false)
+ assert.equal(calls,1);assert.equal(o.n,1440)
+ landing=shot
+ checkGame(36,1);assert(!previewOdds.size)
+ console.log('Forecast reuse, capped storage, exact zero-spread shot and course invalidation passed.')
+})()

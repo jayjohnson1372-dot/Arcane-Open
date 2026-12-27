@@ -1,0 +1,60 @@
+;(()=>{
+ testWindow(1440,900);let posted=0,rounds=0
+ const finish=(score=0)=>{
+  const st=stats(),o=landing(st,0,0);keepTrace(o);swingHistory(o)
+  P.strokes=par+score;P.autoPuts=1
+  endHole(true);assert.equal(screen,'tally')
+  if(S.format==='tournament')assert(S.field.every(v=>v.scores.length===P.scores.length))
+  const text=JSON.stringify(career)
+  if(isLastHole()||S.hole===0){
+   const data=read('run',null);assert(data?.S);restoreRun(clone(data));assert.equal(JSON.stringify(career),text)
+  }
+  advanceFromCard()
+  if(screen==='end')assert.equal(isLastHole(),true)
+  else{assert.equal(screen,'reward');quickVisit(0);leaveStall();nextHole();assert(!screen)}
+  posted++
+ }
+ const run=(p,expected,d=0)=>{
+  openCircuit(p)
+  assert.equal(S.format,p.key)
+  let n=0
+  for(let k=0;screen!=='end'&&k<100;k++){
+   if(isLastHole()){n++;rounds++}
+   finish(typeof d==='function'?d():d)
+  }
+  assert.equal(screen,'end')
+  console.log(S.format,n,'rounds',S.cycle,S.failed,stageTotal(),S.field?.map(v=>v.total))
+  assert.equal(n,expected)
+ }
+ const utc=Date.UTC(2026,11,25,23)
+ assert.deepEqual(utcDates(utc),{daily:'2026-12-25',weekly:'2026-12-21'})
+ for(let key of ['daily','weekly']){
+  const p=fixture(key,utc);openCircuit(p)
+  const readStart=()=>JSON.stringify([S.seed,S.wind,S.sky,P.deck,P.hand,P.draw,S.nine,S.campOrder,S.heroes,P.gold])
+  const a=readStart()
+  Math.random=()=>.824
+  openCircuit(fixture(key,utc))
+  assert.equal(a,readStart())
+  run(p,p.line.length)
+  assert.equal(career.ladders[key+'-'+p.period].length,1)
+ }
+ run(fixture('ghost'),1)
+ assert.equal(ghostScore(),0);assert(S.circuit.shadow.plays[0].moves[0].trace.length>0)
+ run(fixture('endless'),3,()=>S.cycle<2?0:1)
+ assert(S.failed)
+ for(let k=1;k<=6;k++){
+  const q=fixture('ascension');assert.equal(q.level,k)
+  run(q,1,-1);assert(!S.failed);assert.equal(career.rank,k)
+ }
+ const custom=fixture('custom')
+ for(let k=0;k<6;k++){
+  custom.gear=k;custom.purse=200;custom.deck=2;custom.difficulty=2;custom.weather='storm';custom.course=6
+  openCircuit(custom);assert.equal(P.gold,200);assert.equal(S.sky.kind,'storm')
+  assert.equal(P.deck.length,15);assert(harmony().counts[k]>=3,'bad kit '+k);assert(P.deck.every(c=>cardPool.includes(c.id)))
+ }
+ run(custom,1)
+ run(fixture('tournament'),3,-1)
+ assert(S.field.every(v=>Number.isFinite(v.total)))
+ console.log('all formats',posted,rounds,career.rank,career.counts.rounds)
+ assert.equal(career.counts.rounds,rounds)
+})()

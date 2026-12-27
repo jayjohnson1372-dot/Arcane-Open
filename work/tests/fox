@@ -1,0 +1,10 @@
+;(()=>{
+ for(let i=74;i<83;i++){
+  checkGame(i)
+  const a=map.point(map.gift),l=map.lanes[0].path
+  const at=p=>lie(p)+'/'+round(min(...trees.map(q=>dist(p,q)-q.r)))
+  assert.equal(layoutIndex(),i)
+  assert(dist(tee,pin)-holes[i-9].distance<.00001)
+  console.log(i,map.name,at(a),at(tee),at(pin),l.map(at),map.lanes.map(x=>[tee,...x.path].slice(1).map((v,j)=>round(dist(j?x.path[j-1]:tee,v)))))
+ }
+})()

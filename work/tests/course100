@@ -1,0 +1,63 @@
+;(()=>{
+ testWindow(1440,900);checkGame(18,0,false)
+ screen='';flight=journey=highlight=travel=passage=null;leaveWitch()
+ const faults=[],verify=(value,name)=>{if(!value)faults.push(name)}
+ P.club=2;P.hand=[];P.aim={...pin};P.approach=false
+ terrain.fill(1);trees=[];burrows=[];S.wind={mph:0,angle:0}
+ P.ball={x:pin.x,y:pin.y+stats().range-1}
+ const lock=(repeat=false)=>gameKey({key:'f',repeat,preventDefault(){}})
+ lock();verify(stats().short,'F did not lock a reachable cup')
+ lock(true);verify(stats().short,'holding F toggled lock again')
+ if(!stats().short)lock()
+ P.fx.trim=5;updateView()
+ verify(!P.approach&&!stats().short,'lock stayed armed out of range')
+ P.fx.trim=0;updateView()
+ verify(!stats().short,'stale lock reappeared when range returned')
+ if(!stats().short)lock()
+ P.fx.power+=.1;updateView();verify(stats().short,'beneficial cast cleared lock')
+ const owner=P
+ const cancel=(blur=false)=>{
+  sliderDrag={locked:true,initial:1};powerPointer=33;down=true
+  setEffort(.35);verify(!stats().short,'manual grip should unlock')
+  if(blur)handlers.blur()
+  else handlers.lostpointercapture({pointerId:33,isPrimary:true})
+  verify(!down&&powerPointer===null&&!sliderDrag&&P.effort===1&&stats().short,'interrupted grip '+(blur?'blur':'capture'))
+  resetSlider();down=false;P.effort=1;P.approach=true
+ }
+ cancel();cancel(true);assert.equal(P,owner)
+ P.ball={x:pin.x,y:pin.y+20}
+ let contacts=0,misses=0,checks=0
+ for(const b of [0,1,2]){
+  P.fx.bullseye=b
+  const r=holeRadius()+rimOverlap,st={...stats(),bend:straight,roll:0,hops:0,slide:0}
+  for(const land of [0,1,2,4,5,8]){
+   terrain.fill(land)
+   for(let i=0;i<360;i+=3){
+    const at=d=>({x:pin.x+cos(i*PI/180)*d,y:pin.y+sin(i*PI/180)*d})
+    for(const d of [r-.01,r,r+.01]){
+     const o=landing({...st,goal:at(d)},0,0,[])
+     if(d<=r&&land!==5){contacts+=o.holed;checks++}
+     else misses+=o.holed
+    }
+   }
+  }
+ }
+ verify(contacts===checks&&!misses,'grounded drops '+contacts+'/'+checks+', false captures '+misses)
+ // The journal backup may outlive a newer but incomplete save.
+ const a=emptyArchive(),b=emptyArchive()
+ a.tourCleared=1;b.tourCleared=3;a.badges.first='keep'
+ storeData('scores',[]);storeData('archive',a);storeData('archive.bak',b)
+ let test=loadArchive()
+ verify(test.tourCleared===3&&test.badges.first==='keep','valid stale primary hid higher earned rank')
+ b.tourCleared=0;b.rounds=[{mode:'tour',nine:courseOrder[2],scores:Array(9),score:-5,cut:-5}]
+ storeData('archive.bak',b)
+ verify(loadArchive().tourCleared===3,'older qualifying backup round ignored')
+ b.rounds[0].mode='daily';storeData('archive.bak',b)
+ verify(loadArchive().tourCleared===1,'daily run unlocked campaign')
+ // A second window can be at the menu when a round ends.
+ career=clone(a);b.tourCleared=2;storeData('archive',b);storeData('archive.bak',b)
+ showTitle();newRun()
+ verify(availableNine(courseOrder[2]),'new run ignored newly-earned difficulty')
+ assert.deepEqual(faults,[])
+ console.log('Lock, grip interruptions, '+checks+' grounded drops, boundary misses and campaign backup recovery passed')
+})()

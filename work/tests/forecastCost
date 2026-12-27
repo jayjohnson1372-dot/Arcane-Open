@@ -1,0 +1,33 @@
+;(()=>{
+ testWindow(1440,900)
+ const avg=x=>x.reduce((s,t)=>s+t,0)/x.length
+ const series=x=>{
+  const y=x.slice().sort((a,b)=>a-b)
+  return [avg(y),y[Math.floor(x.length/2)],y[Math.floor(x.length*.95)],y.at(-1)].map(v=>+v.toFixed(3))
+ }
+ const timed=(dest,fn)=>{const t=ms(),value=fn();dest.push(ms()-t);return value}
+ const drag=[],settled=[],hit=[],load=[],check=[]
+ let stamp=0
+ for(let i=0;i<74;i++){
+  Math.random=rng(93287+21203*i)
+  timed(load,()=>checkGame(i,i%8))
+  for(let j=0;j<4;j++){
+   P.aim={x:pin.x+15*j-32,y:pin.y}
+   P.effort=1-j*.0795
+   const st=stats()
+   timed(drag,()=>predict(st,undefined,true))
+   const q=timed(settled,()=>predict(st,undefined,false))
+   assert.equal(q,timed(hit,()=>predict(st,undefined,false)))
+   stamp+=q.rows.length
+  }
+  if(typeof inspectCast==='function'){
+   const crop=clone(P)
+   for(let j=0;j<5;j++){
+    const a=timed(check,()=>inspectCast(j))
+   }
+   assert.deepEqual(P,crop)
+  }
+ }
+ const result={order:['mean','median','p95','max'],n:hit.length,stamp,load:series(load),drag:series(drag),settled:series(settled),hit:series(hit),card:check.length?series(check):null}
+ console.log(result);fs.writeFileSync(path.join(out,'cost.json'),JSON.stringify(result))
+})()

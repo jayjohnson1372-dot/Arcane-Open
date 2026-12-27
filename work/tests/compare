@@ -1,0 +1,14 @@
+;(()=>{
+const report=[]
+for(let i=0;i<74;i++){
+ checkGame(i,0)
+ const a=map,b=a.atlas||a.bounds
+ const [x,y,w,h]=a.pads[0]
+ const count=Array(11).fill(0);for(const t of terrain)count[t]++
+ const tree=trees.map(t=>[t.x,t.y,t.r,t.pic])
+ report.push({i,name:a.name,scale:a.scale,green:a.green,pad:a.pads[0],tee,pin:JSON.parse(JSON.stringify(pin)),traps:a.traps,lakes:a.lakes,fields:a.fields,guards:a.guard,tree,count,atlas:a.atlas,yaw:a.yaw})
+ if(i>64||i<5||i>17&&i<=24)console.log(i,a.name,'par',par,'yard',a.distance,'tee',round(w*a.scale),round(h*a.scale),'pinscale',round(1000*a.distance/(a.atlas?.h||0)),'padCount',a.pads.length)
+ report[i].tee={...tee}
+}
+fs.writeFileSync(path.join(out,(process.env.STAMP||'after')+'maps.json'),JSON.stringify(report))
+})()

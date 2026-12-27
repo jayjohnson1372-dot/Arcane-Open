@@ -1,0 +1,15 @@
+;(()=>{
+ launch();testWindow(1440,900);stepFrame(320,'Home79')
+ otherModes()
+ for(const k of eventKeys){
+  otherModes(k);stepFrame(200,'Mode-'+k)
+ }
+ closeMenu()
+ const rule=fixture('tournament')
+ newGame(0,0,true,-1,[0,1],rule)
+ S.field.forEach((e,i)=>{e.scores=[i%3-1];e.total=i%3-1})
+ P.strokes=par-1;endHole(true);highlight=null
+ stepFrame(951,'EventTally')
+ screen='standings';stepFrame(122,'Place')
+ screen='end';stepFrame(155,'Cup')
+})()

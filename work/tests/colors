@@ -1,0 +1,28 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ if(assets.length){
+  const pic=make(1552,866,()=>{
+   for(let h=0;h<8;h++){
+    const left=(h%4)*388,y=floor(h/4)*434
+    rect(left,y,388,434,grad(0,y,0,y+434,['#100d25','#24566a']))
+    for(let j=0;j<2;j++){
+     const x=left+105+j*174,b=y+218
+     oval(x,b-6,65,11,'#133242')
+     restPose(h,0,x,b,185,0,false)
+     if(j===0){career.badges['golfer'+h]='1';suitUp(h)}
+    }
+    c.save();c.translate(left+111,y+406);c.scale(.79,.79);paintDrawing(golferClip(h,0),3);c.restore()
+    drawExpression(h,left+282,y+410,146,'joy',.38)
+    signText(dyeNames[h],left+194,y+241,20,255)
+   }
+  })
+  save('Dyes',pic)
+ }else for(let h=0;h<8;h++){career.badges['golfer'+h]='1';suitUp(h)}
+ assert(regalia.wardrobe.every(Boolean))
+ assert.equal(ribbonColor(),null)
+ career.badges.cut=1;regalia.trail=1;assert.equal(ribbonColor(),'#66ffdd')
+ if(assets.length)for(let j=0;j<150;j++)paintDrawing(golferClip(j%8),j%18)
+ assert(dyeCels.size<=92)
+ console.log('Dyes, rewards, contacts, capped cel cache',dyeCels.size)
+})()

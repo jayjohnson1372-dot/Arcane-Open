@@ -1,0 +1,150 @@
+;(()=>{
+ const art=assets.length>0
+ if(art)launch()
+ testWindow(1440,900)
+ preferences.assistance=false
+ Math.random=rng(93287+21203*65)
+ checkGame(65,0);highlight=null;travel=null;keyAim=null;screen='';preferences.confirm=false
+ const shot=(name,dt=130)=>{if(art){stepFrame(dt,name?'Oak-'+name:null)}else clock+=dt*.001}
+ const next=(dt=130)=>shot(null,dt)
+ const at=(what,x,y,id=1)=>{
+  const clientX=window.innerWidth*(rotated?1-y/H:x/W),clientY=window.innerHeight*(rotated?x/W:y/H)
+  const e={type:what,button:0,pointerId:id,isPrimary:true,clientX,clientY,preventDefault(){}}
+  handlers[what](e)
+ }
+ main.setPointerCapture=()=>{}
+ const eq=(a,b)=>assert(abs(a-b)<.00001,a+' != '+b)
+ let checks=0
+ for(const [w,h] of [[1440,900],[1366,768],[2048,750],[1024,768],[390,844],[1512,982],[1280,800]]){
+  testWindow(w,h)
+  const m=powerRect(),f=focusRect(),r=rackBox()
+  assert(m.y>=444&&m.y+m.h<f.y-9&&r.x+r.w<m.x&&r.y+r.h===m.y+m.h)
+  assert(m.start>m.end&&m.end>m.y+33)
+  assert.equal(m.x+m.w,W-17)
+  for(const mapView of [false,true]){
+   overview=mapView
+   for(const pct of [0,.15,.5,.765,1]){
+    const v=m.start+pct*(m.end-m.start)
+    mx=m.line;my=v;buttons=[{x:m.x,y:m.y+30,w:m.w,h:m.h-30,fn:pullPower}]
+    at('pointerdown',m.line,v)
+    assert.equal(powerPointer,1)
+    at('pointerup',m.line,v)
+    eq(P.effort,minEffort+(1-minEffort)*pct)
+    checks++
+   }
+   P.effort=.67;mx=m.line;my=m.end
+   at('pointerdown',m.line,m.end)
+   at('pointermove',m.line,m.start)
+   weighGrip(1)
+   at('pointercancel',m.line,m.start)
+   eq(P.effort,.67)
+   resetSlider()
+   eq(spreadGrip(m,m.line,m.end),1)
+   eq(spreadGrip(m,m.line-160,m.end),1)
+   eq(spreadGrip(m,m.line-160,m.start),.83)
+   eq(spreadGrip(m,m.line,m.start),.83)
+   resetSlider()
+  }
+ }
+ testWindow(1440,900)
+ overview=false;P.effort=1;mx=my=-999;buttons=[];resetSlider()
+ console.log(checks+' vertical positions, 14 cancels and fine control checks passed')
+ const keyPower=(key,shiftKey=false)=>gameKey({key,shiftKey,preventDefault(){}})
+ keyPower('-');eq(P.effort,.975)
+ keyPower('-',true);eq(P.effort,.97)
+ keyPower('+',true);keyPower('=');eq(P.effort,1)
+ const pad=(y,...keys)=>{
+  window.arcanePadState([0,y,0,0],Array.from({length:18},(_,k)=>Number(keys.includes(k))))
+  pollPad(.08)
+ }
+ padEnabled=true;padFocused=true;pad(0);pad(0);pad(1)
+ eq(P.effort,1-.08*.61)
+ pad(1,6);eq(P.effort,1-.08*.61*1.23)
+ pad(0)
+ assert(!padDirty)
+ pad(0,15)
+ assert.equal(padCard,0)
+ pad(0);pad(0,15);assert.equal(padCard,1)
+ padReset();padNative=null;padEnabled=false;P.effort=1
+ console.log('Normal and fine keyboard, controller stick, left trigger and D-pad passed')
+ const oddsSample={rows:[['Fairway',64,64],['Rough',21,21],['Fringe',12,12],['Water',3,3]],penalty:.03}
+ assert.deepEqual(shortOdds(oddsSample).map(a=>a[0]),['Fairway','Rough','Water'])
+ assert.equal(oddsSample.rows.length,4)
+ assert.equal(shortOdds({...oddsSample,penalty:.001}).length,3)
+ assert.deepEqual(shortOdds({rows:[['Rough',99.8,100],['Fairway',.2,0]],penalty:0}).map(a=>a[0]),['Rough'])
+ assert(!fullOdds)
+ if(!art)return
+ updateView();Object.assign(cam,camGoal)
+ warm(testTime+1540,6,152);shot('Start')
+ const exact=predict(stats()),before=JSON.stringify(S)
+ assert(exact.rows.length>3)
+ assert(shortOdds(exact).length<=3)
+ const open=()=>at('pointerdown',W-39,252)
+ open();assert(fullOdds);mx=my=-999;shot('Detail')
+ open();assert(!fullOdds);mx=my=-999;next()
+ assert.equal(predict(stats()),exact)
+ assert.equal(JSON.stringify(S),before)
+ P.hand=[1,2,3,8,12].map(id=>({id}));P.focus=P.base=4
+ updateView();Object.assign(cam,camGoal)
+ warm(testTime+1800,7,160);shot('Tee')
+ const m=powerRect(),center=.5*(m.end+m.start)
+ assert.equal(buttons.filter(o=>o.fn===pullPower).length,1)
+ at('pointerdown',m.line,m.end);next(24)
+ at('pointermove',m.line,center);next(121);shot('Pull')
+ at('pointermove',m.line-165,center+45);next(123);shot('Trim')
+ at('pointerup',m.line-165,center+45);next(16)
+ eq(P.effort,minEffort+(1-minEffort)*(.5-.17*45/(m.start-m.end)))
+ mx=my=-999
+ shot('Set')
+ toggleMap();warm(testTime+810,6);shot('Map')
+ at('pointerdown',m.line,m.start);next(150)
+ at('pointermove',m.line,m.end);next(221);shot('MapDrag')
+ at('pointerup',m.line,m.end);eq(P.effort,1)
+ toggleMap();mx=my=-999;updateView();Object.assign(cam,camGoal)
+ warm(testTime+710,6)
+ const key=(key,shiftKey=false)=>gameKey({key,shiftKey,preventDefault(){}})
+ key('Tab',true);warm(testTime+451,12);shot('Compare')
+ assert.equal(hoverCard,4)
+ key('Escape');next(100)
+ assert(!handCheck)
+ play(4);warm(testTime+870,6,156);shot('Cast')
+ assert(undo.length>0)
+ const r=rackBox()
+ at('pointerdown',r.x+55,r.y+r.h-28)
+ assert(!undo.length)
+ warm(testTime+400,7);shot('Undo')
+ mx=my=-999;warm(testTime+3000,7)
+ openMenu('tutorial');page=1;shot('Lesson')
+ const v=lessonMeter
+ at('pointerdown',v.line,v.start);at('pointerup',v.line,v.start)
+ eq(lessonPower,0)
+ at('pointerdown',v.line,v.start);at('pointermove',v.line,v.end);next(155)
+ at('pointerup',v.line,v.end)
+ eq(lessonPower,1);eq(P.effort,1)
+ shot('LessonFull')
+ closeMenu();mx=my=-999
+ Math.random=()=>.4873
+ // A driver with a skip on the return lie forces a genuine long
+ // comparison, including first-contact hazards and a club change.
+ checkGame(77,0);P.selected[0]=7;P.racks[0].push(7);P.focus=7;P.hand=[{id:29,level:4,branch:0},{id:1},{id:7},{id:5}];P.draw=[];P.discard=[{id:4},{id:8},{id:5},{id:9},{id:24}]
+ P.lastLie=snapshotLie();P.lastLie.ball.x+=44;P.lastLie.ball.y-=11
+ const j=cardPool.indexOf(29)
+ if(j%3===0)resolveCast(1,cost(P.hand[1]))
+ if(j%4===0)P.effort=.63
+ if(j%5===0)P.club=2
+ key('Tab');warm(testTime+920,8);shot('Long')
+ console.log('Long preview',handCheck.rows.length)
+ assert(handCheck.rows.length>=18)
+ assert(shortChanges(handCheck.rows).length<=4)
+ switchOdds();shot('LongFull');switchOdds()
+ preferences.confirm=true;key('Enter');shot('Confirm')
+ assert.equal(screen,'confirmCast')
+ key('Escape');preferences.confirm=false
+ key('Escape');next(33)
+ P.lastLie=null;P.focus=0;key('Tab');warm(testTime+410,7);shot('Blocked')
+ key('Escape')
+ testWindow(1696,1060)
+ checkGame(56,1);P.effort=1;updateView();Object.assign(cam,camGoal);warm(testTime+1040,6)
+ shot('Winter')
+ console.log('HUD visuals and controls complete')
+})()

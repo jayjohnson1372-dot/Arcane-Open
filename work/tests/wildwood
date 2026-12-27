@@ -1,0 +1,88 @@
+;(()=>{
+ const art=!!assets.length
+ if(art)launch()
+ testWindow(1440,900);preferences.assistance=false
+ const ids=cardPool.filter(id=>id>=wildwoodFirst)
+ assert.equal(ids.length,12)
+ const oldNames=new Set(spells.slice(1,wildwoodFirst).filter(Boolean).map(a=>a[0].toLowerCase()))
+ for(const id of ids){
+  const n=spells[id][0].toLowerCase()
+  assert(!oldNames.has(n),'Do not reuse an existing or retired name: '+n)
+  oldNames.add(n)
+ }
+ assert.deepEqual(trialSets.flatMap(g=>g.entries),trialOrder)
+ assert.equal(new Set(trialOrder).size,trialOrder.length)
+ const pretty=(name)=>{if(art){passage=null;warm(testTime+720,4);stepFrame(26,name)}}
+ if(art){
+  visitTrials()
+  for(const [h,id] of [[0,130],[1,132],[5,137],[6,140],[7,141]]){
+   woodlandHero=h;selectTrial(id-groveFirst);pretty('Trial'+id)
+  }
+  closeMenu()
+ }
+ const originalRun=read('run',null)
+ const benefits=new Set()
+ const counts={Lead:0,Clutch:0,Rescue:0}
+ let checks=0
+ for(const id of ids){
+  const index=id-groveFirst,g=groveSpecs[index],name=spells[id][0],base=g.print[1]
+  assert(g.word&&g.bonus&&inksById[id]&&trialOrder.includes(index))
+  assert.equal(g.terms.split('|')[0],g.word)
+  assert(cardEffects(id).at(-1).startsWith(g.word+' '))
+  assert(playablePrint(id));assert(treeTier(id)==='rare'||treeTier(id)==='uncommon'||treeTier(id)==='common')
+  counts[g.word]++
+  for(const hero of (art?[id%8]:[0,1,2,3,4,5,6,7])){
+   checkGame(g.layout,hero);prepareTrial(index)
+   assert.equal(heroId(),hero)
+   assert.equal(P.hand[0].id,id);assert.equal(P.hand.length,5)
+   if(g.word==='Rescue')assert.equal(lie(P.ball),g.start,name+' practice lie')
+   if(art&&[132,135,137,140,141].includes(id)){
+    P.contract=18;P.wager={stake:15,total:45,book:2,hole:g.layout}
+    if(g.word==='Clutch')P.focus=cost(P.hand[0])
+    mx=my=-999;keyboardCard=P.hand[0];clock+=1.4;warm(testTime+750,18)
+    pretty('Hover'+id);keyboardCard=null;P.contract=P.wager=null
+   }
+   const baseState=clone(P)
+   for(const active of [false,true]){
+    P=S.players[0]=clone(baseState)
+    P.focus=base+(g.word==='Clutch'&&!active?1:0)
+    if(g.word==='Lead'&&!active)P.fx.cast=1
+    if(g.word==='Rescue'&&!active)P.ball={...tee}
+    const {fx,focus,gold,hand,draw}=P,card=hand[0]
+    const old=clone(fx),stock=draw.length
+    assert.equal(cost(card),base)
+    assert.equal(woodlandReady(g.word,base,focus,fx.cast,P.ball),active,name)
+    const before=JSON.stringify({S,undo,memory}),note=trialHint(card),preview=inspectCast(0)
+    assert.equal(before===JSON.stringify({S,undo,memory}),true,name+' preview')
+    assert.equal(note.endsWith(' active'),active,name+' hint')
+    P.hand=[card]
+    const plan=rivalOptions().find(p=>p.ids.length===1&&p.ids[0]===id)
+    P.hand=hand
+    assert(plan,name+' has an independent plan')
+    resolveCast(0,base)
+    const expected=k=>(g.fx[k]||0)+(active?g.bonus[k]||0:0)
+    for(const key of ['power','reduce','extraSpread','echo','hops','ignore']){
+     assert(abs((P.fx[key]||0)-(old[key]||0)-expected(key))<1e-7,name+' '+key)
+     if(plan)assert.equal(plan.fx[key],P.fx[key],name+' planner '+key)
+    }
+    assert.equal(P.focus,focus-base+expected('focus'))
+    assert.equal(P.focus,preview.after);if(plan)assert.equal(P.focus,plan.focus)
+    assert.equal(P.gold-gold,expected('gold'));assert.equal(P.draw.length,stock-expected('draw'))
+    assert.equal(preview.drawn,expected('draw'));if(plan)assert.equal(plan.draws,expected('draw'))
+    assert.equal(P.exile.some(q=>q.id===id),!!g.fx.exile)
+    if(active)benefits.add(id)
+    checks++
+   }
+   if(g.word==='Clutch'){
+    P=S.players[0]=clone(baseState);P.focus=0;P.hand[0].discount=base
+    assert.equal(cost(P.hand[0]),0)
+    assert.equal(woodlandEffect(id,0),g.fx)
+    if(base>1){P.hand[0].discount=1;P.focus=base-1;assert.notEqual(woodlandEffect(id,cost(P.hand[0])),g.fx)}
+   }
+  }
+ }
+ assert.equal(benefits.size,12)
+ assert.equal(JSON.stringify(read('run',null)),JSON.stringify(originalRun))
+ assert.deepEqual(counts,{Lead:4,Rescue:4,Clutch:4})
+ console.log('Checked',checks,'casts with and without activation. Every new trial, on-card line, preview and rival plan agrees. Free casts do not trigger Clutch.')
+})()

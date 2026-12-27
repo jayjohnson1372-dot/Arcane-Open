@@ -1,0 +1,33 @@
+;(()=>{
+ testWindow(1440,900)
+ let hits=0
+ for(let h=0;h<8;h++)for(let club=0;club<4;club++){
+  const clip=golferClip(h,club)
+  for(const row of [2,3,5,6])for(const strength of [.2,.52,.85,1]){
+   const b={x:719.31,y:172.16}
+   for(const height of [24,41,58,70.12,99,169,185]){
+    const point=swingOrigin(h,row,b,height,club), k=height/clip.height
+    const {j}=readStroke(h,club,0,strength)
+    assert(j===(club===3?3:0))
+    const [fx,fy]=clip.soles?.[j]||clip.feet
+    assert(abs(point.x+(clip.anchor[0]-fx)*k*figureWidth(h)*(row<4?-1:1)-b.x)<.00001)
+    assert(abs(point.y+(clip.anchor[1]-fy)*k-b.y)<.00001)
+    hits++
+   }
+  }
+ }
+ console.log(hits,'sprite contact checks passed')
+ if(!assets[371])return
+ launch();checkGame(18);leaveWitch()
+ save('Roster',make(1280,720,()=>{
+  for(let h=0;h<8;h++){
+   const x=h%4*320,y=floor(h/4)*360
+   c.fillStyle=(h+floor(h/4))%2?'#355942':'#304e3c';c.fillRect(x,y,320,360)
+   restPose(h,0,x+160,y+172,144,0)
+   courseStride(h,x+78,y+330,124,6,30,walkPace(h,145,124))
+   const b={x:x+264,y:y+330},p=swingOrigin(h,6,b,124,0)
+   linkStroke(h,6,0,p.x,p.y,124,0,1)
+   c.fillStyle='#fff';c.beginPath();c.arc(b.x,b.y,4,0,TAU);c.fill()
+  }
+ }))
+})()

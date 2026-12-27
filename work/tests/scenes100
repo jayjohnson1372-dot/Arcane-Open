@@ -1,0 +1,70 @@
+// Preview fixtures for the Mac and offline game. Only the test copy uses
+// these seed, course-progress and ball-placement fixtures.
+;(()=>{
+ assert(assets.length)
+ launch();testWindow(1440,900);preferences.assistance=false
+ preferences.motion='Full';preferences.pace='Standard'
+ newRun();stepFrame(88,'Novice')
+ career.tourCleared=2;courseKey('3');stepFrame(180,'Cleared')
+ checkGame(18,0,false);leaveWitch();journey=travel=passage=highlight=null;screen=''
+ warm(testTime+1720,5);clock+=1;stepFrame(25,'Aim')
+ P.club=2;P.ball={x:pin.x-8,y:pin.y+38};P.aim={...pin};P.approach=false
+ updateView();cam={...camGoal};warm(testTime+1490,6)
+ stepFrame(32,'Short')
+ toggleApproach();cam={...camGoal}
+ for(let i=0;i<6;i++)stepFrame(31)
+ assert(stats().short);stepFrame(33,'Wedge')
+ const tick=1e3/30
+ const frameDir=path.join(out,'Clearing')
+ fs.mkdirSync(frameDir,{recursive:true})
+ let index=0
+ const picture=(name)=>{
+  stepFrame(tick,name)
+  fs.writeFileSync(path.join(frameDir,index+'.jpg'),main.toBuffer('image/jpeg',95))
+  index++
+ }
+ const hold=(n,name)=>{for(let i=0;i<n;i++)picture(i===n-1?name:null)}
+ const click=(x,y)=>{
+  handlers.pointerdown({clientX:x,clientY:y,button:0,isPrimary:true,pointerType:'mouse',pointerId:1,preventDefault(){}})
+  mx=my=-100
+ }
+ checkGame(18,0,false);leaveWitch()
+ P.strokes=par-1;endHole(true);journey=highlight=travel=passage=null
+ clock+=3;warm(testTime+750,5);stepFrame(tick,'Scorecard')
+ const gold=P.gold,n=P.deck.length
+ assert.equal(screen,'tally');advanceFromCard();assert.equal(screen,'reward')
+ P.sale.wood={offers:['uncommon','dawn','rare'].map((kind,i)=>({kind,price:treeDeals[kind].cost,seed:28+i}))}
+ assert(!P.paid);hold(39,'Arrival')
+ assert(P.paid);assert.equal(P.gold,gold+25)
+ hold(39)
+ const glade=gladeView()
+ click(glade.x+766*glade.r,glade.y+148*glade.r)
+ assert.equal(bazaar.goal?.id,5)
+ for(let i=0;P.marketTab<0&&i<172;i++)picture(i===41?'Along':null)
+ assert.equal(P.marketTab,5);assert(!bazaar.goal)
+ console.log('At the tree on frame',index)
+ hold(38,'Offers')
+ const pay=buttons.filter(b=>b.contains).at(-1)
+ assert(pay);const x=pay.x+pay.w/2,y=pay.y+pay.h/2
+ assert(pay.contains(x,y));mx=x;my=y;hold(9)
+ click(x,y);assert(treePending());assert.equal(treeHere().kind,'rare');assert.equal(P.gold,gold+25-40)
+ hold(17,'Center');hold(16,'Reveal');hold(29,'Choices')
+ const slot=woodSlots(treeHere())[0]
+ click(W/2+slot.dx,48+slot.dy);assert(woodChoice)
+ hold(23,'Chosen');click(W/2,48+740);assert(woodFinish)
+ console.log('Deal signed on frame',index)
+ hold(33,'Sealed');hold(21)
+ assert.equal(P.marketTab,-1);assert.equal(P.deck.length,n+1)
+ hold(8,'Return');hold(45,'Spent')
+ assert.equal(P.gold,gold-15)
+ console.log('Returned to tree roots, single reward, balance',P.gold,'at',index,'frames')
+ quickVisit(0);passage=null;stepFrame(45,'Marshal')
+ leaveStall();passage=null
+ // Show an unspent deal in the clearing, well after the receipt disappears.
+ checkGame(18,0,false);leaveWitch()
+ P.strokes=par-1;endHole(true);journey=highlight=travel=passage=null;advanceFromCard()
+ quickVisit(0);leaveStall();passage=null;bazaar.intro=false;bazaar.goal=null;bazaar.route=[]
+ Object.assign(bazaar,{x:538,y:595,dir:5})
+ clock+=5;warm(testTime+540,6);stepFrame(tick,'Glade')
+ if(process.env.PROOF)console.log('Saved stills in',out)
+})()

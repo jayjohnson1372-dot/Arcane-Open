@@ -1,0 +1,48 @@
+;(()=>{
+ // Repeated stock-deck practice, with one seeded stroke stream per
+ // seat and hole. Every choice is made by the live fast rival planner.
+ assert(!assets.length)
+ const batch=Number(process.env.TOUR_BATCH||0),plain=process.env.NO_CARDS==='1'
+ const completed=new Set()
+ assert(Number.isInteger(batch)&&batch>=0&&batch<1024)
+ testWindow(1440,900)
+ const mix=(i,h,k)=>Math.imul(i+10071,0x6eca07c1)^Math.imul(batch,0x21e9a933)^Math.imul(h+77,0x1dc85839)^Math.imul(k+12,0x85ebca6b)
+ const rows=[]
+ isRival=()=>true;checkpoint=startTee=()=>{}
+ const begin=ms()
+ for(let i=0;i<83;i++){
+  for(let h=0;h<8;h++){
+   Math.random=rng(mix(i,h,321))
+   checkGame(i,h);screen='';journey=travel=passage=highlight=null;leaveWitch()
+   const index=layoutIndex(),n=courseId(i)
+   assert.equal(index,i)
+   let shots=0,started=S.seed,spells=0,hot=0,damage=0,gate=0,trouble=0,first
+   while(!screen){
+    assert(!flight&&shots<19,'shoot '+i+' '+h)
+    if(plain)P.hand=[]
+    const plan=prepareRival(!plain)
+    if(plain)assert(!plan.ids.length)
+    assert(P.focus>=0&&!screen&&Number.isFinite(plan.effort))
+    const s=stats()
+    spells+=plan.ids.length;if(s.hops)hot++
+    S.seed=mix(i,h,503+shots++)>>>0
+    swing();assert(flight)
+    const o=flight.opts[0]
+    if(!first)first=[s.club,+s.effort.toFixed(3),o.label]
+    damage+=o.penalty;gate+=Number(!!o.gate);trouble+=Number(o.block>=0)
+    finishFlight()
+    if(screen==='pick')settle(rivalBest(choices))
+   }
+   assert.equal(screen,'practiceDone')
+   if(P.holed)completed.add(i)
+   rows.push({i,h,n,start:started,weather:S.sky.kind,wind:S.wind.mph,par,first,shots,strokes:P.strokes,spells,hot,damage,gate,trouble,holed:P.holed})
+  }
+  if(i%5===0||i===82){
+   fs.writeFileSync(path.join(out,'scores.json'),JSON.stringify(rows))
+   console.log('Played',rows.length,'holes',round((ms()-begin)/1e3),'s')
+  }
+ }
+ const total=key=>rows.reduce((a,b)=>a+Number(b[key]),0)
+ console.log({layouts:completed.size,played:rows.length,holed:total('holed'),strokes:total('strokes'),penalties:total('damage'),spells:total('spells')})
+ assert.equal(completed.size,83)
+})()

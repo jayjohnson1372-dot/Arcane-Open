@@ -1,0 +1,61 @@
+;(()=>{
+ testWindow(1440,900)
+ const setRank=n=>{
+  assert.equal(career.tourCleared,n)
+  assert.deepEqual(courseOrder.map(availableNine),courseOrder.map((v,i)=>i<=n))
+ }
+ const tee=(i,unlocked)=>{
+  journey=flight=travel=highlight=passage=null
+  showTitle();newRun();assert.equal(screen,'new')
+  titleKey(String(i+1))
+  assert.equal(startingNine(),courseOrder[unlocked?i:0])
+  assert.deepEqual(pageSheets(),printSet(startingNine()))
+  courseKey('enter');assert.equal(screen,'golfer')
+  confirmHero()
+  assert.equal(S.nine,courseOrder[unlocked?i:0])
+  assert.equal(S.hole,0)
+  assert.equal(layoutIndex(),firstHole(S.nine))
+  assert.equal(P.scores.length,0)
+  assert.equal(P.gold,75)
+  assert.equal(S.tour.length,0)
+  assert.equal(P.deck.length,15)
+  assert(onTour())
+ }
+ setRank(0);tee(3,false);setRank(0)
+ for(let i=0;i<courseOrder.length;i++){
+  const id=courseOrder[i],cut=cutByCourse[id]
+  for(const failure of [1,0]){
+   tee(i,true)
+   S.hole=8;P.scores=Array(8).fill(0)
+   for(let j=0;j< -cut;j++)P.scores[j]=-1
+   P.score=cut
+   startHole();journey=travel=passage=highlight=flight=null;leaveWitch();screen=''
+   P.strokes=par+failure;endHole(true)
+   assert.equal(screen,'tally');const rank=i+1-failure
+   setRank(rank)
+   career=loadArchive();setRank(rank)
+   restoreRun(read('run',null));assert.equal(screen,'tally')
+   advanceFromCard(null)
+   assert.equal(screen,failure||i===3?'end':'reward')
+   career=loadArchive();setRank(rank)
+   if(!failure&&i<3)assert.equal(followingNine(),courseOrder[i+1])
+  }
+ }
+ assert.equal(read('archive.bak',null).tourCleared,4)
+ tee(2,true);setRank(4)
+ const snapshot=clone(S)
+ assert.equal(savedCuts({...snapshot,practice:true,tour:[{nine:3,scores:Array(9),score:-8,cut:-6}]}),0)
+ assert.equal(savedCuts({...snapshot,format:'daily',tour:[{nine:3,scores:Array(9),score:-8,cut:-6}]}),0)
+ assert.equal(savedCuts({...snapshot,tour:[{nine:1,scores:Array(9),score:-2,cut:-2}]}),2)
+ // Model a genuinely pre-unlock installation without the prior test's modern backup.
+ const blank=emptyArchive();delete blank.tourCleared
+ storeData('archive.bak',blank)
+ storeData('scores',[{nine:0,score:-4,mode:0,cut:-4,holes:9},{nine:3,score:-8,mode:3,cut:-6,holes:9}])
+ storeData('archive',blank)
+ career=loadArchive();setRank(3)
+ storeData('scores',[])
+ blank.rounds=[{mode:'tour',nine:1,score:-2,scores:Array(9).fill(0)},{mode:'tour',nine:3,score:-7,cut:null,scores:Array(9).fill(0)}]
+ storeData('archive',blank)
+ career=loadArchive();setRank(2)
+ console.log('All four starting courses, exact cuts, failures, reloads, new bags, old scores and archive migration passed.')
+})()

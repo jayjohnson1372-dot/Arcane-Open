@@ -1,0 +1,27 @@
+;(()=>{
+ let changed=0
+ for(let i=0;i<83;i++){
+  checkGame(i)
+  if(!map.star)console.log('absent',i,dist(tee,pin))
+  for(let [j,t] of trees.entries()){
+   if(t.landscape||lie(t)!=='Water')continue
+   changed++
+   if(!map.foxfire){console.log('older',i,j,t.kind);continue}
+   const coords=p=>{const b=map.survey(p);return [round((b.x-map.box.x)/map.scale),round((b.y-map.box.y)/map.scale)]}
+   const orig=coords(t)
+   let a=null,m=1e3
+   for(let u=-200;u<=200;u+=4)for(let v=-200;v<=200;v+=4){
+    const q=map.point([orig[0]+u,orig[1]+v]),d=dist(t,q)
+    if(d>=m||!['Fairway','Rough'].includes(lie(q)))continue
+    if(dist(q,pin)<31||dist(q,tee)<29||trees.some((p,l)=>l!==j&&dist(p,q)<p.r+t.r+3))continue
+    if(map.lanes.some(l=>l.path.some(p=>dist(q,p)<18)))continue
+    if(dist(q,map.star)<22||map.gates.some(g=>dist(q,g.to)<19))continue
+    if(Array.from({length:12},(_,k)=>lie({x:q.x+cos(k*TAU/12)*5,y:q.y+sin(k*TAU/12)*5})).some(x=>['Water','Green','Beyond','Sand'].includes(x)))continue
+    m=d;a=coords(q)
+   }
+   if(a){const q=map.point(a);t.x=q.x;t.y=q.y}
+   console.log(i,orig,a,round(m))
+  }
+ }
+ console.log(changed)
+})()

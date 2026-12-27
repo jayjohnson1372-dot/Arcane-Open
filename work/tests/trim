@@ -1,0 +1,29 @@
+// Test the local-page fallback when the canvas cannot sample the frame.
+// Compare the entire inner text panel across golfer trims on old save IDs too.
+;(()=>{
+ assert(assets.length,'Set ART=1 to load the original print sheets')
+ const readPixels=sampleArtwork
+ const readPanel=face=>Buffer.from(face.getContext('2d').getImageData(96,697,558,280).data.buffer)
+ const roster=spells.flatMap((s,i)=>s?[i]:[])
+ let checked=0,missing=0
+ assert.equal(roster.length,140)
+ try{
+  for(const id of roster){
+   const v=spells[id][1]
+   sampleArtwork=readPixels
+   const reference=readPanel(cardFace({id},v,1))
+   for(const readable of [false,true]){
+    cardFaces.clear()
+    sampleArtwork=readable?readPixels:()=>{missing++;return null}
+    for(const hero of [0,2]){
+     const panel=readPanel(cardFace({id},v,hero))
+     assert(panel.equals(reference),'Trim changed the parchment for '+[id,hero,readable].join('/'))
+     checked++
+    }
+   }
+  }
+  assert.equal(checked,560)
+  assert(missing>=274)
+  console.log(checked+' matching card panels across both colored trims and local canvas fallback')
+ }finally{sampleArtwork=readPixels;cardFaces.clear()}
+})()

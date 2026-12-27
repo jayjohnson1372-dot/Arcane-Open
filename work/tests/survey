@@ -1,0 +1,21 @@
+;(()=>{
+ const list=[]
+ for(let i=0;i<74;i++){
+  checkGame(i,0)
+  const bins=new Array(16).fill(0)
+  for(const t of terrain)bins[t]++
+  const shape={id:i,par,name:course[0],yd:dist(tee,pin),green:2*sqrt(bins[2]/PI),fair:bins[1]/map.distance,tee:sqrt(bins[3]),trees:trees.length,scale:map.scale,zoom:camGoal.z,diam:camGoal.z*2*sqrt(bins[2]/PI)}
+  assert(abs(shape.yd-map.distance)<.05,shape.name)
+  list.push(shape)
+ }
+ fs.writeFileSync(path.join(out,(process.env.STAMP||'survey')+'.json'),JSON.stringify(list))
+ for(const k of [3,4,5]){
+  for(const [label,lo,hi] of [['Original',0,36],['Winter',36,65],['Hollow',65,74]]){
+   const r=list.filter(row=>row.id>=lo&&row.id<hi&&row.par===k)
+   if(!r.length)continue
+   const summary=['green','fair','tee','trees','scale','zoom','diam'].map(key=>key+':'+Number(r.map(v=>v[key]).sort((a,b)=>a-b)[floor(r.length*.5)].toFixed(2)))
+   console.log(label,k,r.length,...summary)
+  }
+ }
+ console.log('Pine Hollow',list.slice(-9).map(r=>[r.name,round(r.yd),...['green','fair','tee','trees','scale','diam'].map(k=>Number(r[k].toFixed(2)))].join(' ')).join('\n'))
+})()

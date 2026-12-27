@@ -1,0 +1,11 @@
+;(()=>{
+for(const [i,center] of [[79,[221,567]],[81,[665,785]]]){
+ checkGame(i)
+ let best=[]
+ for(let v=-125;v<=125;v+=8)for(let u=-125;u<=125;u+=8){
+ const a=[center[0]+u,center[1]+v],p=map.point(a)
+ if(lie(p)!=='Fairway')continue
+ const tr=min(...trees.map(q=>dist(p,q)-q.r)),score=min(23,tr)-.022*hypot(u,v)
+ best.push({a,score})
+ }console.log(best.sort((a,b)=>b.score-a.score).slice(0,2))
+}})()

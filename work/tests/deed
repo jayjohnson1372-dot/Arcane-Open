@@ -1,0 +1,40 @@
+;(()=>{
+ testWindow(1440,900)
+ checkGame(19,0)
+ assert.equal(slipTop(),400)
+ const received=[]
+ const ctxText=c.fillText
+ c.fillText=function(value,...args){received.push(String(value));return ctxText.call(this,value,...args)}
+ const ids=contracts.map((_,id)=>id).concat(oldContracts.map((_,i)=>-1-i))
+ const sizes=new Set()
+ for(const [i,id] of ids.entries()){
+  const [name,goal,tier]=contractAt(id),stake=5+(tier-1)*10,total=stake*(1+tier)
+  P.contract=id;P.wager={stake,total,book:2,hole:19}
+  const j=i%18,x=240*(j%6)+4,y=285*floor(j/6)+10
+  if(j===0)rect(0,0,W,H,'#2b4727')
+  for(const width of [232,310,365]){
+   const d=deedLines(goal,width-44,width===232?4:3)
+   assert.equal(d.lines.join(' '),goal,name+' text')
+   assert(d.lines.length<=(width===232?4:3),name+' wrap at '+width)
+   assert(d.size>=12);sizes.add(width+'x'+d.size)
+   c.font='600 '+d.size+'px "Trebuchet MS",Arial,sans-serif'
+   for(const line of d.lines)assert(c.measureText(line).width<=width-44,name+' width')
+   received.length=buttons.length=0
+   const full=width===232
+   wagerSlip(full?x:W+10,y,width,!full,width!==310)
+   assert.equal(buttons.length,width===310?0:1)
+   for(const str of [name,patrons[tier-1]?.[0]||'The Roaming Tap',stake,total,'Stake','Payout',...d.lines]){
+    assert(received.includes(String(str)),'Missing '+str+' in '+name)
+   }
+   if(full)assert(received.includes(wagerProgress()))
+  }
+  if(process.env.INK&&(j===17||i===ids.length-1))save('Wagers'+floor(i/18))
+ }
+ P.contract=18;P.wager={stake:15,total:45,book:2,hole:19}
+ P.roundStats.longest=282
+ received.length=0;wagerSlip(17,slipTop(),232)
+ assert(received.includes('282 / 280 yd best'))
+ assert.equal(deedStock.size,3)
+ c.fillText=ctxText
+ console.log(contracts.length,'current and',oldContracts.length,'saved wagers. Compact and full layouts passed.',[...sizes])
+})()

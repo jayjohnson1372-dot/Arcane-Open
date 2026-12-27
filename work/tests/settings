@@ -1,0 +1,43 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ let n=0
+ const counts=[]
+ for(const key of Object.keys(bedSound)){
+  const a=naturalLoop(key)
+  let peak=0,sum=0
+  for(const x of a){peak=max(peak,abs(x));sum+=x*x}
+  assert(peak<.08&&peak>.001)
+  assert(abs(a.at(-1)-a[0])<.05)
+  counts.push([key,peak.toFixed(4),sqrt(sum/a.length).toFixed(4)])
+ }
+ const gain=()=>({value:0,setTargetAtTime(v){this.value=v},setValueAtTime(){},exponentialRampToValueAtTime(){}})
+ const node=()=>({gain:gain(),frequency:gain(),playbackRate:gain(),connect(){},start(){n++},stop(){},disconnect(){}})
+ ac={state:'running',currentTime:1,createGain:node,createOscillator:node,createBufferSource:node,createBuffer:(q,n)=>({getChannelData:()=>new Float32Array(n)}),destination:{}}
+ checkGame(18,0,false)
+ balanceScene(true);fieldSound('iron');cueBell('win');cueBell('purse');cueBell('spell');callBird(orchestra)
+ const before=JSON.stringify(S)
+ for(const k of [...mixNames]){
+  prefControl(k,0);assert.equal(orchestra[k].gain.value,0)
+  prefControl(k,100);assert(orchestra[k].gain.value>0)
+ }
+ prefControl('sound',false)
+ assert.equal(orchestra.root.gain.value,0)
+ document.hidden=true;prefControl('sound',true);assert.equal(orchestra.root.gain.value,0)
+ document.hidden=false;balanceScene(true);assert(orchestra.root.gain.value>0)
+ loadPreferences();assert.equal(preferences.music,100)
+ assert.equal(before,JSON.stringify(S))
+ resetPrefs()
+ assert.deepEqual(preferences,prefDefaults)
+ savePrefs('particles',.5);savePrefs('replays',false)
+ loadPreferences();assert.equal(preferences.particles,.5);assert.equal(preferences.replays,false)
+ if(assets.length){
+  openMenu('settings')
+  for(let i=0;i<4;i++){
+   gameKey({key:String(i+1),preventDefault(){}})
+   stepFrame(30,'Settings'+i)
+   assert.equal(settingsPage,i)
+  }
+ }
+ console.log(n,'cues',counts)
+})()

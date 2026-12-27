@@ -1,0 +1,169 @@
+// Real cards, the solver's alternate hands and the persisted deal.
+;(()=>{
+ testWindow(1440,900)
+ const near=(a,b)=>assert(abs(a-b)<1e-8,'got '+a+', expected '+b)
+ const ids=[leadroot,wispwind,thorncup],stamp=()=>JSON.stringify([S,screen,undo])
+ const keys=a=>a.map(c=>c.id)
+ const held=a=>a.filter(c=>isHex(c.id))
+ const all=(g=P)=>held([...g.hand,...g.draw,...g.discard,...g.spent,...g.exile])
+ const start=(slot,seed=741625,extra=false)=>{
+  checkGame(18,0,false);S.vesperOrder=witchSeals;S.nine=courseId(slot);S.hole=slot-firstHole(S.nine)
+  S.players[0].scores=Array(S.hole).fill(0);S.seed=seed
+  if(extra)P.deck[2].charm=P.deck[7].charm='dawn'
+  startHole();journey=highlight=null;screen=''
+  assert(!witchPass)
+ }
+ const deal=(...cards)=>{P.hand=cards.map(id=>({id}));P.focus=3;undo=[]}
+ const index=id=>P.hand.findIndex(a=>a.id===id)
+ const lift=id=>{assert(index(id)>=0);play(index(id))}
+ const nearPin=(d=2)=>{
+  const st={...stats(),roll:0,goal:{x:pin.x+d,y:pin.y},ignore:100,hops:0,travel:map.distance}
+  return landing(st,0,0)
+ }
+ assert.deepEqual(ids.map(i=>spells[i][0]),['Leadroot','Wispwind','Thorncup'])
+ assert.equal(cardPool.length+myths.length,86)
+ for(const id of ids){
+  assert(!playablePrint(id)&&!myths.includes(id))
+  assert(!activeLibrary.some(c=>c.id===id))
+  assert.equal(spells[id][1],1)
+  assert(cardEffects(id).includes('While in hand'))
+ }
+ const schedule=[]
+ for(const n of courseOrder){
+  const visits=[]
+  for(let h=0;h<9;h++){
+   const run={nine:n,hole:h},v=visitation(run)
+   assert(!visitation({...run,practice:true})&&!visitation({...run,trial:true})&&!visitation({...run,format:'ghost'}))
+   if(!v)continue
+   assert.equal(holes[layoutIndex(run)].par,5)
+   assert(v.length===3&&v.every((id,j)=>curseFamilies[j].includes(id)))
+   visits.push(h+1)
+  }
+  assert.equal(visits.length,1);schedule.push(visits[0])
+ }
+ assert.deepEqual(schedule,[5,6,3,9]);assert.equal(Object.keys(witchSeals).length,4)
+ for(const slot of Object.keys(witchSeals).map(Number)){
+  start(slot,80248,true)
+  const owned=clone(P.deck)
+  assert.equal(P.hand[0].charm,'dawn');assert.equal(P.hand[1].charm,'dawn')
+  assert.equal(P.hand.length,5);assert.equal(P.draw.length,13)
+  assert.deepEqual(keys(all()).sort(),ids)
+  const entry=clone(S),order=keys([...P.hand,...P.draw].filter(ordinaryCard))
+  const seed=S.seed
+  P.deck=P.deck.filter(ordinaryCard);S.trial=true;S.seed=80248;startHole()
+  assert.equal(P.hand.length,5);assert.equal(all().length,0)
+  assert.deepEqual(keys([...P.hand,...P.draw]),order);assert.equal(S.seed,seed)
+  S=entry;P=S.players[0];undo=[];checkpoint()
+  const initial=JSON.stringify([P.hand,P.draw,P.discard,P.deck])
+  restoreRun(lastRun(null));assert(!witchPass)
+  assert.equal(JSON.stringify([P.hand,P.draw,P.discard,P.deck]),initial)
+  assert.equal(libraryLists()[0][1].length,18)
+  // Extra draws can find all three. Simultaneous penalties remain independent.
+  draw(33);assert.equal(P.hand.length,18);assert.equal(hexMask(P.hand),7)
+  assert.equal(P.draw.length,0);assert.equal(P.discard.length,0)
+  P.fx.power=.30;P.fx.reduce=.10;P.fx.extraSpread=.04
+  const club=currentClub(),cleanHand=P.hand
+  P.hand=P.hand.filter(ordinaryCard)
+  const clean=stats()
+  P.hand=cleanHand
+  const cursed=stats()
+  near(clean.range-cursed.range,club.carry*.25)
+  near(cursed.radius-clean.radius,club.spread*.25)
+  assert.equal(cursed.puttRadius,0)
+  assert(nearPin(0).holed);assert.equal(nearPin().putts,2)
+  for(const [j,id] of ids.entries()){
+   const idx=index(id)
+   P.hand[idx].discount=3
+   const before=stats(),focus=P.focus,stored=P.played,first=firstSpell(),rng=S.seed
+   assert.equal(cost(P.hand[idx]),1)
+   const raw=stamp(),p=inspectCast(idx)
+   assert(p&&p.after===focus-1&&!p.reason);assert.equal(stamp(),raw)
+   if(id===thorncup)assert(p.rows.some(r=>r[0]==='1-putt ring'&&r[1]==='Off'))
+   checkpoint();restoreRun(lastRun(null))
+   assert.equal(all().length,3);assert(!witchPass)
+   P.focus=0;lift(id);assert.equal(P.focus,0);assert(heldHex(id));P.focus=focus
+   lift(id)
+   const after=stats()
+   assert.equal(P.focus,focus-1);assert.equal(P.played,stored);assert.equal(P.fx.cast,0)
+   assert.equal(firstSpell(),first);assert.equal(castHistory().length,0)
+   assert.deepEqual(rackHistory(),ids.slice(0,j+1));assert.equal(S.seed,rng)
+   assert(!heldHex(id));assert.equal(all().length,3);assert.equal(held(P.discard).length,j+1)
+   near(after.range-before.range,id===leadroot?club.carry*.25:0)
+   near(before.radius-after.radius,id===wispwind?club.spread*.25:0)
+   near(after.puttRadius-before.puttRadius,id===thorncup?clean.puttRadius:0)
+   assert.deepEqual(P.deck,owned)
+   restoreRun(lastRun(null));assert(!heldHex(id));assert.equal(P.focus,focus-1)
+   revert();assert(heldHex(id));assert.equal(P.focus,focus);assert.equal(all().length,3)
+   lift(id)
+  }
+  assert(!held(P.hand).length&&nearPin().putts===1)
+  for(let j=0;j<5;j++){P.strokes++;beginTurn();assert.equal(all().length,3)}
+  assert.deepEqual(P.deck,owned)
+  P.strokes=par;endHole(true)
+  assert.equal(screen,'tally');assert(P.offer.ids.every(playablePrint))
+  assert.deepEqual(P.deck,owned)
+ }
+ // The same hand in different orders must give the same stats. Even
+ // Bullseye and one-putt gear cannot defeat Thorncup. The cup survives.
+ start(22,741652)
+ assert.equal(hexMask(P.hand),7)
+ const original=stats()
+ P.hand.reverse();near(original.radius,stats().radius);near(original.range,stats().range)
+ P.fx.bullseye=1;P.fx.circle=4
+ assert.equal(onePutt(),0);assert.equal(nearPin(4).putts,2);assert(nearPin(1.1).holed)
+ lift(thorncup);assert(onePutt()>9);assert.equal(nearPin(4).putts,1)
+ assert(!canSwitch());revert();assert(canSwitch());assert.equal(onePutt(),0)
+ // Nothing on the tee, then two visible on the second shot.
+ start(22);assert.equal(hexMask(P.hand),0);assert.equal(all().length,3)
+ P.strokes++;beginTurn();assert.equal(hexMask(P.hand),3)
+ lift(leadroot);assert.equal(all().length,3)
+ P.strokes++;beginTurn();assert.equal(hexMask(P.hand),4)
+ assert(held(P.discard).some(a=>a.id===wispwind))
+ assert.equal(libraryLists()[0][1].length,18)
+ assert(!heldHex(wispwind));assert.equal(onePutt(),0)
+ P.strokes++;beginTurn()
+ assert.equal(all().length,3)
+ assert.deepEqual(keys(held(P.deck)).sort(),ids)
+ P.strokes=par;endHole(true);assert.equal(all().length,0)
+ advanceFromCard(null);assert.equal(screen,'reward');assert.equal(all().length,0)
+ quickVisit(0);leaveStall();nextHole();assert.equal(all().length,3);assert.equal(P.deck.length,18)
+ // An unrevealed top card must never alter the draw preview. When it
+ // arrives its penalty takes effect immediately, until it leaves the hand.
+ start(14)
+ deal(4,9);P.draw=[{id:leadroot}]
+ const prior=stats(),p=inspectCast(0)
+ P.draw=[{id:1}];inspection=null
+ assert.deepEqual(inspectCast(0),p)
+ P.draw=[{id:leadroot}];play(0)
+ assert(heldHex(leadroot));near(prior.range-stats().range,currentClub().carry*.25)
+ assert.equal(rackHistory()[0],4);lift(leadroot)
+ assert.deepEqual(rackHistory(),[4,142]);assert.equal(P.fx.cast,1)
+ revert();assert(heldHex(leadroot));revert();assert(!heldHex(leadroot))
+ // A curse cannot be recalled, trimmed, exchanged, or discounted.
+ deal(19,35,leadroot);P.draw=[];P.discard=[{id:wispwind}]
+ assert(castBlocker(P.hand[0])&&castBlocker(P.hand[1]));assert.equal(rivalRecall(),-1)
+ screen='exchange';P.exchange=[];toggleExchange(index(leadroot));assert(!P.exchange.length)
+ changeExchangeAll();assert.deepEqual(P.exchange,[0,1]);confirmExchange();assert(heldHex(leadroot))
+ // A ward and a Lead play can share the same turn, including an undo.
+ start(22);deal(leadroot,wispwind,130);P.focus=2
+ const options=rivalOptions()
+ assert(options.some(o=>o.ids.join(',')==='142,130'&&hexMask(o.hand)===2&&abs(o.fx.power-.20)<1e-8&&o.fx.cast===1))
+ assert(options.some(o=>o.focus===0&&hexMask(o.hand)===0))
+ assert(options.some(o=>o.focus===2&&hexMask(o.hand)===3))
+ assert(rivalPlay(142));assert.equal(P.focus,1);assert(!heldHex(leadroot))
+ assert(rivalPlay(130));near(P.fx.power,.20);assert.equal(P.focus,0)
+ assert.deepEqual(rackHistory(),[142,130]);assert(heldHex(wispwind))
+ assert(rivalOptions().every(o=>hexMask(o.hand)===2))
+ // A Focus grant can pay for a ward later in this same hand.
+ deal(wispwind,9);P.focus=0
+ assert(rivalOptions().some(o=>o.ids.join(',')==='9,143'&&o.focus===0&&!hexMask(o.hand)))
+ // A camp rival receives a separate set and a turn swap never re-deals.
+ start(14)
+ S.challenge={hole:S.hole,rival:4};startHole()
+ assert(sharedHole());assert.equal(S.players.length,2)
+ for(const g of S.players)assert.deepEqual(keys(all(g)).sort(),ids)
+ const current=clone(P.hand)
+ takeLead(1);takeLead(0);assert.deepEqual(P.hand,current)
+ checkpoint();restoreRun(lastRun(null));for(const g of S.players)assert.equal(all(g).length,3)
+ console.log('Vesper • 36 campaign holes, one triple visit per nine at 5, 6, 3 and 9. All 12 discards, held percentages, unavailable one-putt zone, direct cups, reload, mixed history, reshuffles, AI and duels passed.')
+})()

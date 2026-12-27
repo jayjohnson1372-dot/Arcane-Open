@@ -1,0 +1,30 @@
+;(()=>{
+ const art=!!assets.length
+ if(art)launch()
+ testWindow(1440,900);preferences.assistance=false
+ checkGame(18);leaveWitch();highlight=journey=travel=passage=null;screen=''
+ const hole=burrows[0],at={x:hole.x+13,y:hole.y-8}
+ const get=p=>landing({...stats(),goal:p,roll:0,ignore:100,travel:dist(P.ball,p),hops:0},0,0,[])
+ for(const r of [0,19.999,20,20.001,25]){
+  const p={x:hole.x+r,y:hole.y},o=gopherLie({final:p})
+  assert.equal(!!o.gopher,r<=20)
+  if(o.gopher)assert(abs(dist(o.q,tee)+35-dist(p,tee))<1e-6)
+ }
+ for(const except of [{penalty:1},{holed:true},{putts:2},{waterSave:true}])assert(!gopherLie({...except,final:at}).gopher)
+ const opt=get(at)
+ assert(opt.gopher)
+ const old=P.strokes
+ if(art){
+  settle(opt)
+  const j=journey;assert.equal(j.mode,'gopher')
+  cam={...camGoal}
+  for(const [t,name] of [[.73,'Rise'],[j.swing+.45,'Swing'],[j.hit+.075,'Strike'],[j.hit+.7,'Return']]){
+   j.t=t;stepFrame(1,name)
+  }
+  j.t=j.len;advanceScene(.01)
+  if(journey){journey.t=journey.len;advanceScene(.01)}
+ }else settle(opt)
+ assert.equal(P.strokes,old+1)
+ assert(dist(P.ball,opt.q)<.001)
+ console.log('Gopher boundary, return direction, exemptions, real landing and one-stroke settlement passed')
+})()

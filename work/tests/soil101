@@ -1,0 +1,104 @@
+;(()=>{
+ testWindow(1440,900)
+ const near=(a,b)=>assert(abs(a-b)<1e-6,'expected '+b+' got '+a)
+ const setup=i=>{
+  checkGame(i);leaveWitch();journey=travel=passage=highlight=null;screen=''
+  P.hand=[];P.approach=false;P.effort=1;P.club=0
+  S.wind.angle=0;S.wind.mph=16
+ }
+ const shade=ballBook.find(a=>a.fx.windless).id
+ const half=oldBalls.find(a=>a.fx?.sand===.5).id
+ let sweeps=0,climates=0
+ for(const [i,x,y,soil,sand] of [[6,524,236,.05,true],[70,436,408,.06,false],[60,640,160,.05,false]]){
+  setup(i);P.ball={x,y}
+  assert.equal(lie(P.ball),sand?'Sand':'Rough')
+  const limit=sand?.4:.2
+  for(const k of [0,1,2]){
+   P.club=k;const club=currentClub()
+   let s=stats()
+   near(s.site.soil,soil);near(s.carryLoss,limit+soil);near(s.liePenalty,limit)
+   P.fx.power=.15;P.fx.reduce=.15
+   near(stats().range-s.range,.15*club.carry)
+   near(s.radius-stats().radius,.15*club.spread)
+   P.fx.power=P.fx.reduce=0
+   P.balls=[0,half];P.slot=1
+   near(stats().carryLoss,(limit+soil)/2)
+   near(stats().liePenalty,limit/2)
+   P.slot=0
+   P.fx.clean=true
+   near(stats().range-s.range,(limit+soil)*club.carry)
+   near(s.radius-stats().radius,limit*club.spread)
+   P.fx.clean=false
+   if(!sand){
+    S.heroes[0]=7;near(stats().carryLoss,0);near(stats().liePenalty,0);S.heroes[0]=0
+   }
+   sweeps++
+  }
+  const ward=clubBook.find(club=>sand?club.fx.sandCarry:club.fx.roughCarry)
+  const clean=statisticsAt(ward.kind,ward)
+  near(clean.carryLoss,0);near(clean.liePenalty,limit)
+  P.ball={...tee};P.hand=[{id:gravesand}]
+  near(stats().carryLoss,.4)
+ }
+ for(const i of [6,14,25,34,43,50,60,70,77,81]){
+  setup(i)
+  const {x,y}=tee
+  if(linksGround.hills){
+   const g=crossGrade(tee),d=hypot(g.x,g.y)
+   if(d>1e-4){
+    const down={x:g.x/d,y:g.y/d}
+    const cross={x:-down.y,y:down.x}
+    const a=slopeRun(tee,down,10),b=slopeRun(tee,{x:-down.x,y:-down.y},10)
+    const t=slopeRun(tee,cross,10)
+    assert(a.d>10&&a.d<=11.71&&b.d<10&&b.d>=8.29)
+    assert(t.x*g.x+t.y*g.y>0,'roll should break downhill')
+   }
+  }
+  const seed=S.seed
+  if(i===77){
+   S.sky.kind='rain';const drift=stats().site.turn
+   S.sky.kind='storm';near(stats().site.turn,drift*1.25)
+   assert.equal(skyDetails()[0],'Fey storm')
+  }
+  for(const kind of Object.keys(seasons)){
+   S.sky.kind=kind
+   const a=stats()
+   P.hand=[{id:nightwing}]
+   const b=stats()
+   near(b.localMph-a.localMph,20)
+   near(b.radius-a.radius,currentClub().spread*.1)
+   P.balls=[0,shade];P.slot=1
+   const c=stats()
+   near(c.drift,0);near(c.site.turn,0);near(feltWind(c),0)
+   if(i===77)assert(a.site.turn>1&&dist(touchdown(c),touchdown(b))>1)
+   if(i===34)near(c.site.widen,0)
+   for(const s of [a,b,c]){
+    const forecast=predict(s,new Map(),true)
+    near(forecast.rows.reduce((v,p)=>v+p[1],0),100)
+   }
+   P.hand=[];P.slot=0
+   climates++
+  }
+  assert.equal(seed,S.seed)
+ }
+ const risk=shortOdds({rows:[['Fairway',72,72],['Rough',23,23],['OB',4,4],['Water',1,1]]})
+ assert.deepEqual(risk.at(-1),['Hazard',5,5])
+ setup(18)
+ P.focus=7
+ P.hand=[{id:1,level:2,charm:'surge'},{id:leadroot},{id:1},{id:130}]
+ play(0);play(0);play(0);play(0)
+ const tips=()=>rackHistory().map((id,n)=>castTip(id,n))
+ const lines=tips()
+ assert(lines[0].includes('Sunforge')&&lines[0].includes('+4% Distance'))
+ assert(lines[1].includes('Discarded'))
+ assert(!lines[2].includes('Sunforge'))
+ assert(lines[3].includes('Lead inactive'))
+ const old=P.fx.stamps
+ P.fx.stamps=JSON.parse(JSON.stringify(old))
+ assert.deepEqual(lines,tips())
+ revert();assert.deepEqual(lines.slice(0,-1),tips())
+ setup(18);P.hand=[{id:130}]
+ play(0)
+ assert(tips()[0].includes('Lead triggered'))
+ console.log({sweeps,climates,lines,active:tips()})
+})()

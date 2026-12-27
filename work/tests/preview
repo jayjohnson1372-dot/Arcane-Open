@@ -1,0 +1,47 @@
+let total=0,combinations=0,choice=0,worst=0,worstCard=[],start=ms()
+if(assets.length)launch()
+testWindow(1440,900)
+for(let hero=0;hero<8;hero++){
+ checkGame([0,21,9,53,36,60,65,71][hero],hero)
+ const initial=clone(P)
+ for(const [j,id] of [...cardPool,...myths].entries()){
+  P=S.players[0]=clone(initial)
+  P.hand=[{id,...(process.env.INK?{level:Math.min(4,+process.env.INK),branch:+process.env.INK>4?1:0}:{})},{id:1},{id:7},{id:5}];P.focus=7
+  if(process.env.CHARM){
+   const a=P.hand[0],kind=process.env.CHARM
+   if(kind==='surge'||kind==='still'){
+    // Fall back to another valid enchantment when the stat is not present.
+    a.charm=charmStat(kind,a)>0?kind:kind==='still'?'well':'briar'
+   }else a.charm=kind
+  }
+  P.draw=[];P.discard=[{id:4},{id:8},{id:5},{id:9},{id:24}]
+  P.lastLie=snapshotLie();P.lastLie.ball.x+=4;P.lastLie.ball.y-=8
+  if(id===14||groveFx(id)?.double)P.fx.hops=1
+  if(j%3===0){resolveCast(1,cost(P.hand[1]));combinations++}
+  if(j%4===0)P.effort=.63
+  if(j%5===0)P.club=2
+  let cards=P.hand,card=cards[0],prior=JSON.stringify({S,P,undo,screen,choices,memory,camGoal}),focus=P.focus,seed=S.seed
+  const a=aimedShot(P.club,1),baseline=predict(a),inv=cardValues(),cursor=nextRand
+  const shot=()=>{const temp=S.seed,hit=JSON.stringify(calcLanding(stats()));S.seed=temp;return hit}
+  const old=shot()
+  nextRand=()=>{throw new Error('hover consumed RNG')}
+  const info=inspectCast(0)
+  assert(info,spells[id][0]);if(info.reason)throw new Error(info.reason)
+  assert.equal(inspectCast(0),info)
+  assert.equal(JSON.stringify({S,P,undo,screen,choices,memory,camGoal}),prior,spells[id][0])
+  assert.equal(P.hand,cards);assert.equal(S.seed,seed);assert.equal(P.focus,focus)
+  nextRand=cursor;assert.equal(old,shot());assert.equal(predict(a),baseline)
+  const before=planReading(a,baseline)
+  resolveCast(0,cost(card))
+  assert.equal(info.after,P.focus)
+  assert.equal(info.gold,P.gold-inv.Gold)
+  const ref=aimedShot(P.club,1),after=planReading(ref,predict(ref))
+  assert.equal(stats().effort,P.effort)
+  if(info.proposal)assert.deepEqual(info.proposal,after,spells[id][0])
+  assert.deepEqual(info.rows,compareCasts(before,after,info),spells[id][0])
+  if(info.rows.length>worst){worst=info.rows.length;worstCard=[id,hero,info.rows]}
+  if(info.choice)choice++
+  screen='';total++
+ }
+}
+console.log({total,combinations,choice,worst,worstCard,ms:ms()-start})

@@ -1,0 +1,19 @@
+;(()=>{
+ launch();testWindow(1440,900);stepFrame(45);warm(testTime+410);stepFrame(45,'Title')
+ assert.equal(buttons.length,11)
+ main.setPointerCapture=()=>{}
+ const point=(type,x=338,y=495,pointerType='mouse')=>handlers[type]({type,button:0,isPrimary:true,pointerId:1,clientX:x,clientY:y,pointerType,preventDefault(){}})
+ point('pointermove');warm(testTime+260);stepFrame(36,'Hover')
+ point('pointerdown');stepFrame(30,'Pressed')
+ assert.equal(screen,'title')
+ point('pointerup',800,420);assert.equal(screen,'title')
+ point('pointerdown');point('pointercancel');assert(!titlePress)
+ const sound=audioOn
+ point('pointerdown',1378,860);point('pointerup',1378,860);assert.equal(audioOn,!sound)
+ stepFrame(40)
+ point('pointerdown',338,495,'touch');point('pointerup',338,495,'touch')
+ assert.equal(screen,'new')
+ checkGame(18,0,false);checkpoint();showTitle();testWindow(1024,768);stepFrame(45);warm(testTime+410);stepFrame(45,'Saved')
+ assert(buttons.some(b=>b.fn===resumeTitle))
+ console.log('Menu hover, press, cancel, drag-off, sound, touch and resume passed')
+})()

@@ -1,0 +1,42 @@
+// Render the in-game sequence at 30 fps for an offline preview.
+// Set ART=1 VIDEO=1 to save the entire sequence alongside the stills.
+;(()=>{
+ assert(witchSheets.every(id=>assets[id]))
+ launch();testWindow(1440,900)
+ preferences.motion='Full';preferences.pace='Standard';preferences.assistance=false;preferences.confirm=false
+ // A legal shuffle that shows all three costs in one hand.
+ const selected=22
+ checkGame(18,0,false);S.vesperOrder=witchSeals
+ S.nine=courseId(selected);S.hole=selected-firstHole(S.nine)
+ S.seed=741652;P.scores=Array(S.hole).fill(0)
+ startHole()
+ journey=travel=passage=highlight=null;screen='';mx=my=-999
+ updateView();cam={...camGoal};assert(witchActive())
+ witchPass.timing=swiftWitchTiming
+ const key=i=>gameKey({key:i,preventDefault(){}})
+ assert.equal(hexMask(P.hand),7);assert.equal(P.focus,3)
+ const mark=(id)=>{
+  const index=P.hand.findIndex(c=>c.id===id)
+  assert(index>=0)
+  for(let i=0;i<=index;i++)key('Tab')
+  assert.equal(keyboardCard.id,id)
+ }
+ const marks=new Map([[15,'Arrival'],[28,'Charge'],[43,'Spell'],[53,'Reveal'],[73,'Curses'],[130,'Deck'],
+  [184,'Deal'],[207,'Thorncup'],[232,'Lift'],[256,'Restored'],[283,'Wispwind'],[346,'Leadroot'],[379,'Clean']])
+ const makeFile=process.env.VIDEO==='1'
+ if(makeFile)fs.mkdirSync(path.join(out,'frames'),{recursive:true})
+ for(let f=0;f<390;f++){
+  if(f===195)mark(thorncup)
+  if(f===226){assert.equal(onePutt(),0);key('Enter');assert(onePutt()>0&&P.focus===2&&hexMask(P.hand)===3)}
+  if(f===262)mark(wispwind)
+  if(f===293){const radius=stats().radius;key('Enter');assert(stats().radius<radius&&P.focus===1&&hexMask(P.hand)===1)}
+  if(f===325)mark(leadroot)
+  if(f===356){const range=stats().range;key('Enter');assert(stats().range>range&&P.focus===0&&hexMask(P.hand)===0)}
+  stepFrame(1000/30,marks.get(f))
+  if(!makeFile)continue
+  fs.writeFileSync(path.join(out,'frames',String(f+1).padStart(5,'0')+'.jpg'),main.toBuffer('image/jpeg',94))
+ }
+ assert(!witchPass&&!flight);assert.equal(P.fx.cast,0);assert.equal(P.strokes,0)
+ assert.deepEqual(rackHistory(),[thorncup,wispwind,leadroot])
+ console.log('Rendered 390 game frames at 30 fps. Three wards. No stroke spent.')
+})()

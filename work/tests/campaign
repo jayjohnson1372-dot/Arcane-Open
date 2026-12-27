@@ -1,0 +1,105 @@
+;(()=>{
+ const test=require("node:assert/strict")
+ const mem={}
+ localStorage.getItem=k=>mem[k]??null
+ localStorage.setItem=(k,v)=>mem[k]=v
+ const resume=()=>restoreRun(read('run',null))
+ // Spend only gold earned in this run, using the same offers as the player.
+ function improveBag(){
+  visit(1);openShelf(1,0)
+  const driver=shelfItems(1)[0]
+  const value=a=>(a.fx.p||0)+.09*(a.fx.hop||0)+.05*(a.fx.ignore||0)-(a.fx.s||0)*.07
+  if(P.racks[0].length<3&&P.gold>=driver.price&&value(driver)>.08&&value(driver)>Math.max(...P.racks[0].map(id=>value(clubBook[id])))){
+   buyStock(driver);test(P.racks[0].includes(driver.id))
+  }
+  leaveStall();leaveStall()
+  const trim=[2,6,1,7].find(id=>P.deck.some(a=>a.id===id))
+  if(P.gold>=wishPrice&&P.deck.length>6&&trim){
+   visit(3);selectWish(P.deck.findIndex(a=>a.id===trim))
+   castWish();test(P.sale.fountainUsed)
+   leaveStall()
+  }
+  test(P.gold>=0&&P.marketTab===-1)
+ }
+
+ const blessings=typeof process!=='undefined'&&process.env?.BLESS
+ const bound=new Map()
+ function tradeAtTree(){
+  visit(5)
+  const proposals=treeHere().offers
+  const proposal=proposals.find(o=>treeCharms[o.kind]&&o.price<=P.gold)
+  if(proposal){
+   const kind=proposal.kind
+   const i=treeIndices(kind)[0]
+   const serial=P.deck[i].serial,cost=P.gold-proposal.price
+   payTree(proposal);test(treePending());resume()
+   test.equal(treeHere().kind,kind);test.equal(P.gold,cost)
+   selectTreeCard(i);signTree()
+   test.equal(P.deck[i].serial,serial);test.equal(P.deck[i].charm,kind)
+   bound.set(serial,kind)
+   test.equal(P.gold,cost)
+  }
+  leaveStall()
+ }
+ let sawFull=false
+ for(let k=0;k<12&&!sawFull;k++){
+  Math.random=()=>.341+k*.043
+  newGame(0,0,true,-1,[0,1])
+  bound.clear()
+  let played=0,shots=0,curses=0
+  for(;played<36;){
+   test.equal(S.nine,courseOrder[Math.floor(played/9)])
+   test.equal(S.hole,played%9)
+   if(visitation())curses+=3
+   test.equal(P.deck.filter(a=>isHex(a.id)).length,curses)
+   test.equal([...P.hand,...P.draw].filter(a=>isHex(a.id)).length,curses)
+   if(blessings){
+    test.equal(P.deck.filter(a=>a.charm).length,bound.size)
+    for(const a of P.deck){
+     test.equal(a.charm,bound.get(a.serial))
+     if(a.charm==='dawn')test(P.hand.some(c=>c.serial===a.serial))
+    }
+   }
+   let count=0
+   while(screen!=='tally'&&count++<60){
+    if(flight){finishFlight();continue}
+    if(screen==='pick'){settle(rivalBest(choices));continue}
+    test.equal(screen,'')
+    prepareRival();swing();test(flight);shots++
+   }
+   test.equal(screen,'tally');played++
+   const sum=P.scores.reduce((a,b)=>a+b,0)
+   test.equal(sum,P.score)
+   const passed=sum<=cutByCourse[S.nine]
+   if(played%9===0)console.log('Run',k+1,courseName(),played,'holes,',shots,'swings,',sum+roundPar(),'strokes on this nine. Cut',cutTotal(S.nine),passed?'qualifies':'eliminated')
+   const want=[26,104,12,103,72,60,58,120,10,55,115,88]
+   const hand=P.offer.ids
+   test(hand.length===3&&hand.every(id=>playablePrint(id)))
+   advanceFromCard(want.find(i=>hand.includes(i))??hand[0])
+   test(P.offer.done&&P.offer.pick!=null)
+   if(played%9===0&&(!passed||played===36)){
+    test.equal(screen,'end');test.equal(S.failed,!passed);resume()
+    test.equal(S.tour.length,played/9)
+    sawFull=passed&&played===36
+    break
+   }
+   test.equal(screen,'reward')
+   quickVisit(0);test(P.paid);leaveStall()
+   test([2,3].includes(P.sale.wood.offers.length))
+   if(blessings)tradeAtTree()
+   else improveBag()
+   if(played%9===0){
+    resume()
+    const gold=P.gold
+    nextHole();resume()
+    test(P.gold>=gold);test.equal(P.score,0);test.equal(P.scores.length,0)
+   }else nextHole()
+  }
+ }
+ test(sawFull)
+ if(blessings){
+  test(bound.size>0);console.log('Carried',bound.size,'distinct enchanted cards across this run.',[...new Set(bound.values())])
+ }
+ console.log('Finished a 36-hole campaign shot by shot with scores from game physics and reloads at each turn.')
+}
+)()

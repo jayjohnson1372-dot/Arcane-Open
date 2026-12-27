@@ -1,0 +1,2 @@
+console.log(shopRacks.map(row=>row.map(b=>b.id+' '+b.name+' '+b.tier).join(', ')))
+console.log(heroId+'')

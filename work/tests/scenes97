@@ -1,0 +1,35 @@
+;(()=>{
+ launch();testWindow(1440,900);preferences.assistance=false
+ newRun();stepFrame(80,'Novice')
+ career.tourCleared=2;courseKey('3')
+ stepFrame(180,'Cleared')
+ checkGame(18,0,false);leaveWitch();journey=travel=passage=highlight=null;screen=''
+ warm(testTime+1720,5);clock+=1;stepFrame(25,'Rune')
+ const hole=burrows[0],at={x:hole.x+13,y:hole.y-8}
+ const o=gopherLie({final:at})
+ gopherVisit(o)
+ let j=journey;cam={...camGoal}
+ for(const [t,n] of [[.51,'Sleep'],[.7,'Rub'],[.9,'Startled'],[1.22,'Angry'],[j.swing+.55,'Windup'],[j.hit,'Club'],[j.hit+.11,'Turf'],[j.hit+.28,'Follow'],[j.hit+.7,'Home']]){
+  j.t=t;stepFrame(0,n)
+ }
+ journey=null;cam={...camGoal}
+ P.club=2;P.ball={x:pin.x-8,y:pin.y+38};P.aim={...pin};P.approach=false
+ updateView();cam={...camGoal};warm(testTime+1490,6)
+ stepFrame(32,'Short')
+ toggleApproach();cam={...camGoal};for(let i=0;i<6;i++)stepFrame(31)
+ stepFrame(33,'Locked')
+ checkGame(18,1,false);P.strokes=par-1;endHole(true);journey=highlight=null;advanceFromCard()
+ quickVisit(0);passage=null
+ stepFrame(15,'Ledger')
+ leaveStall();passage=null;bazaar.intro=false;bazaar.goal=null;bazaar.route=[];bazaar.x=596;bazaar.y=400
+ warm(testTime+1600,5);stepFrame(34,'Clearing')
+ quickVisit(5);passage=null
+ P.sale.wood={offers:['common','dawn','still'].map((kind,i)=>({kind,price:treeDeals[kind].cost,seed:28+i}))}
+ const chosen=treeHere().offers[0];payTree(chosen)
+ clock+=3;selectTreeCard(0);signTree()
+ for(let i=0;i<43;i++)stepFrame(32)
+ stepFrame(20,'TreeReveal')
+ for(let i=0;i<40;i++)stepFrame(32)
+ stepFrame(20,'TreeReturn');assert.equal(P.marketTab,-1)
+ console.log('Campaign, Glade, marshal, tree exit, wedge lock, gopher cels and restored sight rendered')
+})()

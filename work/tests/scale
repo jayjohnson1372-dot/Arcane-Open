@@ -1,0 +1,38 @@
+;(()=>{
+ const keys=['name','scale','tee','pin','traps','lakes','fields','guards','tree','yaw']
+ const signature=(o,i)=>runStamp(JSON.stringify((i>=65?keys:keys.concat(['green','pad','count','atlas'])).map(k=>o[k])))
+ const file=path.join(d,'scale78.json')
+ if(process.env.BASELINE){
+  const before=JSON.parse(fs.readFileSync(process.env.BASELINE))
+  fs.writeFileSync(file,JSON.stringify(before.map((o,i)=>[signature(o,i),...(i<65?[]:[o.green,o.pad])])))
+ }
+ const baseline=JSON.parse(fs.readFileSync(file))
+ const report=[]
+ for(let i=0;i<74;i++){
+  checkGame(i)
+  // Build 78 records the authored tree and guard indices. The extra
+  // shoulder obstacle, if any, must follow all those original indices.
+  const baseCount=map.guard.length+map.woods.length
+  const guards=trees.slice(baseCount)
+  assert.equal(guards.length,Number(!!woodlandEdges[i]))
+  if(guards.length)assert.deepEqual([guards[0].kind,guards[0].x,guards[0].y,guards[0].angle||0],woodlandEdges[i])
+  const a=map,tree=trees.slice(0,baseCount).map(t=>[t.x,t.y,t.r,t.pic]),count=Array(11).fill(0)
+  for(const id of terrain)count[id]++
+  const o={...a,tee:{...tee},pin,tree,count,guards:a.guard,pad:a.pads[0]},[key,g,p]=baseline[i]
+  assert.equal(signature(o,i),key,i+' ground reference')
+  assert(abs(dist(tee,pin)-a.distance)<.00001,i+' yards')
+  assert.equal(ground(tee.x,tee.y),3);assert.equal(ground(pin.x,pin.y),2)
+  if(i>=65){
+   const target=({3:29.05,4:37.08,5:35.98})[par],effective=2*sqrt(count[2]/PI)
+   assert(abs(effective-target)<.3,i+' green size')
+   for(let j=0;j<g.length;j++){
+    const [x,y]=g[j],[u,v]=a.green[j],[cx,cy]=a.pin
+    assert(abs((x-cx)*a.greenFactor-(u-cx))<1e-6)
+    assert(abs((y-cy)*a.greenFactor-(v-cy))<1e-6)
+   }
+   assert(abs(p[2]/p[3]-o.pad[2]/o.pad[3])<1e-6)
+   report.push([i,a.name,par,a.distance,effective.toFixed(1),a.greenFactor.toFixed(3)])
+  }
+ }
+ console.table(report);console.log('74 surveys OK')
+})()

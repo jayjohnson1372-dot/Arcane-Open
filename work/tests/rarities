@@ -1,0 +1,40 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ checkGame(18,0,false)
+ assert.equal(cardPool.length,83)
+ assert.deepEqual(['common','uncommon','rare'].map(t=>cardPool.filter(id=>treeTier(id)===t).length),[41,25,17])
+ assert(!myths.some(id=>cardPool.includes(id)))
+ assert.equal(new Set(spells.filter(Boolean).map(a=>a[0])).size,spells.filter(Boolean).length)
+ const old=JSON.stringify(P.deck)
+ for(const [i,id] of myths.entries()){
+  P.strokes=par-1;P.roundStats.feats={[lostMerits[i]]:true}
+  endHole(true);highlight=null;assert.equal(screen,'tally')
+  const offer=P.offer.ids.slice(),seed=S.seed
+  assert.equal(offer[2],id)
+  if(assets.length)stepFrame(850,'Merit'+id)
+  const data=read('run',null);restoreRun(clone(data))
+  assert.deepEqual(P.offer.ids,offer);assert.equal(S.seed,seed)
+  assert(!scoreOffer().ids.some(mythic))
+  advanceFromCard(id);assert.equal(P.deck.at(-1).id,id)
+  assert(career.badges['myth'+id]);assert.equal(screen,'reward')
+  quickVisit(0);leaveStall();nextHole()
+  assert(P.deck.some(a=>a.id===id))
+ }
+ assert.equal(myths.filter(uncovered).length,3)
+ assert.equal(P.deck.length,starter.length+3)
+ assert.equal(libraryLists().at(-1)[1].length,86)
+ for(const key of [1,2,6,7])career.master[key]=3
+ if(assets.length){
+  screen='';stepFrame(1)
+  const img=make(1404,1110,()=>{
+   rect(0,0,1404,1110,'#15203b')
+   for(const [i,id] of [127,128,129,1,2,6].entries()){
+    const p=cardFace({id},spells[id][1],0)
+    c.drawImage(p,65+i%3*454,12+floor(i/3)*551,378,529)
+   }
+  })
+  save('Folio',img)
+ }
+ console.log('Three hidden rewards persisted. No rerolls. Wildwood cards included. Original tiers unchanged.')
+})()

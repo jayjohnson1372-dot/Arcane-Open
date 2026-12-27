@@ -1,0 +1,77 @@
+// Record the actual trial UI, cast gesture and Scramble. No user's game
+// is opened. The end cut is a staged campaign reward selection for scale.
+;(()=>{
+ assert(assets.length,'Use ART=1')
+ launch();testWindow(1440,900)
+ preferences.assistance=false;preferences.confirm=false;preferences.replays=false
+ const dir=path.join(out,'frames'),draft=!!process.env.STILLS
+ if(!draft)fs.mkdirSync(dir,{recursive:true})
+ let count=0
+ function frame(n=1){
+  while(n>0){
+   const dt=draft?min(3,n):1
+   stepFrame(dt*1000/60);count+=dt;n-=dt
+   if(!draft)fs.writeFileSync(path.join(dir,String(count).padStart(5,'0')+'.jpg'),main.toBuffer('image/jpeg',95))
+  }
+ }
+ function still(s){save(s);console.log(count,s,screen)}
+ function event(type,x,y){
+  handlers[type]({type,clientX:x*1440/W,clientY:y*900/H,button:0,isPrimary:true,pointerId:1,pointerType:'mouse',preventDefault(){}})
+ }
+ const fly=(x,y)=>event('pointermove',x,y)
+ const moveOff=()=>{mx=my=-999;keyboardCard=null;hoverCard=-1}
+ const seeCard=id=>{
+  const b=buttons.find(q=>q.fn.heldPrint?.id===id)
+  assert(b,'Missing card '+id)
+  const p=[b.x+b.w/2,b.y+b.h/2]
+  fly(...p);frame(20)
+  assert.equal(P.hand[hoverCard]?.id,id)
+  return p
+ }
+ const tap=id=>{
+  const p=seeCard(id)
+  event('pointerdown',...p);event('pointerup',...p)
+  moveOff();frame(49)
+ }
+ visitTrials()
+ const j=130-groveFirst
+ woodlandHero=0;selectTrial(j);passage=null
+ frame(135);still('Daybreak');closeMenu()
+ checkGame(groveSpecs[j].layout,0);prepareTrial(j)
+ passage=highlight=journey=null;moveOff()
+ frame(78);still('Deal')
+ const [x,y]=seeCard(130)
+ frame(51);still('Lit')
+ const u=W*.33,v=H*.39
+ event('pointerdown',x,y)
+ for(let f=1;f<=31;f++){
+  const t=easeBetween(f/31,0,1)
+  fly(x+(u-x)*t,y+(v-y)*t);frame()
+ }
+ frame(38);still('Cast')
+ event('pointerup',u,v);moveOff()
+ frame(23);still('Played')
+ assert(abs(P.fx.power-.20)<.00001&&P.focus===2)
+ frame(56);tap(3)
+ assert(P.fx.echo===1&&P.focus===1)
+ tap(2)
+ assert(P.focus===0)
+ frame(16);still('Ready')
+ swing();assert(flight)
+ frame(46);still('Impact')
+ while(flight&&count<975)frame(draft?3:1)
+ assert.equal(screen,'pick')
+ frame(61)
+ const choice=choices.findIndex(o=>o.label==='Fairway')
+ const target=()=>ballTargets(choices.map(o=>screenPos(ballLie(o))))[max(0,choice)]
+ for(let i=0;i<71;i++){const t=target();fly(t.x,t.y);frame()}
+ still('Scramble')
+ const b=target();event('pointerdown',b.x,b.y);event('pointerup',b.x,b.y)
+ assert(screen!=='pick')
+ moveOff();frame(67)
+ // Cut to the scorecard with a hand-picked example of all three tiers.
+ checkGame(18,0,false);P.strokes=par-1;endHole(true);highlight=journey=passage=null
+ P.offer.ids=[130,136,141]
+ frame(173);still('Pick')
+ console.log('Frames',count)
+})()

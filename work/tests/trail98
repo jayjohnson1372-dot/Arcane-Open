@@ -1,0 +1,47 @@
+;(()=>{
+ testWindow(1440,900)
+ checkGame(18);leaveWitch();journey=travel=passage=highlight=null;screen=''
+ const hole=burrows[0],sep=p=>hypot((p.x-hole.x)/7.95,(p.y-hole.y)/3.05)
+ let paths=0,hops=0,closest=Infinity,maxStep=0
+ const test=at=>{
+  gopherVisit(gopherLie({final:at}))
+  const j=journey
+  paths++
+  if(j.jump)hops++
+  assert.equal(j.strikeRow,j.side===1?2:6)
+  for(let t=j.swing;t<j.turn;t+=1/60){
+   j.t=t
+   const f=gopherFrame(j)
+   assert(f.frame>=6&&f.frame<=17,'Non-profile club pose')
+   assert.equal(f.row,j.strikeRow)
+   assert.equal(dist(f.foot,j.stance),0)
+  }
+  let last,old=j.strikeRow,air=false
+  for(let i=0;i/60<j.back;i++){
+   j.t=j.turn+i/60
+   const f=gopherFrame(j),p=f.foot
+   if(!j.jump){
+    closest=min(closest,sep(p))
+    assert(sep(p)>1,'Crossing the hollow')
+   }else if(f.depth<-20)air=true
+   if(last){
+    maxStep=max(maxStep,dist(last,p))
+    assert(dist(last,p)<.70,'Return position skipped')
+   }
+   const gap=abs(old-f.row)
+   assert(min(gap,8-gap)<=1,'Skipped a turn cel')
+   old=f.row;last=p
+  }
+  if(j.jump)assert(air,'Expected a bound from the lip')
+  assert.equal(old,4,'Must turn away before the dive')
+  assert(dist(last,{x:hole.x,y:hole.y+4.2})<.002,'Missed the launch point')
+  j.t=j.hide
+  assert.equal(gopherFrame(j).frame,18)
+  assert.equal(diveDrawing(j.len-j.hide).frame,25)
+  journey=null
+ }
+ for(let r=0;r<=20;r++)for(let a=0;a<72;a++)
+  test({x:hole.x+r*cos(TAU*a/72),y:hole.y+r*sin(TAU*a/72)})
+ assert(paths===1512&&hops>0&&hops<paths)
+ console.log(paths+' routes including '+hops+' close hops. No walks across the hollow, skipped pivot poses, end jumps or front-facing swings. Maximum return step '+maxStep.toFixed(2)+' yd at 60 Hz.')
+})()

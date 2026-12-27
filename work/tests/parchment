@@ -1,0 +1,72 @@
+// Render the live fronts at several sizes. Guard the clean parchment on
+// ordinary, mythic and pre-retirement save IDs, not just the twelve.
+return (async()=>{
+ const samples=[1,5,19,130,132,9,12,28,95,139,2,24,35,128,141]
+ assert(samples.every(playablePrint))
+ const printed=spells.flatMap((q,i)=>q?[i]:[])
+ const sources=[...Array(35)].map((_,j)=>81+j).concat([307,308,309,310,400,470,471,472,490,492,494],Array.from({length:16},(_,i)=>473+i),Array.from({length:13},(_,j)=>355+j))
+ for(const f of fs.readdirSync(path.join(base,'art'))){
+  const i=+f.match(/^art-(\d+)\./)?.[1]
+  if(sources.includes(i)&&!bank[i])bank[i]=await loadImage(path.join(base,'art',f))
+ }
+ const review=make(5*218+36,3*302+32,()=>{
+  rect(0,0,1126,938,'#1e3430')
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+  for(const [i,id] of samples.entries()){
+   const hero=[0,1,2][floor(i/5)]
+   const x=22+i%5*218,y=18+floor(i/5)*302
+   const pic=cardFace({id},spells[id][1],hero)
+   c.drawImage(pic,x,y,210,294)
+  }
+ })
+ save('Clean',review)
+ const info={}
+ c.textAlign='center';c.textBaseline='alphabetic'
+ for(const id of printed){
+  const rows=cardEffects(id),m=measureEffects(rows,id>=wildwoodFirst)
+  assert(m&&m.size>=46&&m.size<=effectTypeSize,'Incorrect type size on '+id)
+  if(m.size<effectTypeSize)assert(!measureEffects(rows,id>=wildwoodFirst,m.size+1),'Unnecessary reduction on '+id)
+  for(let j=0;j<rows.length;j++){
+   const r=m.rows[j]
+   assert(r.y-r.a>=707.99&&r.y+r.d<=961.01,'panel bounds on '+id)
+   assert(r.x-r.width/2>=82&&r.x+r.width/2<=668,'panel edge on '+id)
+   if(j)assert(r.y-r.a-m.rows[j-1].y-m.rows[j-1].d>=3.9,'lines collided on '+id)
+  }
+  info[id]={size:m.size,rows}
+ }
+ assert.equal(info[19].rows.join(' '),'Permanently Exile a card in your discard. Exile.')
+ assert.equal(info[35].rows.join(' '),'Return 1 discard to hand. Exile.')
+ assert.equal(info[5].rows.join(' '),'Draw 3 Put a card on top of deck')
+ console.log('Typeset',printed.length,'faces, including',cardPool.length,'active,',myths.length,'legendaries. Narrowest:',Object.entries(info).sort((a,b)=>a[1].size-b[1].size).slice(0,3))
+ if(process.env.SHEET)return
+ // Compare the panel against an independently rendered piece of paper.
+ // Select a strip straddling the old ornaments away from the letters.
+ const bare=make(750,1050,()=>{
+  const p=assets[spriteBook.parchment]
+  c.imageSmoothingEnabled=true
+  c.drawImage(p,0,923,p.width,p.height-923,0,647,750,393)
+ })
+ const parchment=bare.getContext('2d').getImageData(100,697,550,280).data
+ for(const id of printed){
+  const source=cardFace({id},spells[id][1],1).getContext('2d')
+  const data=source.getImageData(100,697,550,280).data
+  // The curse frame is enamel. Check that its own blank panel also
+  // differs only inside the measured letter bounds.
+  const paper=isHex(id)?make(750,1050,()=>{
+   const fill=c.fillText
+   try{c.fillText=()=>{};witchFront(id)}finally{c.fillText=fill}
+  }).getContext('2d').getImageData(100,697,550,280).data:parchment
+  const sheet=measureEffects(info[id].rows,!isHex(id)&&id>=wildwoodFirst)
+  const ink=sheet.rows
+  let unexpected=0
+  for(let y=0;y<280;y++)for(let x=0;x<550;x++){
+   const p=(y*550+x)*4
+   if(paper[p]===data[p]&&paper[p+1]===data[p+1]&&paper[p+2]===data[p+2])continue
+   if(!ink.some(r=>Math.abs(x+100-375)<r.width/2+1&&y+697>=r.y-r.a-2&&y+697<=r.y+r.d+2)){
+    if(unexpected++===0)console.log(id,'stray ink at',x+100,y+697,JSON.stringify(ink))
+   }
+  }
+  assert(unexpected===0,'Unexpected ink around '+id+': '+unexpected+' pixels')
+ }
+ console.log('All '+printed.length+' printed panels matched the blank parchment or enamel outside measured glyphs')
+})()

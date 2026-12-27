@@ -1,0 +1,33 @@
+// Record the actual, unskipped Watchtower transition and the resulting hand.
+// Pick a campaign seed that showcases three of the new designs.
+;(()=>{
+ assert(witchSheets.every(id=>assets[id]))
+ launch();testWindow(1440,900)
+ preferences.motion='Full';preferences.pace='Standard';preferences.assistance=false;preferences.confirm=false
+ checkGame(18,0,false)
+ const trio=[gravesand,mirrorbane,bloodmoon]
+ let fork=140101
+ while(fork<200000&&curseOrder(fork)[22].join()!==trio.join())fork++
+ assert(fork<200000)
+ S.weatherSeed=fork;S.seed=741652;S.nine=courseId(22);S.hole=4;P.scores=Array(4).fill(0)
+ startHole()
+ journey=travel=passage=highlight=null;screen='';mx=my=-999
+ updateView();cam={...camGoal};assert(witchActive())
+ assert.deepEqual(witchPass.ids,trio)
+ assert(trio.every(id=>heldHex(id)))
+ console.log('Watchtower',fork,trio.map(id=>spells[id][0]))
+ const stamp=()=>JSON.stringify([P.focus,P.strokes,P.deck,P.hand,P.draw,S.seed])
+ const start=stamp()
+ const files=path.join(out,'frames');fs.mkdirSync(files,{recursive:true})
+ const sequence=new Set()
+ for(let f=0;f<241;f++){
+  stepFrame(1000/30)
+  if(witchPass)sequence.add(vesperFrame(witchPass.age,witchPass.timing.gather))
+  if(f===54||f===96||f===239)save('Visit'+f)
+  fs.writeFileSync(path.join(files,f+'.jpg'),main.toBuffer('image/jpeg',94))
+ }
+ assert.equal(sequence.size,8)
+ assert(!witchPass&&!flight)
+ assert.equal(stamp(),start)
+ console.log('241 game frames, eight witch poses. Hand and seed identical after the animation.')
+})()

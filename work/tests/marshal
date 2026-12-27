@@ -1,0 +1,56 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900);preferences.assistance=false
+ const snap=n=>{if(assets.length){passage=null;warm(testTime+420,3);stepFrame(24,n)}}
+ checkGame(18,0,false)
+ const gold=P.gold
+ P.strokes=par-1;endHole(true);highlight=null;journey=null
+ assert(!P.paid);assert.equal(P.gold,gold)
+ snap('Birdie')
+ advanceFromCard()
+ assert.equal(screen,'reward')
+ const stored=clone(read('run',null))
+ if(!reduceIdle.matches&&!quickPlay()){
+  assert(!P.paid);assert.equal(P.gold,gold)
+  walkToMarket(760,633,3);marketMotion(.1)
+  assert(!P.paid);checkpoint();restoreRun(clone(read('run',null)))
+  assert(!P.paid);assert.equal(P.gold,gold)
+  departMarket();assert.equal(bazaar.goal.id,0)
+  restoreRun(stored);assert(!P.paid)
+  for(let n=0;n<90&&!P.paid;n++){clock+=1/60;marketMotion(1/60)}
+ }
+ const paid=gold+marshalTotal()
+ assert(P.paid);assert.equal(P.gold,paid);assert.equal(marketNear()?.id,0)
+ snap('Handoff')
+ restoreRun(clone(read('run',null)));quickVisit(0);snap('Report');leaveStall();assert.equal(P.gold,paid)
+ quickVisit(2);const id=P.sale.bounties[1],stake=wagerStake(id)
+ acceptWager(id,1);assert.equal(P.contract,id);assert.equal(P.gold,paid-stake)
+ snap('Bets')
+ leaveStall();snap('Slip')
+ restoreRun(clone(read('run',null)));assert.equal(P.gold,paid-stake)
+ assert.equal(P.contract,id);nextHole();journey=null;highlight=null;assert.equal(S.hole,1)
+ assert.equal(P.contract,id);assert.equal(P.gold,paid-stake)
+ if(assets.length)warm(testTime+900,15,50)
+ snap('TeeBet')
+ for(const k of [0,1,2]){
+  P.club=k;setEffort(1);updateView()
+  const full=sight(),target=landing(full,0,0).q,view=clone(camGoal),odds=predict(full)
+  powerPointer=4;down=true;assert.equal(predict(sight()),odds);down=false;powerPointer=null
+  for(let f of [.91,.68,.42,.24]){
+   setEffort(f)
+   updateView();assert.deepEqual(camGoal,view)
+   assert.equal(sight().effort,1);assert(stats().effort<1)
+   assert(dist(target,landing(sight(),0,0).q)<1e-5)
+   assert(stats().travel<full.travel)
+  }
+ }
+ P.club=0;setEffort(.52);updateView();Object.assign(cam,camGoal);snap('TeeHalf')
+ if(assets.length){
+  const cid=P.contract,bet=P.wager
+  P.contract=contracts.length-1;P.wager={stake:20,total:80,book:2,hole:layoutIndex()}
+  snap('LongSlip');P.contract=cid;P.wager=bet
+ }
+ P.strokes=par;endHole(true);assert(P.bountyResult.includes(contractAt(id)[0]));assert(P.contract==null)
+ highlight=null;journey=null;snap('BetResult')
+ console.log('Marshal, interrupted visit, reload, bet booking and settlement, fixed reference for all three clubs passed')
+})()

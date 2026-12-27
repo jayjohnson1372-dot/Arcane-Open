@@ -1,0 +1,12 @@
+;(()=>{
+ const a=[]
+ for(let i=0;i<83;i++){
+  checkGame(i,1)
+  const b=screenPos(tee),height=heightOnCourse(1),row=addressRow(stats().base),feet=swingOrigin(1,row,b,height)
+  const pad=map.pads.reduce((v,t)=>dist(map.point(t),tee)<dist(map.point(v),tee)?t:v)
+  const q=screenPos(map.point(pad))
+  a.push([i,map.pads.length,round(pad[2]*map.scale),round(pad[3]*map.scale),round((pad[4]||0)+map.yaw*180/PI),+sx.toFixed(1),round(pad[2]*map.scale*sx),round(pad[3]*map.scale*sx),round(b.x-q.x),round(b.y-q.y),round(height),round(feet.x-b.x)])
+ }
+ fs.writeFileSync(path.join(out,'tee79.json'),JSON.stringify(a))
+ for(let h=0;h<8;h++)console.log(h,walkHeight(100,h),swingOrigin(h,6,{x:0,y:0},100))
+})()

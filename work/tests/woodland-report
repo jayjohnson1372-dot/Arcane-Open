@@ -1,0 +1,42 @@
+;(()=>{
+ const files=(process.env.FILES||'origin,frontier').split(',')
+ const raw=files.map(k=>JSON.parse(fs.readFileSync(path.join(out,k+'.json'),'utf8')))
+ const arms=raw[0].ids,groups=raw.flatMap(a=>a.groups)
+ assert(raw.every(a=>a.ids.join()===arms.join()&&a.quick===raw[0].quick))
+ assert.equal(new Set(groups.map(g=>[g.n,g.r,g.h].join())).size,groups.length)
+ const total=(a,key)=>a.reduce((v,g)=>v+key(g),0)
+ assert(raw.every(a=>!!a.stock===!!raw[0].stock&&!!a.noBonus===!!raw[0].noBonus))
+ const holes=total(groups,g=>g.count)
+ function compare(i,rows=groups,j=0){
+  const n=total(rows,g=>g.count),d=g=>g.rows[j].strokes-g.rows[i].strokes
+  if(!n)return {saved:null,ci:null}
+  const saved=total(rows,d)*9/n
+  const resid=g=>d(g)-g.count*saved/9
+  const se=rows.length<2?0:9/n*Math.sqrt(rows.length/(rows.length-1)*total(rows,g=>resid(g)**2))
+  return {saved,ci:1.96*se}
+ }
+ const entries=arms.map((id,i)=>{
+  const sum=k=>total(groups,g=>g.rows[i][k])
+  const spec=raw[0].prints?.[i],tier=id?treeTier(id):null,print=spec?[spec.name,spec.price]:id?spells[id]:['No card',0],stats=compare(i)
+  const perHero=Array.from({length:8},(_,k)=>compare(i,groups.filter(g=>g.h===k)).saved)
+  const activations=sum('qualified'),casts=sum('casts')
+  const cuts={}
+  for(const g of groups)for(const [key,n] of Object.entries(g.rows[i].cuts||{}))cuts[key]=(cuts[key]||0)+n
+  return {id,name:print[0],price:print[1],tier,word:spec?.word||groveSpecs[id-groveFirst]?.word,...stats,
+   pruned:sum('pruned'),cuts,hops:sum('hops'),skips:sum('skips'),
+   front:total(groups,g=>g.rows[0].front-g.rows[i].front)/groups.length,
+   back:total(groups,g=>g.rows[0].back-g.rows[i].back)/groups.length,
+   plays:casts,seen:sum('seen'),activations,rate:casts?activations/casts:0,perHero,cap:sum('capped'),pen:sum('penalties')*9/holes,gold:sum('gold')*9/holes}
+ })
+ entries.sort((a,b)=>b.saved-a.saved)
+ const table=['ID   Card               F   Saved /9 ±95%    Seen    Casts    Bonus    Gold/9    Penalties/9']
+ for(const e of entries){
+  table.push(String(e.id).padStart(3)+'  '+e.name.padEnd(17)+' '+e.price+'   '+e.saved.toFixed(3).padStart(6)+' ± '+e.ci.toFixed(3)+'   '+String(e.seen).padStart(5)+'    '+String(e.plays).padStart(5)+'   '+(e.word?Math.round(100*e.rate)+'%':'').padStart(5)+'   '+e.gold.toFixed(2).padStart(7)+'     '+e.pen.toFixed(2))
+ }
+ const output={persistent:raw[0].persistent,stock:!!raw[0].stock,noBonus:!!raw[0].noBonus,groups:groups.length,perCard:holes,count:holes*entries.length,full:!raw[0].quick,files,entries}
+ const key=process.env.KEY||'results'
+ fs.writeFileSync(path.join(out,key+'.json'),JSON.stringify(output,null,2))
+ fs.writeFileSync(path.join(out,key+'.txt'),table.join('\n')+'\n')
+ console.log(output.groups,holes,output.count,output.full)
+ console.log(table.join('\n'))
+})()

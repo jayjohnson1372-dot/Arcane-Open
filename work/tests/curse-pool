@@ -1,0 +1,151 @@
+// Exercise the real run grant, individual and combined held penalties, payments,
+// reloads and deck ownership. No test art is required.
+;(()=>{
+ testWindow(1440,900)
+ const ids=witchPrints.map((_,i)=>firstHex+i),sites=[22,14,2,35]
+ const close=(a,b)=>assert(abs(a-b)<1e-7,'Expected '+b+', got '+a)
+ const cuts=a=>a.filter(c=>isHex(c.id)),marks=a=>cuts(a).map(c=>c.id)
+ const hand=(...list)=>list.map(id=>({id}))
+ const random=rng(0x12970a3b),seen=sites.map(()=>new Map())
+ assert.equal(ids.length,12)
+ assert.equal(new Set(witchPrints.map(a=>a[0])).size,12)
+ assert.deepEqual(curseFamilies.flat().sort((a,b)=>a-b),ids)
+ for(let n=0;n<5000;n++){
+  const seed=floor(random()*4294967296),plan=curseOrder(seed)
+  assert.deepEqual(plan,curseOrder(seed))
+  assert.deepEqual(Object.values(plan).flat().sort((a,b)=>a-b),ids)
+  for(const [i,site] of sites.entries()){
+   const row=plan[site]
+   assert(row.every((id,j)=>curseFamilies[j].includes(id)))
+   const name=row.join('/')
+   seen[i].set(name,1+(seen[i].get(name)||0))
+  }
+ }
+ assert(seen.every(m=>m.size===64))
+ console.log('5,000 schedules, 20,000 deals, all 64 trios at each tee. No repeats.')
+ checkGame(18,0,false)
+ const start=(slot)=>{
+  S.nine=courseId(slot);S.hole=slot-firstHole(S.nine)
+  P.scores=Array(S.hole).fill(0)
+  startHole();screen='';journey=travel=passage=highlight=null;leaveWitch()
+ }
+ const load=()=>{checkpoint();restoreRun(lastRun(null))}
+ const dealt=[]
+ for(const site of sites){
+  start(site)
+  const trio=visitation().slice()
+  dealt.push(...trio)
+  assert.deepEqual(marks(P.deck),dealt)
+  const stamp=()=>JSON.stringify([S.vesperOrder,P.vesperVisits,P.deck,P.draw,P.hand,S.seed])
+  const initial=stamp()
+  load();assert.equal(stamp(),initial)
+  assert.deepEqual(visitation(),trio)
+  start(site);assert.deepEqual(marks(P.deck),dealt)
+  assert.equal(new Set(cuts(P.deck).map(c=>c.serial)).size,dealt.length)
+  assert.deepEqual(marks([...P.hand,...P.draw]).sort(),dealt.slice().sort())
+  for(const card of cuts(P.deck)){
+   assert(!playablePrint(card.id)&&!activeLibrary.some(c=>c.id===card.id))
+   assert.equal(cost({...card,discount:9}),spells[card.id][1])
+   assert(!treeIndices('transform').includes(P.deck.indexOf(card)))
+  }
+ }
+ assert.equal(new Set(dealt).size,12)
+ // A saved 95 campaign has no order and may already have paid the fountain.
+ checkGame(18,0,false);S.vesperOrder=witchSeals;start(22)
+ delete S.vesperOrder
+ P.deck=P.deck.filter(a=>a.id!==leadroot)
+ start(14);load()
+ assert(!marks(P.deck).includes(leadroot))
+ assert(visitation().every(id=>id>thorncup))
+ const migration=JSON.stringify(S.vesperOrder)
+ start(2);load();assert.equal(JSON.stringify(S.vesperOrder),migration)
+ assert.equal(new Set(marks(P.deck)).size,8)
+ console.log('All four grants, save/resume, old deals, draw order, serials and exclusions passed.')
+ checkGame(18,0,false)
+ const expected=(id,k)=>{
+  if(id===leadroot)return [25,0]
+  if(id===wispwind)return [0,25]
+  if(id===gravesand)return [40,40]
+  if(id===cindercoil)return [15,10]
+  if(id===evilEye)return [0,k===0?35:15]
+  if(id===bloodmoon)return [0,20]
+  if(id===nightwing)return [0,10]
+  return [0,0]
+ }
+ P.ball={x:pin.x+22,y:pin.y};P.aim={...pin};P.approach=false
+ terrain.fill(1)
+ Object.assign(P.fx,{power:.32,reduce:.23,extraSpread:.09,echo:2,hops:2,ignore:2})
+ const savedWind=clone(S.wind)
+ for(const k of [0,1,2])for(const tee of [true,false]){
+  P.club=k;P.strokes=tee?0:2;P.hand=[]
+  const club=currentClub(),clean=stats()
+  for(const id of ids){
+   const [lost,spread]=expected(id,k)
+   P.hand=[{id,unknown:true}]
+   assert.equal(hexMask(P.hand),0);assert.deepEqual(stats(),clean)
+   P.hand=hand(id)
+   const hit=stats()
+   close(clean.range-hit.range,club.carry*lost/100)
+   close(hit.radius-clean.radius,club.spread*spread/100)
+   close(hit.puttRadius,id===thorncup?0:clean.puttRadius)
+   assert.equal(hit.hops,clean.hops);assert.equal(hit.ignore,clean.ignore)
+   assert.equal(hit.echo,clean.echo+Number(id===mirrorbane))
+   assert.equal(hit.farthest,id===mirrorbane)
+   assert.equal(hit.blood,id===bloodmoon)
+   assert.equal(hit.slide,id===rimekiss?25:0)
+   assert.equal(hit.windMph,savedWind.mph+(id===nightwing?20:0))
+   assert.equal(shotWind().mph,hit.windMph)
+   assert.equal(hit.canCheck,k===2)
+   assert.equal(hit.tax,id===hush);assert.equal(hit.fettered,id===fetter)
+   P.hand=hand(id,id);assert.deepEqual(stats(),hit)
+   const ward=P.focus=6,fee=cost(P.hand[0])
+   releaseCurse(0,fee);assert.equal(P.focus,ward-fee);assert.deepEqual(stats(),hit)
+   releaseCurse(0,fee);assert.equal(P.focus,ward-2*fee);assert.deepEqual(stats(),clean)
+  }
+ }
+ assert.deepEqual(S.wind,savedWind)
+ P.strokes=1;P.club=2;P.hand=[];P.discard=[]
+ P.fx.hops=P.fx.ignore=P.fx.echo=0
+ const plain=stats(),club=currentClub()
+ for(const a of curseFamilies[0])for(const b of curseFamilies[1])for(const d of curseFamilies[2]){
+  P.hand=hand(a,b,d)
+  const shot=stats()
+  P.hand.reverse();assert.deepEqual(stats(),shot)
+  const column=n=>[a,b,d].reduce((s,i)=>s+expected(i,2)[n],0)
+  close(plain.range-shot.range,club.carry*column(0)/100)
+  close(shot.radius-plain.radius,club.spread*column(1)/100)
+  assert.equal(shot.echo,Number(b===mirrorbane))
+ }
+ P.hand=hand(rimekiss,bloodmoon);close(onePutt(),5)
+ P.fx.circle=7;close(onePutt(),12)
+ assert.equal(puttsAt({x:pin.x+11,y:pin.y},stats()),1)
+ P.hand.push({id:thorncup});close(onePutt(),0)
+ assert.equal(puttsAt({x:pin.x+7,y:pin.y},stats()),2)
+ assert.equal(puttsAt({x:pin.x+11,y:pin.y},stats()),3)
+ P.fx.circle=0
+ for(const id of ids){
+  P.hand=hand(id);P.focus=3;P.fx.released=[];P.discard=[];undo=[];P.fx.faces=[]
+  const before=stats(),info=inspectCast(0),price=spells[id][1]
+  assert.equal(info.price,price);assert.equal(info.after,3-price)
+  assert.deepEqual(stats(),before)
+  if([hush,fetter,rimekiss,mirrorbane,bloodmoon,nightwing].includes(id))assert(info.rows.length,spells[id][0])
+  P.focus=price-1;assert(castBlocker(P.hand[0]).includes(price+' Focus'));P.focus=3
+  const owned=clone(P.deck)
+  play(0);assert.equal(P.focus,3-price);assert.equal(P.discard.at(-1).id,id)
+  assert.deepEqual(P.deck,owned)
+  assert.deepEqual(stats(),plain)
+ }
+ P.hand=hand(fetter,1);P.effort=.41
+ setEffort(.66);close(stats().effort,1);close(P.effort,.41)
+ P.hand.shift();close(stats().effort,.41)
+ P.hand=hand(hush,1,wispwind);P.focus=2
+ assert.equal(cost(P.hand[1]),2);assert.equal(cost(P.hand[2]),1)
+ assert(rivalOptions().some(o=>o.ids.join(',')==='153,1'&&o.focus===0))
+ play(0);assert.equal(cost(P.hand[0]),1)
+ P.hand=hand(gravesand)
+ terrain.fill(8)
+ const sand=stats();P.hand=[];assert.deepEqual(stats(),sand)
+ terrain.fill(0);P.hand=hand(gravesand);assert.equal(stats().liePenalty,.4)
+ P.fx.sand=true;close(stats().liePenalty,0)
+ console.log('Twelve effects verified with all clubs, live prices, identical copies, mixed hands, immunity, inspector, and 64 combinations.')
+})()

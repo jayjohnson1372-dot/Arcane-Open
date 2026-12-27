@@ -1,0 +1,18 @@
+;(()=>{
+ testWindow(1440,900)
+ const d=samplePlan(),h=d.holes[0],memo=JSON.stringify(d)
+ console.log(memo.length,inspectPlot(h).error,h.objects.length)
+ assert.deepEqual(decodeDesign(memo),d)
+ const a=inspectPlot(h)
+ assert(!a.error,a.error);console.log('shapes',a.patches.length,a.route)
+ holes.push(buildDesign(d,0,a))
+ if(assets.length)launch()
+ checkGame(83)
+ console.log('test',map.name,courseName(),S.hole,trees.length,ground(pin.x,pin.y),ground(tee.x,tee.y),skyKind(),landing(stats(),0,0).label)
+ assert.equal(ground(pin.x,pin.y),2);assert.equal(ground(tee.x,tee.y),3)
+ if(assets.length){
+  stepFrame(240,'DesignedHole')
+  overview=true;updateView();Object.assign(cam,camGoal);stepFrame(500,'DesignedMap')
+  openMenu('routes');stepFrame(500,'DesignedLines')
+ }
+})()

@@ -1,0 +1,14 @@
+;(()=>{
+ launch();testWindow(1440,900)
+ let iter=0
+ for(const i of (process.env.GROVES||'18,65,68,72,0,27,43,56,61').split(',').map(Number)){
+  checkGame(i,i%8)
+  const label=(process.env.PREFIX||'Walk')+i
+  stepFrame(55,label)
+  overview=true;updateView();Object.assign(cam,camGoal);stepFrame(120,label+'Wide')
+  overview=false
+  const t=trees.find(u=>u.kind==='tree'&&!u.landscape)||trees.find(u=>u.kind==='tree')
+  if(t){scouting=true;camGoal={x:t.x,y:t.y-.24*t.width,z:min(8.6,239/t.width)};Object.assign(cam,camGoal);stepFrame(78,label+'Detail');scouting=false}
+  console.log(i,trees.length,livingGrove.length,map.winter,!!map.sound,camGoal.z)
+ }
+})()

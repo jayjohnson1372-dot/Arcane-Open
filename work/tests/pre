@@ -1,0 +1,6 @@
+const testWindow=(w,h,scale=1)=>{Object.assign(window,{innerWidth:w,innerHeight:h,devicePixelRatio:scale});resize()}
+const checkFrame=(t,name)=>{testTime=t;render(testTime);if(name)save(name)}
+const warm=(t,n=7,dt=36)=>{for(let a=0;a<n;a++)checkFrame(t-(n-a-1)*dt)}
+const stepFrame=(t,name)=>checkFrame(testTime+t,name)
+const checkGame=(i=18,h=0,pr=true,mode=0)=>{newGame(mode,0,true,pr?i:-1,[h,(h+1)%8],courseId(i));journey=null;screen='';updateView();Object.assign(cam,camGoal);mx=my=-100;handStart=clock;if(assets.length)warm(testTime+1100,3)}
+Math.random=()=>.4873

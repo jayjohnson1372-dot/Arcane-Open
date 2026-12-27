@@ -1,0 +1,15 @@
+;(()=>{
+ launch();testWindow(1440,900)
+ checkGame(18,1,false)
+ P.offer={done:true,pick:1};P.holed=true;P.strokes=4;P.scores=[4];P.gold=275
+ openStock();screen='reward';arriveMarket()
+ const snap=n=>{warm(testTime+1700,4);stepFrame(61,n)}
+ snap('Glade')
+ visit(1);snap('Tent')
+ shelf=0;selection=0;snap('Stock')
+ buyStock(shelfItems()[0]);stepFrame(180,'Paid')
+ leaveStall();leaveStall()
+ visit(2);snap('Tavern')
+ leaveStall();visit(3);snap('Font')
+ leaveStall();visit(0);snap('Marshal')
+})()

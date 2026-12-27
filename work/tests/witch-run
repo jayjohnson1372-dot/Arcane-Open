@@ -1,0 +1,52 @@
+;(()=>{
+ testWindow(1440,900)
+ const hexes=p=>p.filter(a=>isHex(a.id))
+ const owned=()=>hexes(P.deck)
+ const reload=()=>{checkpoint();restoreRun(lastRun(null))}
+ const teeAt=(i)=>{
+  S.nine=courseId(i);S.hole=i-firstHole(S.nine);P.scores=Array(S.hole).fill(0);S.seed=741652
+  startHole();journey=highlight=travel=null;screen='';leaveWitch()
+ }
+ checkGame(18,0,false);S.vesperOrder=witchSeals
+ teeAt(22)
+ assert.equal(owned().length,3)
+ const index=P.hand.findIndex(c=>c.id===thorncup)
+ const serial=P.hand[index].serial
+ assert(serial)
+ const focus=P.focus
+ play(index)
+ assert.equal(P.focus,focus-1)
+ assert.equal(P.discard.at(-1).serial,serial)
+ assert(!forgetDiscard(P.discard.at(-1)))
+ assert(!rivalTrim())
+ reload()
+ assert.equal(owned().length,3)
+ assert.equal(P.discard.at(-1).serial,serial)
+ draw(P.draw.length+1)
+ assert(P.hand.some(c=>c.serial===serial));assert.equal(onePutt(),0)
+ teeAt(22);assert.equal(owned().length,3)
+ teeAt(14);reload();assert.equal(owned().length,6)
+ assert.equal(new Set(owned().map(c=>c.serial)).size,6)
+ assert(treeIndices('transform').every(i=>ordinaryCard(P.deck[i])))
+ P.strokes=par;endHole(true);advanceFromCard(null)
+ quickVisit(0);leaveStall();visit(3)
+ const gold=P.gold
+ selectWish(P.deck.findIndex(c=>c.serial===serial));castWish()
+ assert(P.sale.fountainUsed);assert.equal(P.gold,gold-40)
+ assert.equal(owned().length,5);assert(!P.deck.some(c=>c.serial===serial))
+ reload();assert.equal(owned().length,5);assert(P.sale.fountainUsed)
+ nextHole();reload()
+ assert.equal(owned().length,5);assert.equal(hexes([...P.draw,...P.hand]).length,5)
+ assert.equal(owned().filter(c=>c.id===thorncup).length,1)
+ assert(!P.deck.some(c=>c.serial===serial))
+ // Old active deal, one paid curse and two loose ones.
+ checkGame(18,0,false);S.vesperOrder=witchSeals;teeAt(22)
+ play(P.hand.findIndex(c=>c.id===thorncup))
+ P.deck=P.deck.filter(ordinaryCard);delete P.vesperVisits;P.discard=[]
+ for(const a of hexes([...P.hand,...P.draw]))delete a.serial
+ undo=[];reload();reload()
+ assert.equal(owned().length,3);assert.equal(P.discard.at(-1).id,thorncup)
+ assert.equal(hexes([...P.hand,...P.draw,...P.discard]).length,3)
+ newGame(0,0,true,-1,[0]);assert.equal(owned().length,0)
+ console.log('Passed persistent curses, immediate recycle, duplicate grants, exact fountain copy, reloads, legacy deal and clean new run.')
+})()

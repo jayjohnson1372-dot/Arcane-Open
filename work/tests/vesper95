@@ -1,0 +1,15 @@
+if(!assets.length)throw Error('Set ART=1')
+launch();testWindow(1440,900)
+checkGame(18,0,false)
+preferences.motion='Full';preferences.pace='Standard';preferences.assistance=false;preferences.confirm=false
+function setupVisit(i){
+  checkGame(18,0,false)
+ S.nine=courseId(i);S.hole=i-firstHole(S.nine)
+ S.seed=i===22?741652:741766;S.players[0].scores=Array(S.hole).fill(0);startHole()
+ journey=travel=passage=highlight=null;screen='';mx=my=-999
+ updateView();cam={...camGoal}
+ assert(witchActive())
+ stepFrame(40)
+}
+setupVisit(22)
+for(const [t,key] of [[.84,'Moon'],[1.84,'Cast'],[witchTiming.gather+.84,'Bind'],[2.95,'Curses']]){witchPass.age=t;stepFrame(1,key)}

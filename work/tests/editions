@@ -1,0 +1,44 @@
+return (async()=>{
+ const ids=[...originalScenes,...characterPrints,...characterPrints,6,27,6,27,...fieldPair,...fieldPair,...fieldPair,38,38,38]
+ const print=(id,i)=>{
+   if(i>=66)return cardFace({id},spells[id][1],i-66)
+   if(i>=60)return cardFace({id},spells[id][1],floor((i-60)/2))
+   const h=i<32?1:i<44||i===56||i===57?0:2
+   assert.equal(sceneForPrint(id,h),i)
+   assert.equal(scenePlate(id,h),473+floor(i/4))
+   return cardFace({id},spells[id][1],h)
+ }
+ const sources=[...Array(29)].map((_,n)=>81+n).concat([113,114,115,307,308,309,310,400,470,488,...Array.from({length:15},(_,n)=>473+n)])
+ for(const f of fs.readdirSync(path.join(base,'art'))){
+  const i=+f.match(/^art-(\d+)\./)?.[1]
+  if(sources.includes(i)&&!bank[i])bank[i]=await loadImage(path.join(base,'art',f))
+ }
+ assert.equal(ids.length,69)
+ const page=(key,start,len,cols,w=212)=>{
+  const h=w*1.4,r=floor((len-1)/cols)+1,buf=make((w+14)*cols+14,ceil((h+14)*r+14),()=>{
+    rect(0,0,3000,3000,'#203533')
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+    for(let t=0;t<len;t++){
+     const i=t+start
+     c.drawImage(print(ids[i],i),14+t%cols*(w+14),14+floor(t/cols)*(h+14),w,h)
+    }
+  })
+  save(key,buf)
+ }
+ const seen=new Set()
+ for(const [i,id] of ids.entries()){
+  const f=print(id,i)
+  const stamp=Buffer.from(f.getContext('2d').getImageData(284,293,134,165).data).toString('base64')
+  assert(!seen.has(stamp),'Repeated picture at '+id)
+  seen.add(stamp)
+ }
+ page('SharedA',0,16,4)
+ page('SharedB',16,16,4)
+ page('Dwarf',32,12,4)
+ page('Wizard',44,12,4)
+ page('Pairs',56,4,4,230)
+ page('Originals',0,32,8,250)
+ page('Wind',60,6,2,244)
+ page('Fresh',66,3,3)
+ console.log('All 69 distinct scenes verified, shared illustrations and character variants.')
+})()

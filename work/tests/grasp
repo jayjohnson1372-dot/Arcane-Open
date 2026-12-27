@@ -1,0 +1,56 @@
+;(()=>{
+ const art=!!assets.length
+ if(art)launch()
+ const finger=(type,x,y,pt='mouse',id=1)=>handlers[type]({pointerId:id,isPrimary:true,button:0,pointerType:pt,type,clientX:window.innerWidth*(rotated?1-y/H:x/W),clientY:window.innerHeight*(rotated?x/W:y/H),preventDefault(){}})
+ const refresh=(dt=23,name)=>{if(art){stepFrame(dt,name);return}testTime+=dt;clock=testTime/1000;buttons=[];hoverCard=-1;handCheck=null;if(!screen)prepareHand()}
+ for(const [w,h,tag] of [[1440,900,'Mac'],[390,844,'Touch']]){
+  testWindow(w,h);checkGame(18,0,false);screen='';passage=null;preferences.confirm=false
+  P.hand=[1,2,3,7,9].map(id=>({id}));P.focus=3
+  const center=i=>{
+   const b=buttons.find(b=>b.fn.heldPrint===P.hand[i]);assert(b,'hand not rendered')
+   return [b.x+b.w/2,b.y+b.h/2]
+  }
+  refresh(400);refresh(400)
+  const first=P.hand[0],second=P.hand[1],price=cost(first),p=center(0),mid=[W/2,H*.43]
+  const state=()=>JSON.stringify({S,undo})
+  const initial=state()
+  finger('pointerdown',...p);assert.equal(cardGrip?.card,first)
+  finger('pointermove',...mid,'touch',3);assert(!cardGrip.armed)
+  finger('pointermove',...mid);assert(cardGrip.armed)
+  refresh(31,'Cast'+tag);assert.equal(handCheck.id,1);assert.equal(handCheck.after,3-price)
+  finger('pointermove',...p);assert(!cardGrip.armed);finger('pointerup',...p)
+  assert(!cardGrip);assert(state()===initial)
+  for(const abort of ['pointercancel','Escape','blur','lostpointercapture']){
+   refresh();finger('pointerdown',...p);finger('pointermove',...mid)
+   if(abort==='Escape')handlers.keydown({key:abort,preventDefault(){}})
+   else if(abort==='blur')handlers.blur()
+   else finger(abort,...mid)
+   finger('pointerup',...mid);assert(!cardGrip);assert(state()===initial,abort)
+  }
+  refresh();finger('pointerdown',...p,'touch');refresh(450,'Inspect'+tag);finger('pointerup',...p,'touch')
+  assert(!cardGrip);assert(state()===initial)
+  refresh(375);finger('pointerdown',...p);finger('pointerup',...p)
+  assert.equal(P.hand[0],second);assert.equal(P.focus,3-price);assert.equal(P.fx.cast,1)
+  refresh(75);finger('pointerdown',...p);finger('pointerup',...p)
+  assert.equal(P.fx.cast,1);assert(!cardGrip)
+  refresh(360);refresh(350);preferences.confirm=true
+  const b=center(0);finger('pointerdown',...b,'touch');finger('pointermove',...mid,'touch')
+  refresh(20,'Confirm'+tag);finger('pointerup',...mid,'touch')
+  assert.equal(screen,'confirmCast');assert.equal(P.hand[0],second)
+  assert.equal(pendingCast.card,second);acceptPlay();assert.equal(P.fx.cast,2)
+  preferences.confirm=false;refresh(320);refresh(350)
+  const q=center(P.hand.length-1)
+  finger('pointerdown',...q);finger('pointermove',...mid)
+  refresh(32,'Gain'+tag);finger('pointerup',...mid);assert.equal(P.fx.cast,3)
+  assert(P.exile.some(c=>c.id===9))
+  // The release was on the course. Before redraw the hitlist is empty.
+  const afterDrop=state()
+  finger('pointerdown',...mid);assert(!down&&!cardGrip)
+  finger('pointerup',...mid);assert.equal(state(),afterDrop)
+  P.focus=0;refresh(350);refresh(350)
+  const blocked=center(0);finger('pointerdown',...blocked);finger('pointermove',...mid)
+  refresh(16,'Blocked'+tag);finger('pointerup',...mid);assert.equal(P.fx.cast,3)
+  assert.equal(P.focus,0)
+ }
+ console.log('Direct play, drag, preview, Focus, inspect, interrupts, double-click guard, blocked, confirm and rotated touch passed.')
+})()

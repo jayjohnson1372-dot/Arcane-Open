@@ -1,0 +1,32 @@
+;(()=>{
+ let total=0
+ if(assets.length)launch()
+ for(let i=assets.length?76:0;i<(assets.length?77:83);i++){
+  checkGame(i,0)
+  assert(!map.star);total+=map.gates.length
+  if(i<74)continue
+  console.log(i,trees.filter(t=>!t.landscape).map(t=>lie(t)),map.gates.map(g=>lie(g.to)))
+  if(assets.length){
+    overview=true;updateView();Object.assign(cam,camGoal)
+    stepFrame(600,'GateView')
+    openMenu('routes');stepFrame(420,'GatePanel')
+    closeMenu()
+  }
+  for(const a of map.lanes[0].path){
+   let best=Infinity,k,where
+   for(let j=2;j>=0;j--){
+    const club=currentClub(j),range=statisticsAt(j).range
+    for(let v=-.08;v<=.081;v+=.01){
+     const st=statisticsAt(j,club,a,false,dist(P.ball,a)/range+v,currentSkill(),true)
+     const o=landing(st,0,0)
+     if(o.penalty||o.gopher||o.block>=0||!['Green','Fairway','In the cup'].includes(o.label))continue
+     const gap=dist(o.q,a)
+     if(gap<best){best=gap;k=j;where=o.q}
+    }
+   }
+   if(best>10)console.log('miss',i,round(dist(P.ball,a)),round(best),k)
+   P.ball=where||a;P.strokes++
+  }
+ }
+ console.log(total)
+})()

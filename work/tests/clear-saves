@@ -1,0 +1,73 @@
+;(()=>{
+ testWindow(1440,900)
+ const wiped=[42,43,44]
+ assert(wiped.every(i=>spells[i]===null&&!playablePrint(i)&&!spellTerms[i]&&!rivalEffect(i)))
+ assert.equal(cardPool.length,83)
+ assert.equal(myths.length,3)
+ assert(!cardDialogs.includes('dispel'))
+ assert(!JSON.stringify([spells.slice(0,firstHex),groveSpecs,spellTerms.slice(0,firstHex)]).toLowerCase().includes('curse'))
+ assert(cardPool.every(id=>!isHex(id))&&myths.every(id=>!isHex(id)))
+ checkGame(18,0,false)
+ const clean=clone({S,screen:'',undo:[],choices:[]})
+ const encode=data=>{const raw=JSON.stringify(data);return raw.slice(0,-1)+',"integrity":"'+runStamp(raw)+'"}'}
+ for(const [j,page] of ['','dispel','exchange','lock','forget','recall'].entries()){
+  const legacy=clone(clean)
+  legacy.screen=page
+  const p=legacy.S.players[0],old=clone(p),held=old.hand.length
+  p.hand[1]={id:wiped[j%3]};p.draw.unshift({id:44})
+  p.deck.push({id:43});p.discard=[{id:42},{id:2}];p.exile=[{id:43}];p.spent=[{id:44}]
+  p.before={...clone(p)};p.lastLie={...clone(p.before)}
+  p.hex=1;p.offer={ids:[42,2,7]}
+  if(page==='exchange')p.exchange=[1,3]
+  legacy.undo=[clone(legacy.S)]
+  const plain=JSON.stringify(legacy)
+  const signed=encode(legacy)
+  const data=unpackRun(signed)
+  assert.deepEqual(unpackRun(plain),data)
+  assert(!unpackRun(signed.replace('"id":42','"id":43')),'Verify before migration')
+  assert.equal(data.S.seed,legacy.S.seed)
+  const active=data.S.players[0]
+  assert.deepEqual(active.offer.ids,[2,7])
+  assert.deepEqual(active.deck,old.deck)
+  assert.equal(active.hand.length,held+Number(page==='dispel'))
+  assert.deepEqual(active.hand[1],old.draw[0])
+  assert.deepEqual(active.draw,old.draw.slice(page==='dispel'?2:1))
+  if(page==='exchange')assert.deepEqual(active.exchange,[3])
+  assert.equal(data.screen,page==='dispel'?'':page)
+  const cleanOnce=clone(data)
+  cleanLegacyPiles(data);assert.deepEqual(cleanOnce,data,'twice')
+  for(const state of [data.S,...data.undo])for(const g of state.players)
+   for(const u of [g,g.before,g.lastLie])for(const key of ['deck','draw','spent','discard','hand','exile'])
+    assert(u[key].every(a=>!removedHex(a.id)))
+  restoreRun(legacy)
+  assert.equal(P.gold,old.gold)
+  assert.equal(P.focus,old.focus)
+  assert.equal(P.hand.length,active.hand.length)
+  assert.equal(screen,data.screen)
+  assert.deepEqual(lastRun(null).S.players[0].hand,P.hand)
+ }
+ const edge=clone(clean)
+ Object.assign(edge.S.players[0],{hand:[{id:42},{id:44},{id:7}],exchange:[2],draw:[],discard:[{id:4},{id:43}]})
+ cleanLegacyPiles(edge)
+ assert.deepEqual(edge.S.players[0].hand,[{id:4},{id:7}])
+ assert.deepEqual(edge.S.players[0].exchange,[1])
+ for(const i of [0,8,17,26,35]){
+  checkGame(i,0)
+  map.curseHole=true
+  setupLie()
+  for(let n=0;n<8;n++){
+   P.strokes=n;dealShot()
+   const all=['hand','draw','discard','spent','exile'].flatMap(k=>P[k])
+   assert.equal(all.length,P.deck.length)
+   assert(all.every(a=>!removedHex(a.id)))
+   assert.equal(P.hand.length,5)
+  }
+  delete map.curseHole
+  P.hand=[{id:23}];P.draw=[{id:17}];P.focus=3;P.fx.cast=0
+  play(0)
+  assert(!screen)
+  assert.deepEqual(P.hand.map(c=>c.id),[23])
+  assert.equal(P.focus,3)
+ }
+ console.log('No legacy curses or practice penalties across deals, re-deals and six legacy dialog states. Save integrity, undo, order, replacement draw and serials intact.')
+})()

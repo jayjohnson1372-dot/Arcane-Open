@@ -1,0 +1,49 @@
+;(()=>{
+ testWindow(1440,900);preferences.assistance=false
+ const seen=new Set(),sides=new Set()
+ let count=0
+ for(const n of Object.keys(burrowSites)){
+  checkGame(n-1)
+  leaveWitch();journey=travel=passage=highlight=null;screen=''
+  assert.equal(burrows.length,1)
+  const hole=burrows[0]
+  for(let i=0;i<24;i++){
+   const a=i*TAU/24,at={x:hole.x+19.5*cos(a),y:hole.y+19.5*sin(a)}
+   const o=gopherLie({final:at})
+   assert(o.gopher)
+   gopherVisit(o)
+   const j=journey
+   assert.equal(j.side,at.x>tee.x?-1:1)
+   assert(dist(j.q,tee)<dist(at,tee))
+   sides.add(j.side)
+   for(let z of [1,4.3,8,j.camera.z]){
+    const k=gopherScale(j.size*z/j.camera.z)
+    assert(abs((j.stance.x-at.x)*z+j.side*clubMark.x*k)<1e-6)
+    assert(abs((j.stance.y-at.y)*z+clubMark.y*k)<1e-6)
+   }
+   for(let t=0;t<j.len;t+=1/120){
+    j.t=t
+    const pose=gopherFrame(j)
+    if(pose.frame!=null)seen.add(pose.frame)
+    else assert(pose.row>=0&&pose.row<8)
+    assert(pose.u>=-1e-6&&pose.u<=1+1e-6)
+    if(t<j.hit)assert.equal(dist(gopherBall(j),at),0)
+    if(t>j.hit+.66)assert(dist(gopherBall(j),j.q)<1e-6)
+   }
+   for(let hz of [17,24,30,50,60,120]){
+    j.struck=false;j.t=j.hit+.99/hz
+    stepBurrow(j)
+    assert.equal(j.t,j.hit);assert.equal(gopherFrame(j).frame,6)
+    assert.equal(dist(gopherBall(j),at),0)
+    j.t+=1/hz;stepBurrow(j)
+    assert(dist(gopherBall(j),at)>0)
+   }
+   speedUp=true;j.struck=false;j.t=j.hit+.05;stepBurrow(j);speedUp=false
+   assert(j.t>j.hit)
+   count++;journey=null
+  }
+ }
+ assert.equal(sides.size,2)
+ assert.deepEqual([...seen].sort((a,b)=>a-b),Array.from({length:26},(_,i)=>i))
+ console.log(count+' burrow approaches on '+Object.keys(burrowSites).length+' holes, both sides, 4 camera scales, 17–120 Hz, skip and all 26 poses passed')
+})()

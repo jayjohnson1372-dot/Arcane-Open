@@ -1,0 +1,21 @@
+;(()=>{
+ launch()
+ testWindow(1440,900)
+ const batch=process.env.TEES?.split(',').map(Number)||[18,65,68,76],who=process.env.WHO?.split(',').map(Number)||[0,1,2]
+ const sheet=createCanvas(392*who.length,260*batch.length),g=sheet.getContext('2d')
+ for(const [j,i] of batch.entries()){
+  checkGame(i,who[0])
+  for(const [k,h] of who.entries()){
+   S.heroes[0]=h;P.club=0;P.effort=1;P.fx=freshFxForTest();P.aim={...pin}
+   updateView();Object.assign(cam,camGoal)
+   warm(testTime+700,4,158)
+   const p=screenPos(P.ball)
+   g.drawImage(main,round(p.x-211),round(p.y-173),392,260,392*k,j*260,392,260)
+   g.fillStyle='#191528e9';g.fillRect(392*k,j*260,392,31)
+   g.font='bold 15px Georgia';g.fillStyle='#ffefb0';g.textAlign='center'
+   g.fillText(map.name+'   •   '+golfers[h][0],392*k+196,j*260+21)
+  }
+ }
+ save(process.env.NAME||'TeeBefore',sheet)
+ function freshFxForTest(){return {...P.fx}}
+})()

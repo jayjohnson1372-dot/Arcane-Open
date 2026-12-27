@@ -1,0 +1,65 @@
+// Compare the ordinary lines of all twelve cards to the stock fifteen.
+// Independent of the bot, spread samples, upgrades and art.
+;(()=>{
+ assert.deepEqual(starter,[1,1,1,1,2,2,2,3,4,5,6,7,8,9,10])
+ assert.deepEqual(houseDeck(0,0).map(a=>a.id),starter)
+ const sunny=groveSpecs[130-groveFirst]
+ assert.equal(woodlandSummary(sunny,false),'+10% Distance')
+ assert.equal(woodlandSummary(sunny,true),'+20% Distance')
+ assert.equal(woodlandSummary(groveSpecs[134-groveFirst],true),'Draw 1 · −20% Spread')
+ const floors={
+  130:[1],131:[2],132:[1,6],133:[7],134:[4],135:[2],
+  136:[1,1],137:[7,2],138:[1],139:[5],140:[8,1],141:[3,2]
+ }
+ const near=(v,w,msg)=>assert(Math.abs(v-w)<1e-8,msg+' got '+v+' expected '+w)
+ testWindow(1440,900)
+ let tested=0
+ for(let h=0;h<8;h++){
+  checkGame(18,h)
+  const template=clone(P)
+  for(let k=0;k<3;k++){
+   function sample(ids,lead=false){
+    P=S.players[0]=clone(template)
+    P.club=k;P.focus=6;P.effort=.73;P.approach=false
+    P.fx.cast=lead?0:1;P.fx.power+=.15
+    P.fx.reduce+=.05
+    P.hand=ids.map(id=>({id}));P.draw=[{id:1},{id:2},{id:3},{id:5}]
+    const base=stats(),dist=base.range,ring=base.radius
+    for(let i=0;i<ids.length;i++){
+     const card=P.hand[0],fee=cost(card)
+     assert(!castBlocker(card))
+     if(!lead)assert(!activeWord(card))
+     resolveCast(0,fee)
+     if(screen==='lock'){
+      // A stock Lock In draws three and returns one.
+      P.draw.unshift(P.hand.pop());screen=''
+     }
+     assert(!screen)
+    }
+    const shot=stats()
+    return {range:shot.range-dist,accuracy:ring-shot.radius,draw:4-P.draw.length,ignore:shot.ignore??P.fx.ignore,
+       hop:shot.hops,echo:shot.echo??P.fx.echo,price:6-P.focus,credits:P.gold-template.gold}
+   }
+   for(const [key,ids] of Object.entries(floors)){
+    const id=Number(key),a=sample([id]),b=sample(ids),context=spells[id][0]+' '+h+' club '+k
+    const club=currentClub()
+    near(a.range,b.range+(id===138?.05:0)*club.carry,context+' Distance')
+    near(a.accuracy,b.accuracy+(id===141?.05:0)*club.spread,context+' Spread')
+    near(a.credits,id===135?8:0,context+' gold')
+    for(const field of ['draw','ignore','hop','echo'])near(a[field],b[field],context+' '+field)
+    assert(a.price<=b.price,context+' costs '+a.price+' instead of '+b.price)
+    tested++
+   }
+   const common=sample([130])
+   near(common.range,.10*currentClub().carry,'Daybreak after first spell')
+   const first=sample([130],true)
+   near(first.range,.20*currentClub().carry,'Daybreak first play')
+   const pair=sample([130,1],true)
+   near(pair.range,.30*currentClub().carry,'Daybreak with Step on It')
+   const swap=sample([1,130],true)
+   near(swap.range,.20*currentClub().carry,'Step on It with Daybreak')
+   near(sample([134],true).accuracy,.20*currentClub().spread,'Lantern Moth')
+  }
+ }
+ console.log(tested,'keyword-off comparisons with starter cards across all golfers and clubs. Daybreak is 10% normally, 20% as Lead. Ordering and base stats passed.')
+})()

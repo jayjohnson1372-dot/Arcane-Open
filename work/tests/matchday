@@ -1,0 +1,47 @@
+// Render a real tee shot, its recovery or putt, and the next lie. No
+// snapshot changes the run, and no sample changes the chosen power.
+;(()=>{
+ launch();testWindow(1440,900)
+ preferences.assistance=false;preferences.confirm=false
+ const i=+(process.env.HOLE||18),who=+(process.env.HERO||1)
+ Math.random=rng(93287+21203*i)
+ checkGame(i,who,i!==18)
+ highlight=passage=travel=journey=null;screen=''
+ if(process.env.WEATHER)S.sky.kind=process.env.WEATHER
+ if(process.env.CLUB)P.club=Number(process.env.CLUB)
+ setEffort(+(process.env.POWER||1));updateView();Object.assign(cam,camGoal)
+ const snap=(time,name)=>{stepFrame(time,name);assert.equal(c,ctx);assert.equal(ctx.globalAlpha,1)}
+ for(let i=0;i<10;i++)snap(102)
+ snap(300,'Tee')
+ console.log(courseName(),map.name,heroId(),P.hand.map(c=>spells[c.id][0]),S.sky)
+ if(process.env.CAST){
+  const j=+process.env.CAST-1
+  keyboardCard=P.hand[j]
+  warm(testTime+700,7,80)
+  snap(90,'Read')
+  play(j);clearCardFocus()
+  for(let f=1;f<=16;f++)snap(46,f===6?'Flash':f===15?'Cast':null)
+ }
+ tipUntil=0;mx=my=-500
+ updateView();Object.assign(cam,camGoal)
+ snap(300,'Ready');swing()
+ assert(flight?.takes)
+ const t=flight.start,length=flight.takes[0].duration
+ const take=flight.takes[0]
+ console.log('land',take.o.label,take.o.penalty,take.o.putts,length)
+ const frames=[[.44,'Backswing'],[.89,'Contact'],[contactTime+length*.33,'Flight'],[contactTime+length*.67,'Descent'],[contactTime+take.legs[0].time+.053,'Touch'],[contactTime+length+.16,'Lie']]
+ for(let j=0;j<150&&flight?.takes;j++){
+  const f=frames[0],name=f&&clock-t+.042>=f[0]?frames.shift()[1]:null
+  snap(42,name)
+ }
+ if(screen==='pick'){snap(540,'Choose');return}
+ let last=''
+ for(let j=0;j<180&&(journey||flight)&&!highlight&&!screen;j++){
+  const n=journey?.mode||'Putt'
+  if(last!==n){console.log(n);last=n}
+  const t=journey?journey.t/journey.len:(clock-flight.start)/flight.len
+  snap(58,t>.47&&t<.53?n:null)
+ }
+ if(!journey&&!flight&&!screen&&!highlight){warm(testTime+1200,12,92);snap(870,'Next')}
+ console.log('end',screen,journey?.mode,flight?.putting)
+})()

@@ -1,0 +1,46 @@
+return (async()=>{
+ testWindow(1440,900);S={heroes:[0],turn:0}
+ const files=fs.readdirSync(path.join(root,'art'))
+ for(const id of witchSheets)if(!assets[id])assets[id]=await loadImage(path.join(root,'art',files.find(x=>x.startsWith('art-'+id+'.'))))
+ const ids=[gravesand,mirrorbane,bloodmoon]
+ for(const [t,n] of [[.9,'Charge'],[1.75,'Seals'],[2.86,'Night'],[witchTiming.gather+.85,'Bind']]){
+  rect(0,0,W,H,'#325533')
+  visitArt({ids,still:false},t)
+  save(n)
+ }
+ save('Vesper-Sheet',make(1440,720,()=>{
+  for(let j=0;j<8;j++){
+   const [sx,sy,sw,sh,cx,cy,wx,wy]=vesperFrames[j],x=360*(j%4),y=360*floor(j/4)
+   c.save();c.translate(x,y)
+   rect(0,0,360,360,'#22122c');glow(180,180,196,'#d997fcaa')
+   c.drawImage(assets[489],sx,sy,sw,sh,0,0,356,356)
+   star((wx-sx)*356/sw,(wy-sy)*356/sh,7,'#fff')
+   c.restore()
+  }
+ }))
+ save('Curses',make(1600,1880,()=>{
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+  rect(0,0,1600,1880,grad(0,0,1600,1880,['#0f0a1e','#2d1d44','#0c0a1c']))
+  brassType('Vesper’s Twelve Curses',800,70,68,1200,'#ffe5ac')
+  for(const side of [-1,1]){
+   moonSeal(800+side*489,70,34,'#f4c373')
+   for(let j=0;j<4;j++)woodSigil(6+j,800+side*(560+49*j),70,.12*side,1.4,'#bf79ef','#ffe9ad')
+  }
+  for(const [k,label] of ['Strike','Flight','Fate'].entries()){
+   const y=k*549+164
+   brassType(label,800,y,34,380,'#e8c3ff')
+   for(const s of [-1,1]){
+    ln(800+120*s,y,800+735*s,y,'#a977ac',2)
+    for(const i of [125,735])dia(800+i*s,y,6,'#ffdf92')
+   }
+   for(const [j,id] of curseFamilies[k].entries()){
+    const x=j*380+59
+    c.drawImage(cardFace({id},spells[id][1]),x,y+27,342,479)
+    const lines=cardEffects(id),sheet=measureEffects(lines)
+    assert(sheet.rows.every(row=>row.width<=570))
+    console.log(id,spells[id][0],sheet.size)
+   }
+  }
+  txt('Active while in hand. Pay the printed Focus cost to discard. Remove at the fountain for 40 gold.',800,1833,28,'#ffe5ba')
+ }))
+})()

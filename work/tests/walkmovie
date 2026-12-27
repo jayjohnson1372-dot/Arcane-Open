@@ -1,0 +1,38 @@
+;(async()=>{
+ launch();testWindow(1440,900);preferences.assistance=false
+ checkGame(18,0,false);P.strokes=3;endHole(true);highlight=null;advanceFromCard()
+ passage=null;P.paid=true;P.marketTab=-1;clock=10
+ const v=gladeView(),floorArt=make(W,H,()=>{c.translate(v.x,v.y);c.scale(v.r,v.r);gladeArt()})
+ const group=golfers.map((g,h)=>{
+  S.heroes[0]=h
+  bazaar={x:447,y:682,step:-1,moved:0,dir:6,velocity:0,route:[],since:clock}
+  walkToMarket(1064,680)
+  return bazaar
+ })
+ const rate=60,n=345
+ const frames=path.join(out,'frames')
+ fs.mkdirSync(frames,{recursive:true})
+ let shot
+ const labels=golfers.map(g=>make(240,56,()=>{
+  gladePanel(5,4,230,44);brassType(g[0],120,26,20,194)
+ }))
+ for(let i=0;i<n;i++){
+  clock+=1/rate
+  shot=make(1440,768,()=>{
+   rect(0,0,1440,768,'#312016')
+   for(let h=0;h<8;h++){
+    const b=group[h];bazaar=b;S.heroes[0]=h
+    if(i>=18)marketMotion(1/rate)
+    c.save();c.translate(360*(h%4),384*floor(h/4))
+    c.beginPath();c.rect(2,2,356,380);c.clip()
+    const p=(b.x-447)/617,x=110+140*p,y=297+(b.y-630)*.30
+    c.imageSmoothingEnabled=true
+    c.drawImage(floorArt,v.x+(b.x-x)*v.r,v.y+(b.y-y)*v.r,360*v.r,384*v.r,0,0,360,384)
+    c.save();c.translate(x-b.x,y-b.y);gladeGolfer(b,117,h);c.restore()
+    c.drawImage(labels[h],60,319);c.restore()
+   }
+  },shot)
+  if([46,153,322].includes(i))save('Track'+i,shot)
+  fs.writeFileSync(path.join(frames,String(i+1).padStart(5,'0')+'.jpg'),shot.toBuffer('image/jpeg',96))
+ }
+})()

@@ -1,0 +1,17 @@
+;(()=>{
+ launch();testWindow(1440,900);checkGame(18,0,false)
+ preferences.assistance=false
+ P.strokes=par-1;endHole(true);journey=highlight=null;advanceFromCard()
+ quickVisit(0);leaveStall();passage=null;bazaar.intro=false;bazaar.goal=null;bazaar.route=[]
+ Object.assign(bazaar,{x:536,y:593,dir:5})
+ P.gold=110;mx=my=-200
+ clock+=4;stepFrame(30,'Market')
+ clock+=1.2;stepFrame(32,'Morn')
+ clock+=2.2;stepFrame(24,'Dew')
+ quickVisit(5);passage=null
+ const terms=(...kinds)=>({offers:kinds.map((kind,i)=>({kind,price:treeDeals[kind].cost,seed:2715+i}))})
+ P.sale.wood=terms('dawn','still');stepFrame(24,'Two')
+ P.sale.wood=terms('surge','dawn','rare');stepFrame(24,'Three')
+ leaveStall();passage=null;stepFrame(34,'Steps')
+ preferences.motion='Reduced';assert(reduceIdle.matches);clock+=5;stepFrame(16,'Quiet')
+})()

@@ -1,0 +1,44 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ const checked=[]
+ const prev=reduceIdle.matches
+ if(prev)return
+ for(let h=0;h<8;h++){
+  const height=walkHeight(117,h),p=walkPace(h,villageSpeed(117,h),height)
+  for(let row=0;row<8;row++){
+   const keys=golferClip(h).reels[row>4?8-row:row]
+   const seen=new Set()
+   for(let i=0;i<480;i++){
+    const d=i/480*p.pixels
+    const a=strideFrame(h,row,d,p)
+    assert(keys.includes(a.key)&&keys.includes(a.next))
+    assert([0,1,3].includes(a.sub))
+    if(a.sub)assert(a.cel%3!==1&&a.cel>=0&&a.cel<golferClip(h).idleStart*3)
+    seen.add(a.sub+':'+a.cel)
+    assert.equal(a.key,strideFrame(h,row,d+3*p.pixels+1e-10,p).key)
+   }
+   assert.equal(seen.size,keys.length*(assets.length?3:1))
+   checked.push(seen.size)
+  }
+ }
+ console.log('Gaits tested',checked.length,'Min frames per cycle',min(...checked),'Max',max(...checked))
+ if(!assets.length)return
+ const preview=make(1400,8*142,()=>{
+  rect(0,0,1400,1136,'#354c3d')
+  for(let h=0;h<8;h++){
+   const body={},z=116,pace=walkPace(h,130,z)
+   for(let j=0;j<10;j++){
+    clock+=.044
+    const x=70+140*j,y=134+142*h
+    actor(x,y,2,j/10*pace.pixels,z/walkHeight(1,h),h,body,null,pace)
+   }
+   for(let k=0;k<35;k++){
+    clock+=1/60
+    actor(-400,-400,round(k*.21)%8,k<17?k*4:-1,z/walkHeight(1,h),h,body,null,pace)
+   }
+   assert(poseHistory.get(body).prior==null)
+  }
+ })
+ save('Walks',preview)
+})()

@@ -1,0 +1,28 @@
+;(()=>{
+ launch();testWindow(1440,900)
+ for(const row of [0,2,3]){
+  const img=make(1300,1120,()=>{
+   for(let h=0;h<8;h++){
+    const seq=golferClip(h).reels[row]
+    const a=golferClip(h)
+    for(let j=0;j<seq.length;j++){
+     c.save()
+     c.translate(65+130*j,132+h*140);rect(-65,-129,130,137,'#406158');c.scale(.61,.61)
+     paintDrawing(a,seq[j])
+     ln(-102,0,102,0,'#eee',1);ln(0,-30,0,0,'#eee',1)
+     c.restore()
+    }
+   }
+  })
+  save('keys'+row,img)
+ }
+ const img=make(1024,920,()=>{
+  for(let h=0;h<4;h++)for(let i=0;i<4;i++){
+   const id=[0,2,3,7][h],n=golferClip(id).reels[2].length
+   c.save();c.translate(124+252*i,218+h*230);rect(-123,-215,250,227,'#406158')
+   march(id,2,((3+i/4)/n+.75)*150,1,{pixels:150})
+   c.restore()
+  }
+ })
+ save('tween',img)
+})()

@@ -1,0 +1,26 @@
+if(!assets.length)throw Error('Set ART=1')
+launch();testWindow(1440,900)
+checkGame(18,0,false)
+preferences.motion='Full';preferences.pace='Standard';preferences.assistance=false;preferences.confirm=false
+function setupVisit(i){
+  checkGame(18,0,false)
+ S.nine=courseId(i);S.hole=i-firstHole(S.nine)
+ S.seed=i===22?741652:741766;S.players[0].scores=Array(S.hole).fill(0);startHole()
+ journey=travel=passage=highlight=null;screen='';mx=my=-999
+ updateView();cam={...camGoal}
+ assert(witchActive())
+ stepFrame(40)
+}
+function showVisit(i,view){
+ setupVisit(i)
+ for(const [t,key] of view){witchPass.age=t;stepFrame(2,key)}
+ leaveWitch();for(let frame=0;frame<21;frame++)stepFrame(50)
+ stepFrame(30,'Hand'+i)
+ const at=P.hand.findIndex(a=>isHex(a.id))
+ assert(at>=0)
+ keyboardCard=P.hand[at];for(let k=0;k<6;k++)stepFrame(38);stepFrame(35,'Close'+i)
+ play(at);for(let k=0;k<16;k++)stepFrame(48);stepFrame(26,'Broken'+i)
+}
+showVisit(14,[[.4,'Flight'],[.96,'Windup'],[1.46,'Cast'],[2.15,'Three'],[witchTiming.gather+.33,'Pack']])
+showVisit(22,[[2.23,'Watchtower']])
+console.log('Captured two openings and curses from the game.')

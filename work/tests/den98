@@ -1,0 +1,48 @@
+;(()=>{
+ launch();testWindow(1440,900);preferences.assistance=false
+ checkGame(18);leaveWitch();highlight=journey=travel=passage=null;screen=''
+ const hole=burrows[0]
+ const shot=(dx,dy,tag)=>{
+  const at={x:hole.x+dx,y:hole.y+dy}
+  const o=gopherLie({final:at})
+  gopherVisit(o)
+  const j=journey
+  cam={...camGoal};cameraStep(0)
+  const draw=drawGopher
+  drawGopher=()=>{}
+  const plate=make(W,H,()=>world())
+  drawGopher=draw
+  const a=screenPos(hole),b=screenPos(j.stance)
+  console.log(tag,'mouth, stance, side:',a,b,j.side,'turn time',j.turn,'hide',j.hide,'length',j.len)
+  const render=t=>{
+   j.t=t
+   c.drawImage(plate,0,0);drawGopher(j);gopherHud()
+  }
+  const sheet=(name,point,times,width=192,height=183,n=5)=>{
+   const film=make(n*width,ceil(times.length/n)*height,()=>{
+    for(let i=0;i<times.length;i++){
+     const t=times[i];c.save();c.translate(i%n*width,floor(i/n)*height)
+     c.beginPath();c.rect(0,0,width,height);c.clip()
+     c.translate(round(-point.x+width/2),round(-point.y+height*.68))
+     render(t)
+     c.restore()
+    }
+   })
+   save(name+tag,film)
+  }
+  if(tag==='A'){
+   sheet('Wake',a,Array.from({length:20},(_,i)=>.12+i*.10),210,220)
+   sheet('Dive',a,Array.from({length:30},(_,i)=>j.hide-.12+i*.04),205,212)
+   sheet('Return',a,Array.from({length:20},(_,i)=>j.turn+(j.back+.04)*(i/19)),305,307,4)
+   sheet('Swing',b,[j.swing-.04,...Array.from({length:14},(_,i)=>j.swing+i*.060),j.hit,j.hit+.06,j.hit+.119,j.hit+.19,j.hit+.25,j.hit+.35,j.hit+.44,j.hit+.54,j.hit+.62,j.turn+.06],216,195)
+   for(let [n,t] of [['Awake',1.16],['Back',j.swing+.54],['Contact',j.hit],['Drive',j.hit+.19],['Kick',j.hide+.56]]){
+    render(t);save(n)
+   }
+  }else{
+   sheet('Swing',b,[j.swing+.03,j.swing+.54,j.hit,j.hit+.15,j.hit+.22],216,195)
+   sheet('Return',a,Array.from({length:12},(_,i)=>j.turn+j.back*i/11),268,271,4)
+  }
+  journey=null
+ }
+ shot(13,-8,'A');shot(-15,8,'B');shot(0,0,'C')
+})()

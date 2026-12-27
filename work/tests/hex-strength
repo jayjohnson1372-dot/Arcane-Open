@@ -1,0 +1,68 @@
+// Matched decisions, four shared starter cards + one specified curse.
+// Baseline retains the four playable cards but has no fifth-slot penalty.
+// The bot compares paying for a ward with all affordable shot plans.
+;(()=>{
+ testWindow(1440,900)
+ const raw=loadCourse,records=[],start=Date.now()
+ isRival=()=>true;checkpoint=updateView=startTee=()=>{}
+ loadCourse=()=>raw(false)
+ const loops=Number(process.env.STEPS||1)
+ const gusts=!!process.env.GUSTS
+ const variants=[[1,0],[2,0],[2,.1],[2,.15],[1,.15]]
+ const realStats=curseStats
+ let extra=0
+ if(gusts)curseStats=(k,hand=P?.hand)=>{
+  const base=realStats(k,hand)
+  return base.wind?{...base,spread:base.spread-.10+extra}:base
+ }
+ const data={loops,quick:!!process.env.QUICK,names:gusts?variants.map(([cost,s])=>'Wind '+cost+' Focus +'+round(s*100)+'% spread'):witchPrints.map(row=>row[0]),records}
+ for(const slot of [22,14,2,35]){
+  checkGame(slot,0)
+  for(let hero=0;hero<8;hero++)for(let r=0;r<loops;r++){
+   const seed=(1517^Math.imul(264973,r+1)^Math.imul(1389021,hero+73)^Math.imul(349895,slot))>>>0
+   S.heroes[0]=hero;S.seed=seed;S.weatherSeed=(seed^250916)>>>0;S.wind=S.sky=null
+   P=S.players[0]=player();P.deck=houseDeck(hero,(r+hero)%2)
+   startHole()
+   const base=clone(P)
+   for(const range of [0,175,55]){
+    const aim=atan2(tee.y-pin.y,tee.x-pin.x)
+    P=S.players[0]=clone(base)
+    if(range){
+     const choices=[]
+     for(let j=0;j<32;j++){
+      const angle=aim+TAU*j/32
+      const q={x:pin.x+cos(angle)*range,y:pin.y+sin(angle)*range}
+      if(lie(q)==='Fairway')choices.push(q)
+     }
+     if(!choices.length)continue
+     P.ball=choices.sort((a,b)=>dist(a,tee)-dist(b,tee))[0]
+     P.strokes=range===175?1:2;P.focus=3
+    }
+    P.draw.unshift(P.hand.pop())
+    const row={slot,hero,r,range,hand:P.hand.map(a=>a.id),costs:[],wards:[]}
+    for(let i=-1;i<data.names.length;i++){
+     const id=gusts?nightwing:firstHex+i
+     if(i>=0){
+      if(gusts)[spells[id][1],extra]=variants[i]
+      P.hand.push({id})
+     }
+     const plan=planRivalLine(data.quick)
+     assert(Number.isFinite(plan.value),'No route '+slot+' '+hero+' '+range)
+     if(i<0)row.base=plan.value
+     else{
+      row.costs.push(+(plan.value-row.base).toFixed(5))
+      row.wards.push(+plan.ids.includes(id))
+      P.hand.pop()
+     }
+    }
+    records.push(row)
+   }
+  }
+  fs.writeFileSync(path.join(out,'curse-strength.json'),JSON.stringify(data))
+  console.log('layout',slot,records.length,'sets',round((Date.now()-start)/1000),'s')
+ }
+ for(const [i,name] of data.names.entries()){
+  const mean=prop=>records.reduce((a,r)=>a+r[prop][i],0)/records.length
+  console.log(name,mean('costs').toFixed(4),mean('wards').toFixed(3))
+ }
+})()

@@ -1,0 +1,24 @@
+;(()=>{
+ testWindow(1440,900)
+ const frames=[]
+ const scene=make(420,270,()=>{})
+ const paint=scene.getContext('2d')
+ const proof=make(840,540,()=>{})
+ for(let i=0;i<100;i++){
+  clock=i/25
+  const frame=make(420,270,()=>{
+   c.imageSmoothingEnabled=true
+   c.drawImage(assets[39],1120,213,420,270,0,0,420,270)
+   titlePennant(-1120,-213,1672,941)
+   titleLake(-1120,-213,1672,941)
+  },scene)
+  if([0,9,18,27].includes(i))proof.getContext('2d').drawImage(frame,i%2*420,i>=18?270:0)
+  frames.push(Buffer.from(paint.getImageData(0,0,420,270).data))
+ }
+ save('FlagFrames',proof)
+ const line=(i,y,x,w)=>frames[i].subarray((y*420+x)*4,(y*420+x+w)*4)
+ for(let i=1;i<100;i++)assert(line(0,157,172,10).equals(line(i,157,172,10)))
+ if(reduceIdle.matches){assert(frames.every(f=>f.equals(frames[0])));console.log("Reduced motion held the scene still for 100 frames");return}
+ assert(!line(0,94,232,20).equals(line(12,94,232,20)))
+ require('sharp')(Buffer.concat(frames),{raw:{width:420,height:27000,pageHeight:270,channels:4}}).webp({loop:0,delay:40,quality:92}).toFile(path.join(out,'Flag.webp')).then(console.log)
+})()

@@ -1,0 +1,22 @@
+;(()=>{
+ testWindow(1440,900);checkGame(18)
+ const data={targets:[],dial:[]},center={x:720,y:450}
+ const paint=(r,t)=>{clock=t;c.fillStyle='#357323';c.fillRect(440,170,560,560);spellRing(center,r,data,1)}
+ for(const r of [0,5,10,20,28,45,63,94,180,227]){
+  paint(r,0);paint(r,1);paint(r,2)
+  if(process.env.SIGHT)save(process.env.SIGHT+'-'+r)
+ }
+ const median=arr=>arr.sort((a,b)=>a-b)[floor(arr.length/2)]
+ for(const r of [49,94,146]){
+  const runs=[]
+  for(let i=0;i<6;i++){
+   const before=ms()
+   for(let f=0;f<22;f++){
+    paint(r,i*.4+f/60)
+    c.getImageData(720,450,2,2)
+   }
+   if(i)runs.push((ms()-before)/22)
+  }
+  console.log(r,median(runs).toFixed(3)+' ms/frame')
+ }
+})()

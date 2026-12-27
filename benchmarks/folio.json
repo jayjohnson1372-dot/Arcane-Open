@@ -1,0 +1,3501 @@
+{
+  "book": [
+    {
+      "id": 1,
+      "name": "Step on It",
+      "price": 1,
+      "labels": [
+        "+10% Distance."
+      ],
+      "tier": "common",
+      "terms": [
+        "Distance"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 4,
+      "editions": true
+    },
+    {
+      "id": 2,
+      "name": "Punch Shot",
+      "price": 1,
+      "labels": [
+        "-10% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Spread"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 3,
+      "editions": true
+    },
+    {
+      "id": 3,
+      "name": "Best Ball",
+      "price": 1,
+      "labels": [
+        "+1 Scramble"
+      ],
+      "tier": "rare",
+      "terms": [
+        "Scramble"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Constellation",
+          "+7% Distance  ·  −8% Spread"
+        ],
+        [
+          "Compass",
+          "−10% Spread  ·  +1 Topple"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 1,
+      "editions": false
+    },
+    {
+      "id": 4,
+      "name": "Caddies Read",
+      "price": 1,
+      "labels": [
+        "Draw 1.",
+        "-5% Spread"
+      ],
+      "tier": "common",
+      "terms": [
+        "Draw",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 1,
+      "editions": true
+    },
+    {
+      "id": 5,
+      "name": "Lock In",
+      "price": 1,
+      "labels": [
+        "Draw 3",
+        "Put a card on",
+        "top of deck"
+      ],
+      "tier": "common",
+      "terms": [
+        "Draw"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 1,
+      "editions": true
+    },
+    {
+      "id": 6,
+      "name": "Break Through",
+      "price": 1,
+      "labels": [
+        "+1 Topple."
+      ],
+      "tier": "common",
+      "terms": [
+        "Topple"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "+3% Distance  ·  −6% Spread"
+        ],
+        [
+          "Boughbreaker",
+          "+10% Distance  ·  +1 Topple"
+        ],
+        [
+          "Pathfinder",
+          "+5% Distance  ·  −11% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 1,
+      "editions": true
+    },
+    {
+      "id": 7,
+      "name": "Bounce Shot",
+      "price": 1,
+      "labels": [
+        "+1 Hop."
+      ],
+      "tier": "common",
+      "terms": [
+        "Hop"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 1,
+      "editions": false
+    },
+    {
+      "id": 8,
+      "name": "Grip and Rip",
+      "price": 2,
+      "labels": [
+        "+30% Distance.",
+        "+5% Spread"
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Distance",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 1,
+      "editions": true
+    },
+    {
+      "id": 9,
+      "name": "Road Soda",
+      "price": 0,
+      "labels": [
+        "+1 Focus.",
+        "Exile."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Focus",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 1,
+      "editions": false
+    },
+    {
+      "id": 10,
+      "name": "Butter Hands",
+      "price": 3,
+      "labels": [
+        "-50% Spread"
+      ],
+      "tier": "rare",
+      "terms": [
+        "Spread"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 1,
+      "editions": true
+    },
+    {
+      "id": 12,
+      "name": "Fireball",
+      "price": 3,
+      "labels": [
+        "+70% Distance",
+        "+20% Spread"
+      ],
+      "tier": "rare",
+      "terms": [
+        "Distance",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 13,
+      "name": "Dilly Dally",
+      "price": 1,
+      "labels": [
+        "Gain 15 Gold.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Gold",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+3 gold"
+        ],
+        [
+          "III",
+          "+6 gold"
+        ],
+        [
+          "Prosperity",
+          "+12 gold"
+        ],
+        [
+          "Fortune",
+          "−7% Spread  ·  +7 gold"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": true
+    },
+    {
+      "id": 14,
+      "name": "Hop-Scotch",
+      "price": 1,
+      "labels": [
+        "Double your Hop."
+      ],
+      "tier": "common",
+      "terms": [
+        "Hop"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 16,
+      "name": "Hopper",
+      "price": 2,
+      "labels": [
+        "+2 Hop.",
+        "Draw 2 cards."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Hop",
+        "Draw"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 17,
+      "name": "Skipper",
+      "price": 2,
+      "labels": [
+        "+2 Hop.",
+        "-10% Spread."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Hop",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": true
+    },
+    {
+      "id": 18,
+      "name": "Encantation",
+      "price": 3,
+      "labels": [
+        "The cards in your",
+        "hand cost 1 less."
+      ],
+      "tier": "common",
+      "terms": [
+        "Discount"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 19,
+      "name": "Practice Swing",
+      "price": 1,
+      "labels": [
+        "Permanently Exile",
+        "a card in your discard.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Discard",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": true
+    },
+    {
+      "id": 24,
+      "name": "Trail Blazer",
+      "price": 1,
+      "labels": [
+        "Ignore rough",
+        "penalties."
+      ],
+      "tier": "common",
+      "terms": [
+        "Rough"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Greenheart",
+          "−10% Spread  ·  +1 Topple"
+        ],
+        [
+          "Wayfarer",
+          "+8% Distance  ·  −8% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 25,
+      "name": "Warm up Routine",
+      "price": 2,
+      "labels": [
+        "+30% Distance and",
+        "-30% Spread",
+        "after this shot."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Next swing"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+3% Warm up"
+        ],
+        [
+          "III",
+          "+5% Warm up"
+        ],
+        [
+          "Kindle",
+          "+9% Warm up"
+        ],
+        [
+          "Beacon",
+          "−6% Spread  ·  +6% Warm up"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 26,
+      "name": "Illusionist",
+      "price": 2,
+      "labels": [
+        "+3 Scramble."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Scramble"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Constellation",
+          "+7% Distance  ·  −8% Spread"
+        ],
+        [
+          "Compass",
+          "−10% Spread  ·  +1 Topple"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 28,
+      "name": "Clean and Place",
+      "price": 2,
+      "labels": [
+        "Draw 2.",
+        "Ignore rough",
+        "penalties."
+      ],
+      "tier": "common",
+      "terms": [
+        "Draw",
+        "Rough"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Greenheart",
+          "−10% Spread  ·  +1 Topple"
+        ],
+        [
+          "Wayfarer",
+          "+8% Distance  ·  −8% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 29,
+      "name": "Mulligan",
+      "price": 2,
+      "labels": [
+        "Re-do your last",
+        "shot with your",
+        "current hand."
+      ],
+      "tier": "common",
+      "terms": [
+        "Mulligan"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Greenheart",
+          "−10% Spread  ·  +1 Topple"
+        ],
+        [
+          "Wayfarer",
+          "+8% Distance  ·  −8% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": true,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 32,
+      "name": "Lay Up",
+      "price": 1,
+      "labels": [
+        "−25% Distance.",
+        "−20% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Distance",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": true
+    },
+    {
+      "id": 35,
+      "name": "Reclaim",
+      "price": 1,
+      "labels": [
+        "Return 1 discard",
+        "to hand.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Discard",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": true
+    },
+    {
+      "id": 49,
+      "name": "Oakcleaver",
+      "price": 2,
+      "labels": [
+        "+25% Distance.",
+        "+1 Topple."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Distance",
+        "Topple"
+      ],
+      "word": "",
+      "tip": "Cut through one pine to reach the patch. Check where the extra distance puts your second shot.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 50,
+      "name": "Skipstone",
+      "price": 1,
+      "labels": [
+        "+1 Hop.",
+        "−10% Distance.",
+        "−15% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Hop",
+        "Distance",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Land short of the flag. The first bounce carries the ball another 25 yards, even across water.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 51,
+      "name": "Bramble Brew",
+      "price": 0,
+      "labels": [
+        "Draw 1.",
+        "+1 Focus.",
+        "+10% Spread.",
+        "Exile."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Draw",
+        "Focus",
+        "Spread",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Take an extra play before a long drive. Punch Shot helps steady the wider landing ring.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 52,
+      "name": "Thunderhead",
+      "price": 2,
+      "labels": [
+        "+35% Distance.",
+        "+1 Topple.",
+        "+15% Spread."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Distance",
+        "Topple",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Drive through the first tree. Leave room for the wider landing ring beyond it.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 53,
+      "name": "Pine Needle",
+      "price": 1,
+      "labels": [
+        "−15% Spread.",
+        "Draw 1.",
+        "Exile."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Spread",
+        "Draw",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Narrow your landing ring and draw a card. Leave Focus for a second play before you swing.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 54,
+      "name": "Ram’s Horn",
+      "price": 2,
+      "labels": [
+        "+2 Topple.",
+        "−15% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Topple",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Look for a short route through two trunks. The tighter spread also helps when the gap is clear.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "+3% Distance  ·  −6% Spread"
+        ],
+        [
+          "Boughbreaker",
+          "+10% Distance  ·  +1 Topple"
+        ],
+        [
+          "Pathfinder",
+          "+5% Distance  ·  −11% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 55,
+      "name": "Sunhammer",
+      "price": 3,
+      "labels": [
+        "+45% Distance.",
+        "+1 Topple.",
+        "+10% Spread."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Distance",
+        "Topple",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Spend a full hand of Focus to cut a corner. Pick a wide landing spot beyond the first tree.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 56,
+      "name": "Wildfire",
+      "price": 2,
+      "labels": [
+        "+40% Distance.",
+        "+20% Spread.",
+        "Exile."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Distance",
+        "Spread",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Save the burst for a long drive. Take the open side of the fairway and leave room for roll.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 58,
+      "name": "Timberwolf",
+      "price": 2,
+      "labels": [
+        "+15% Distance.",
+        "+1 Scramble."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Distance",
+        "Scramble"
+      ],
+      "word": "",
+      "tip": "Play the aggressive line with a second ball. Keep the lie with a clear view of the flag.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 59,
+      "name": "Ember Arrow",
+      "price": 1,
+      "labels": [
+        "+20% Distance.",
+        "+10% Spread."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Distance",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Aim beyond the hazard. Trade a wider miss for the distance to reach the bank.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 60,
+      "name": "Starfall",
+      "price": 3,
+      "labels": [
+        "+30% Distance.",
+        "+1 Hop.",
+        "−5% Spread."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Distance",
+        "Hop",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Plan the first landing on the ridge. The bounce travels another 25 yards in the same direction.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 62,
+      "name": "Iron Acorn",
+      "price": 1,
+      "labels": [
+        "+1 Topple.",
+        "−15% Spread.",
+        "−10% Distance."
+      ],
+      "tier": "common",
+      "terms": [
+        "Topple",
+        "Spread",
+        "Distance"
+      ],
+      "word": "",
+      "tip": "Thread a shorter shot through a trunk. Check your club after the distance penalty.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "+3% Distance  ·  −6% Spread"
+        ],
+        [
+          "Boughbreaker",
+          "+10% Distance  ·  +1 Topple"
+        ],
+        [
+          "Pathfinder",
+          "+5% Distance  ·  −11% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 63,
+      "name": "Woodpecker",
+      "price": 1,
+      "labels": [
+        "+1 Topple.",
+        "Draw 1.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Topple",
+        "Draw",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Open one narrow gap and replace this card in hand. Keep a little Focus for the new card.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "+3% Distance  ·  −6% Spread"
+        ],
+        [
+          "Boughbreaker",
+          "+10% Distance  ·  +1 Topple"
+        ],
+        [
+          "Pathfinder",
+          "+5% Distance  ·  −11% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 64,
+      "name": "Splintershot",
+      "price": 2,
+      "labels": [
+        "+2 Topple.",
+        "+20% Distance."
+      ],
+      "tier": "common",
+      "terms": [
+        "Topple",
+        "Distance"
+      ],
+      "word": "",
+      "tip": "Break through a pair of trees with a longer drive. Check where the fairway narrows.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 66,
+      "name": "Boulder Dash",
+      "price": 2,
+      "labels": [
+        "+1 Topple.",
+        "+1 Hop.",
+        "−10% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Topple",
+        "Hop",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Cut through one obstacle and hop onto the shelf beyond it. Aim a bounce short of your target.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "+3% Distance  ·  −6% Spread"
+        ],
+        [
+          "Boughbreaker",
+          "+10% Distance  ·  +1 Topple"
+        ],
+        [
+          "Pathfinder",
+          "+5% Distance  ·  −11% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 68,
+      "name": "Ripple",
+      "price": 1,
+      "labels": [
+        "+1 Hop.",
+        "Draw 1.",
+        "Exile."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Hop",
+        "Draw",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Use the brook for your first landing. Draw into a second play before you commit to the line.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 69,
+      "name": "Pebblebrook",
+      "price": 2,
+      "labels": [
+        "+3 Hop.",
+        "−20% Distance."
+      ],
+      "tier": "common",
+      "terms": [
+        "Hop",
+        "Distance"
+      ],
+      "word": "",
+      "tip": "Trade some distance for three 25-yard hops. Watch the line beyond each landing.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 70,
+      "name": "Leapfrog",
+      "price": 2,
+      "labels": [
+        "Double Hop.",
+        "−20% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Hop",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Play Bounce Shot first. Double all current hops, including hops from a ball, club or golfer.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 71,
+      "name": "Catapult",
+      "price": 2,
+      "labels": [
+        "+1 Hop.",
+        "+15% Distance.",
+        "+10% Spread."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Hop",
+        "Distance",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Add distance before the 25-yard bounce. Check that the last bounce stays on the far bank.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 72,
+      "name": "Salmon Run",
+      "price": 2,
+      "labels": [
+        "+1 Hop.",
+        "+1 Scramble."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Hop",
+        "Scramble"
+      ],
+      "word": "",
+      "tip": "Send two balls across the river. Each gets a bounce before you choose which lie to keep.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Constellation",
+          "+7% Distance  ·  −8% Spread"
+        ],
+        [
+          "Compass",
+          "−10% Spread  ·  +1 Topple"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 84,
+      "name": "Compass Rose",
+      "price": 1,
+      "labels": [
+        "+5% Distance.",
+        "−10% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Distance",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Take a small distance boost with a tighter aim. Leave a little room to roll.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 85,
+      "name": "Gale Rider",
+      "price": 2,
+      "labels": [
+        "+25% Distance.",
+        "−10% Spread.",
+        "Exile."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Distance",
+        "Spread",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Use the long strip before the bunkers. Try the longer line with the tighter landing ring.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 86,
+      "name": "Grass Snake",
+      "price": 1,
+      "labels": [
+        "Ignore Rough.",
+        "+1 Hop."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Rough",
+        "Hop"
+      ],
+      "word": "",
+      "tip": "Restore full distance in rough and take one bounce through the gap. Check the last landing.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 88,
+      "name": "Cloudcap",
+      "price": 2,
+      "labels": [
+        "+1 Scramble.",
+        "Draw 2.",
+        "Exile."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Scramble",
+        "Draw",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Draw two before you send a pair of balls over the slope. Choose the clearer lie for the next shot.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Constellation",
+          "+7% Distance  ·  −8% Spread"
+        ],
+        [
+          "Compass",
+          "−10% Spread  ·  +1 Topple"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 90,
+      "name": "Wayward Kite",
+      "price": 1,
+      "labels": [
+        "+15% Distance.",
+        "Draw 1.",
+        "+10% Spread."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Distance",
+        "Draw",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Draw for a steadying play on a longer drive. Look for an accuracy play to bring the ring back in.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 91,
+      "name": "Moss Boots",
+      "price": 1,
+      "labels": [
+        "Ignore Rough.",
+        "+10% Distance."
+      ],
+      "tier": "common",
+      "terms": [
+        "Rough",
+        "Distance"
+      ],
+      "word": "",
+      "tip": "Get your full club back in the rough, then add ten percent. Try reaching the green with an iron.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Greenheart",
+          "−10% Spread  ·  +1 Topple"
+        ],
+        [
+          "Wayfarer",
+          "+8% Distance  ·  −8% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 95,
+      "name": "Briar Patch",
+      "price": 1,
+      "labels": [
+        "Ignore Rough.",
+        "−10% Spread.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Rough",
+        "Spread",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Clear the long grass penalty and tighten the shot. Check the new range before you aim.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Greenheart",
+          "−10% Spread  ·  +1 Topple"
+        ],
+        [
+          "Wayfarer",
+          "+8% Distance  ·  −8% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 97,
+      "name": "Field Notes",
+      "price": 1,
+      "labels": [
+        "Draw 3.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Draw",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Look three cards deeper for a good line through the snow. Keep enough Focus to play what you find.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 99,
+      "name": "Caddie Cache",
+      "price": 1,
+      "labels": [
+        "Return 1 discard.",
+        "−10% Spread.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Discard",
+        "Spread",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Pick a useful discard from your opening drive. Use the tighter spread to line up your second shot.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 101,
+      "name": "Open Book",
+      "price": 2,
+      "labels": [
+        "Draw 2.",
+        "Put 1 on deck.",
+        "−20% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Draw",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Put one card back on top of the deck. Keep the one that helps you reach this green.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 103,
+      "name": "Mirror Pool",
+      "price": 2,
+      "labels": [
+        "+2 Scramble.",
+        "−15% Distance.",
+        "Exile."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Scramble",
+        "Distance",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Send three balls toward the green. If all reach it, the game keeps the one with the fewest putts.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Constellation",
+          "+7% Distance  ·  −8% Spread"
+        ],
+        [
+          "Compass",
+          "−10% Spread  ·  +1 Topple"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 104,
+      "name": "Twin Comets",
+      "price": 3,
+      "labels": [
+        "+2 Scramble.",
+        "+25% Distance."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Scramble",
+        "Distance"
+      ],
+      "word": "",
+      "tip": "Take a high-risk drive with three attempts. Look beyond distance to the lie each ball leaves.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 105,
+      "name": "Brass Bell",
+      "price": 1,
+      "labels": [
+        "+1 Scramble.",
+        "Draw 1.",
+        "+10% Spread."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Scramble",
+        "Draw",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Two chances to clear the chasm. Draw a card and check the wider landing ring before you swing.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Constellation",
+          "+7% Distance  ·  −8% Spread"
+        ],
+        [
+          "Compass",
+          "−10% Spread  ·  +1 Topple"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 106,
+      "name": "Double Axe",
+      "price": 2,
+      "labels": [
+        "+1 Scramble.",
+        "+1 Topple."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Scramble",
+        "Topple"
+      ],
+      "word": "",
+      "tip": "Each ball can break through one tree. Keep a clean angle for the shot through the next bend.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Constellation",
+          "+7% Distance  ·  −8% Spread"
+        ],
+        [
+          "Compass",
+          "−10% Spread  ·  +1 Topple"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 109,
+      "name": "Hazel Tea",
+      "price": 0,
+      "labels": [
+        "+1 Focus.",
+        "Draw 1.",
+        "−10% Distance.",
+        "Exile."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Focus",
+        "Draw",
+        "Distance",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Trade some distance for a card and one Focus. Add a distance card or spend it on a safer landing.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 110,
+      "name": "Squirrel Stash",
+      "price": 1,
+      "labels": [
+        "Gain 10 Gold.",
+        "Draw 1.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Gold",
+        "Draw",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Trade one Focus for gold and another card. Practice gold stays on this hole.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+3 gold"
+        ],
+        [
+          "III",
+          "+6 gold"
+        ],
+        [
+          "Prosperity",
+          "+12 gold"
+        ],
+        [
+          "Fortune",
+          "−7% Spread  ·  +7 gold"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 112,
+      "name": "Bounty",
+      "price": 1,
+      "labels": [
+        "Gain 12 Gold.",
+        "+1 Topple.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Gold",
+        "Topple",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Break through a tree while earning gold. You can check the gain after the shot in practice.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+3 gold"
+        ],
+        [
+          "III",
+          "+6 gold"
+        ],
+        [
+          "Prosperity",
+          "+12 gold"
+        ],
+        [
+          "Fortune",
+          "−7% Spread  ·  +7 gold"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 113,
+      "name": "Fey Bargain",
+      "price": 1,
+      "labels": [
+        "+2 Focus.",
+        "+8% Spread.",
+        "Exile."
+      ],
+      "tier": "common",
+      "terms": [
+        "Focus",
+        "Spread",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Spend one Focus to get two back. Decide whether to use the gain on distance or control.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 114,
+      "name": "Kindling",
+      "price": 1,
+      "labels": [
+        "+15% Distance next shot.",
+        "−15% Spread next shot.",
+        "Exile."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Next swing",
+        "Spread",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Set up your next shot with more distance and a tighter spread. Both bonuses start after this swing.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+3% Warm up"
+        ],
+        [
+          "III",
+          "+5% Warm up"
+        ],
+        [
+          "Kindle",
+          "+9% Warm up"
+        ],
+        [
+          "Beacon",
+          "−6% Spread  ·  +6% Warm up"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 115,
+      "name": "Needlepoint",
+      "price": 2,
+      "labels": [
+        "−35% Spread.",
+        "−10% Distance."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Spread",
+        "Distance"
+      ],
+      "word": "",
+      "tip": "Trade a tenth of your distance for accuracy. Try the longer club and watch the landing ring.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 117,
+      "name": "Dandelion",
+      "price": 1,
+      "labels": [
+        "−10% Spread.",
+        "−10% Distance.",
+        "Draw 1."
+      ],
+      "tier": "common",
+      "terms": [
+        "Spread",
+        "Distance",
+        "Draw"
+      ],
+      "word": "",
+      "tip": "Shorten the approach and draw. A tighter landing ring helps hold the small green.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 119,
+      "name": "Sweet Spot",
+      "price": 2,
+      "labels": [
+        "+10% Distance.",
+        "−20% Spread."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Distance",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Add ten percent distance while tightening the landing ring. Check which club leaves the smallest miss.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 120,
+      "name": "Arrowroot",
+      "price": 1,
+      "labels": [
+        "−25% Spread.",
+        "−15% Distance."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Spread",
+        "Distance"
+      ],
+      "word": "",
+      "tip": "Use the shorter shot to fit a strong club into the gap. Watch the water beyond the landing.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 121,
+      "name": "Icebreaker",
+      "price": 2,
+      "labels": [
+        "+2 Topple.",
+        "Draw 2."
+      ],
+      "tier": "common",
+      "terms": [
+        "Topple",
+        "Draw"
+      ],
+      "word": "",
+      "tip": "Make a lane through two obstacles and draw two cards. Pick your last play after checking the line.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "+3% Distance  ·  −6% Spread"
+        ],
+        [
+          "Boughbreaker",
+          "+10% Distance  ·  +1 Topple"
+        ],
+        [
+          "Pathfinder",
+          "+5% Distance  ·  −11% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 123,
+      "name": "Snowball",
+      "price": 1,
+      "labels": [
+        "Double Hop.",
+        "Draw 1.",
+        "+10% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Hop",
+        "Draw",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Start with Bounce Shot. Double the hops already on your ball and draw one more card.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 124,
+      "name": "Hearth Ember",
+      "price": 2,
+      "labels": [
+        "+20% Distance next shot.",
+        "−20% Spread next shot.",
+        "Draw 2."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Next swing",
+        "Spread",
+        "Draw"
+      ],
+      "word": "",
+      "tip": "Draw two cards now. The extra distance and tighter spread apply together to your next shot.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+3% Warm up"
+        ],
+        [
+          "III",
+          "+5% Warm up"
+        ],
+        [
+          "Kindle",
+          "+9% Warm up"
+        ],
+        [
+          "Beacon",
+          "−6% Spread  ·  +6% Warm up"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 125,
+      "name": "Aurora",
+      "price": 3,
+      "labels": [
+        "+25% Distance.",
+        "Draw 1.",
+        "−25% Spread."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Distance",
+        "Draw",
+        "Spread"
+      ],
+      "word": "",
+      "tip": "Spend three Focus on a long, precise drive. Look for a clean landing across the river.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 130,
+      "name": "Daybreak",
+      "price": 1,
+      "labels": [
+        "+10% Distance.",
+        "Lead +10% Distance."
+      ],
+      "tier": "common",
+      "terms": [
+        "Lead",
+        "Distance"
+      ],
+      "word": "Lead",
+      "tip": "Add 10% Distance. Play it first for 20% total. Both bonuses use the club’s base Distance.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": [
+        "+10% Distance",
+        "+20% Distance"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 131,
+      "name": "Reed Flute",
+      "price": 1,
+      "labels": [
+        "−10% Spread.",
+        "Clutch +1 Hop."
+      ],
+      "tier": "common",
+      "terms": [
+        "Clutch",
+        "Spread",
+        "Hop"
+      ],
+      "word": "Clutch",
+      "tip": "Tighten your shot by 10%. Spend your last Focus on the flute to add a bounce.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": [
+        "−10% Spread",
+        "−10% Spread · +1 Hop"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 132,
+      "name": "Hedgehog",
+      "price": 1,
+      "labels": [
+        "+1 Topple.",
+        "+10% Distance.",
+        "Exile.",
+        "Rescue Draw 2."
+      ],
+      "tier": "common",
+      "terms": [
+        "Rescue",
+        "Topple",
+        "Distance",
+        "Exile",
+        "Draw"
+      ],
+      "word": "Rescue",
+      "tip": "Drive through an obstacle with 10% more Distance. From rough or sand you also draw two cards.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "+3% Distance  ·  −6% Spread"
+        ],
+        [
+          "Boughbreaker",
+          "+10% Distance  ·  +1 Topple"
+        ],
+        [
+          "Pathfinder",
+          "+5% Distance  ·  −11% Spread"
+        ]
+      ],
+      "totals": [
+        "+1 Topple · +10% Distance",
+        "+1 Topple · +10% Distance · Draw 2"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 133,
+      "name": "Briar Hare",
+      "price": 1,
+      "labels": [
+        "+1 Hop.",
+        "Rescue +25% Distance."
+      ],
+      "tier": "common",
+      "terms": [
+        "Rescue",
+        "Hop",
+        "Distance"
+      ],
+      "word": "Rescue",
+      "tip": "Hop over a stream. From rough or sand, add 25% of the club’s base Distance before the bounce.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": [
+        "+1 Hop",
+        "+1 Hop · +25% Distance"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 134,
+      "name": "Lantern Moth",
+      "price": 1,
+      "labels": [
+        "Draw 1.",
+        "−5% Spread.",
+        "Lead −15% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Lead",
+        "Draw",
+        "Spread"
+      ],
+      "word": "Lead",
+      "tip": "Draw a card and cut Spread by 5%. Lead with the moth for a 20% reduction in total.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": [
+        "Draw 1 · −5% Spread",
+        "Draw 1 · −20% Spread"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 135,
+      "name": "Last Penny",
+      "price": 1,
+      "labels": [
+        "Gain 8 Gold.",
+        "−10% Spread.",
+        "Exile.",
+        "Clutch −10% Spread."
+      ],
+      "tier": "common",
+      "terms": [
+        "Clutch",
+        "Gold",
+        "Spread",
+        "Exile"
+      ],
+      "word": "Clutch",
+      "tip": "Bank eight gold and cut Spread by 10%. Spend your last Focus here for a 20% reduction in total.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "+3 gold"
+        ],
+        [
+          "III",
+          "+6 gold"
+        ],
+        [
+          "Prosperity",
+          "+12 gold"
+        ],
+        [
+          "Fortune",
+          "−7% Spread  ·  +7 gold"
+        ]
+      ],
+      "totals": [
+        "Gain 8 Gold · −10% Spread",
+        "Gain 8 Gold · −20% Spread"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 136,
+      "name": "Hartwood",
+      "price": 2,
+      "labels": [
+        "+20% Distance.",
+        "Lead −20% Spread."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Lead",
+        "Distance",
+        "Spread"
+      ],
+      "word": "Lead",
+      "tip": "Lead with the stag to keep your long shot on a narrow fairway. Save one Focus for the next card.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": [
+        "+20% Distance",
+        "+20% Distance · −20% Spread"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 137,
+      "name": "Copperfin",
+      "price": 2,
+      "labels": [
+        "+1 Hop.",
+        "−10% Spread.",
+        "Clutch +1 Scramble."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Clutch",
+        "Hop",
+        "Spread",
+        "Scramble"
+      ],
+      "word": "Clutch",
+      "tip": "Spend one Focus first. Both balls will skip ahead. Choose your landing once they stop.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Springtide",
+          "−8% Spread  ·  +1 Hop"
+        ],
+        [
+          "Reedstep",
+          "−10% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": [
+        "+1 Hop · −10% Spread",
+        "+1 Hop · −10% Spread · +1 Scramble"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 138,
+      "name": "Sand Drake",
+      "price": 1,
+      "labels": [
+        "+15% Distance.",
+        "Exile.",
+        "Rescue +1 Scramble."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Rescue",
+        "Distance",
+        "Exile",
+        "Scramble"
+      ],
+      "word": "Rescue",
+      "tip": "Hit a longer shot. In sand or rough, choose between two landings. The drake returns next hole.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−7% Spread"
+        ],
+        [
+          "Greenheart",
+          "−10% Spread  ·  +1 Topple"
+        ],
+        [
+          "Wayfarer",
+          "+8% Distance  ·  −8% Spread"
+        ]
+      ],
+      "totals": [
+        "+15% Distance",
+        "+15% Distance · +1 Scramble"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 139,
+      "name": "Gloam Owl",
+      "price": 1,
+      "labels": [
+        "Draw 2.",
+        "Exile.",
+        "Lead +1 Focus."
+      ],
+      "tier": "uncommon",
+      "terms": [
+        "Lead",
+        "Draw",
+        "Exile",
+        "Focus"
+      ],
+      "word": "Lead",
+      "tip": "Play first to draw two cards and gain one Focus. The owl returns on the next hole.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Lorekeeper",
+          "−6% Spread  ·  Draw 1"
+        ],
+        [
+          "Wisdom",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": [
+        "Draw 2",
+        "Draw 2 · +1 Focus"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 140,
+      "name": "Storm Roc",
+      "price": 3,
+      "labels": [
+        "+40% Distance.",
+        "+5% Spread.",
+        "Clutch +1 Scramble."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Clutch",
+        "Distance",
+        "Spread",
+        "Scramble"
+      ],
+      "word": "Clutch",
+      "tip": "Spend exactly your remaining Focus to launch two balls. Extra Spread makes the long drive a gamble.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": [
+        "+40% Distance · +5% Spread",
+        "+40% Distance · +5% Spread · +1 Scramble"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 141,
+      "name": "Spirit Fox",
+      "price": 2,
+      "labels": [
+        "+1 Scramble.",
+        "−15% Spread.",
+        "Rescue +1 Topple."
+      ],
+      "tier": "rare",
+      "terms": [
+        "Rescue",
+        "Scramble",
+        "Spread",
+        "Topple"
+      ],
+      "word": "Rescue",
+      "tip": "Choose between two tighter landings. From rough or sand both balls can pass through an obstacle.",
+      "fresh": true,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Constellation",
+          "+7% Distance  ·  −8% Spread"
+        ],
+        [
+          "Compass",
+          "−10% Spread  ·  +1 Topple"
+        ]
+      ],
+      "totals": [
+        "+1 Scramble · −15% Spread",
+        "+1 Scramble · −15% Spread · +1 Topple"
+      ],
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 127,
+      "name": "Sunhart",
+      "price": 2,
+      "labels": [
+        "+25% Distance.",
+        "+1 Topple.",
+        "−10% Spread.",
+        "Exile."
+      ],
+      "tier": "legendary",
+      "terms": [
+        "Distance",
+        "Topple",
+        "Spread",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Drive through one obstacle with a tighter landing ring.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "+4% Distance"
+        ],
+        [
+          "III",
+          "+8% Distance"
+        ],
+        [
+          "Flare",
+          "+19% Distance  ·  +5% Spread"
+        ],
+        [
+          "Sunrise",
+          "+10% Distance  ·  −5% Spread"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 128,
+      "name": "Moonwake",
+      "price": 2,
+      "labels": [
+        "+1 Hop.",
+        "+1 Scramble.",
+        "−10% Spread.",
+        "Exile."
+      ],
+      "tier": "legendary",
+      "terms": [
+        "Hop",
+        "Scramble",
+        "Spread",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Both balls bounce once. Pick the safer result.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−3% Spread"
+        ],
+        [
+          "III",
+          "−6% Spread"
+        ],
+        [
+          "Constellation",
+          "+7% Distance  ·  −8% Spread"
+        ],
+        [
+          "Compass",
+          "−10% Spread  ·  +1 Topple"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    },
+    {
+      "id": 129,
+      "name": "Cometglass",
+      "price": 2,
+      "labels": [
+        "+1 Bullseye.",
+        "−25% Spread.",
+        "Draw 1.",
+        "Exile."
+      ],
+      "tier": "legendary",
+      "terms": [
+        "Bullseye",
+        "Spread",
+        "Draw",
+        "Exile"
+      ],
+      "word": "",
+      "tip": "Tighten the shot, widen the cup and draw another card.",
+      "fresh": false,
+      "ranks": [
+        [
+          "II",
+          "−4% Spread"
+        ],
+        [
+          "III",
+          "−8% Spread"
+        ],
+        [
+          "Hawkeye",
+          "−15% Spread"
+        ],
+        [
+          "Dewveil",
+          "−9% Spread  ·  One putt +2 yd"
+        ]
+      ],
+      "totals": null,
+      "original": false,
+      "starter": 0,
+      "editions": false
+    }
+  ],
+  "reference": {
+    "Distance": "Each percentage uses the club’s original Distance. Only Spread effects change the ring.",
+    "Spread": "Add all Spread changes using the club’s original ring radius. Distance has no effect on it.",
+    "Scramble": "When all balls stop, click a glowing ball to keep it. A shot in the cup finishes the hole.",
+    "Draw": "Take cards from your deck. If it runs out, shuffle the discard pile and keep drawing.",
+    "Topple": "Each charge lets this shot pass through one obstacle in its way.",
+    "Hop": "Each bounce travels 25 yards forward. Hop works on water too.",
+    "Focus": "Spend the blue gems to play cards. Your Focus refills for every new shot.",
+    "Exile": "Set this card aside for the rest of this hole. It returns on the next tee.",
+    "Gold": "Spend gold in the Glade between holes to improve your deck and equipment.",
+    "Discount": "Cards already in your hand cost one less Focus this turn, down to zero.",
+    "Discard": "Spent cards and unused cards go here after your swing. They can be drawn again.",
+    "Rough": "Long grass cuts distance by 20% and adds 20% spread. Ignore rough cancels both penalties.",
+    "Next swing": "The bonus applies to the shot after this one. It lasts for one swing.",
+    "Mulligan": "Return to your previous lie and undo the stroke and penalties. Keep your current hand.",
+    "Lead": "Play this card first on the shot to gain its bonus.",
+    "Clutch": "Spend your last Focus on this card to gain its bonus. Free plays do not count.",
+    "Rescue": "Gain this bonus when playing from rough or sand.",
+    "Bullseye": "Each stack doubles the cup radius for this shot. Two stacks make it four times as wide. The one-putt boundary moves out with the rim."
+  }
+}

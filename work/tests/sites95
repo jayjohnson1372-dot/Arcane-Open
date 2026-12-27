@@ -1,0 +1,15 @@
+;(()=>{
+ testWindow(1440,900)
+ for(const n of Object.keys(burrowSites)){
+  checkGame(n-1)
+  let invalid=0
+  for(const b of burrows)for(let i=0;i<360;i++)for(let d=0;d<=20;d+=2){
+   const at={x:b.x+d*cos(i*PI/180),y:b.y+d*sin(i*PI/180)}
+   const o=gopherLie({final:at})
+   assert(o.gopher)
+   if(!['Rough','Fairway','Sand','Fringe'].includes(lie(o.q)))invalid++
+  }
+  assert.equal(burrows.length,1);assert.equal(invalid,0)
+  console.log(n,map.name,burrows.length,invalid)
+ }
+})()

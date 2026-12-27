@@ -1,0 +1,130 @@
+;(()=>{
+ const art=assets.length>0
+ if(art)launch()
+ testWindow(1440,900);checkGame(18,0,false);preferences.assistance=false
+ P.strokes=par-1;endHole(true);highlight=journey=null;advanceFromCard()
+ quickVisit(0);leaveStall()
+ quickVisit(2);const wager=P.sale.bounties[1];acceptWager(wager,1);leaveStall()
+ const point=(x,y)=>{mx=x;my=y}
+ const frame=n=>{if(art){passage=null;stepFrame(20,n)}}
+ const verifyZone=(ox,oy,ow,oh)=>{
+  const v=gladeView()
+  return buttons.find(b=>abs(b.x-v.x-ox*v.r)<.01&&abs(b.y-v.y-oy*v.r)<.01&&abs(b.w-ow*v.r)<.01&&abs(b.h-oh*v.r)<.01)
+ }
+ const money=P.gold
+ let count=0
+ for(const [w,h,name] of [[1440,900,'Classic'],[1512,982,'Mac'],[1280,720,'Wide'],[1024,768,'Tablet'],[390,844,'Touch'],[2090,900,'Max']]){
+  testWindow(w,h)
+  const t=gladeView(),box=stands[5].hit,basin=stands[3].hit
+  assert(t.y+t.r*(324-337*(1244-55)/1254)>=0)
+  assert(box[1]+box[3]<basin[1])
+  assert(box[0]>stands[1].hit[0]+stands[1].hit[2])
+  assert(box[0]+box[2]<stands[2].hit[0])
+  assert(passable(...stands[5].door))
+  assert.equal(marketNear({x:620,y:351})?.id,5)
+  point(t.x+768*t.r,t.y+177*t.r)
+  if(art){
+   frame('Glade'+name)
+   assert(overButton(verifyZone(...box)))
+   assert(!overButton(verifyZone(...basin)))
+   point(t.x+761*t.r,t.y+325*t.r)
+   assert(!overButton(verifyZone(...box)))
+   assert(overButton(verifyZone(...basin)))
+  }
+  quickVisit(5);passage=null
+  if(art){
+   frame()
+   const pays=buttons.filter(b=>b.contains)
+   assert.equal(pays.length,P.sale.wood.offers.length)
+   for(const b of pays){
+    point(b.x+b.w/2,b.y+b.h/2);assert(overButton(b))
+    point(b.x,b.y);assert(!overButton(b))
+    assert(b.x>0&&b.x+b.w<W&&b.y>0&&b.y+b.h<H)
+   }
+  }
+  for(const kind of Object.keys(treeDeals)){
+   const quote={kind,price:treeDeals[kind].cost,seed:512}
+   quote.choices=treeDraw(quote)
+   const slots=woodSlots(quote)
+   assert(slots.length>0)
+   for(const a of slots){
+    assert(abs(a.dx)+a.w/2<646&&a.dy-a.h/2>143&&a.dy+a.h/2<696)
+    for(const b of slots)if(a.i!==b.i)assert(abs(a.dx-b.dx)>a.w+6||abs(a.dy-b.dy)>a.h+12)
+    count++
+   }
+  }
+  leaveStall();assert.equal(P.gold,money);mx=my=-200
+ }
+ console.log('Verified tree, fountain, payment bounds and',count,'card slots in 6 window shapes')
+ testWindow(1440,900)
+ if(art){
+  quickVisit(2);leaveStall()
+  frame()
+  verifyZone(...stands[5].hit).fn()
+  assert.equal(bazaar.goal?.id,5)
+  for(let j=0;j<600&&P.marketTab===-1;j++)marketMotion(1/60)
+  assert.equal(P.marketTab,5)
+ }else quickVisit(5)
+ let proposal=P.sale.wood.offers.find(d=>d.kind==='dawn')
+ assert(proposal)
+ if(art){
+  frame()
+  const b=buttons.filter(b=>b.contains)[P.sale.wood.offers.indexOf(proposal)]
+  point(b.x+b.w/2,b.y+b.h/2);frame('BeforePay');b.fn()
+  clock+=2;point(-100,-100);frame('Choices')
+  const slot=woodSlots(treeHere())[0]
+  point(W/2+slot.dx,H/2-402+slot.dy);frame()
+  buttons.find(overButton).fn();assert.equal(woodChoice.i,0)
+  point(W/2,H/2-402+740);frame('Confirm')
+  buttons.find(overButton).fn();assert(treeHere().done)
+  point(W/2+598,H/2-349);clock+=2;frame('Sealed')
+  buttons.find(overButton).fn()
+ }else{
+  payTree(proposal);treeKey('1');treeKey('enter');leaveStall()
+ }
+ assert.equal(P.marketTab,-1)
+ assert.equal(P.gold,money-proposal.price)
+ assert.equal(P.deck[0].charm,'dawn')
+ quickVisit(3);selectWish(0)
+ frame('Fountain');wishKey('escape');assert(!wishPick);leaveStall()
+ nextHole();travel=passage=journey=highlight=null;mx=my=-500
+ assert.equal(P.hand[0].charm,'dawn')
+ assert.equal(P.contract,wager)
+ if(art)warm(testTime+1550,16,50)
+ const terms=new Set(),plain=clone(P.ball)
+ let minY=Infinity,n=0
+ const base=lie
+ for(const ground of ['Sand','Rough','Tee']){
+  lie=()=>ground
+  for(const id of [...cardPool,...myths]){
+   const card={id}
+   const y=fieldTerms(card,397)
+   if(!y)continue
+   assert(y>=115,spells[id][0]+' at '+y)
+   minY=min(minY,y)
+   terms.add(id);n++
+  }
+ }
+ lie=base;P.ball=plain
+ console.log('With a signed bet,',terms.size,'cards with glossary entries,',n,'hover positions. Top edge',minY)
+ if(art){
+  const lines=[],ctxLine=c.fillText
+  c.fillText=function(str,...args){lines.push(String(str));return ctxLine.call(this,str,...args)}
+  P.club=0
+  for(const effort of [.26,.52,.86,1]){
+   setEffort(effort);updateView();Object.assign(cam,camGoal)
+   lines.length=0;stepFrame(24,effort===.52?'TeeHalf':effort===1?'Tee':undefined)
+   const check=lines.concat(buttons.map(b=>b.tip))
+   const bad=check.filter(t=>/peak height|apex|full hole|scout|mark spot|routes|shift.click|light rain|softer roll|deck & equipment|^deck$|^draw$|^held$|^discard$/i.test(t))
+   assert(!bad.length,bad.join(','))
+   assert(check.includes(contractAt(P.contract)[0]))
+   assert(!check.some(t=>/^(26|52|86)%$/.test(t)))
+  }
+  const before=clone(P.hand[0])
+  for(const id of [51,99,109,123]){
+   P.hand[0]={id};keyboardCard=P.hand[0];frame('Hover'+id)
+  }
+  clearCardFocus();P.hand[0]=before;c.fillText=ctxLine
+  console.log('Live buttons, removed labels, protected payout and wager display passed')
+ }
+})()

@@ -1,0 +1,46 @@
+// Full visual encounter through settle -> scene -> result -> next shot.
+// The ordinary regression suite also covers the same rule in headless AI runs.
+;(()=>{
+ assert(assets.length,'Run with ART=1')
+ launch();testWindow(1440,900);preferences.assistance=false
+ for(const [tag,pace,motion,skip,dx,dy] of [
+   ['Left','Standard','Full',false,13,-8],
+   ['Right','Quick','Full',false,-15,8],
+   ['Near','Standard','Full',false,0,0],
+   ['Still','Standard','Reduced',false,-10,4],
+   ['Skip','Quick','Full',true,2,-15]]){
+  preferences.pace=pace;preferences.motion=motion
+  checkGame(18);leaveWitch();highlight=journey=travel=passage=null;screen='';speedUp=false
+  const hole=burrows[0],at={x:hole.x+dx,y:hole.y+dy}
+  const opt=landing({...stats(),goal:at,roll:0,ignore:100,travel:dist(P.ball,at),hops:0},0,0,[])
+  assert(opt.gopher)
+  const shots=P.strokes,deck=P.deck.length
+  settle(opt)
+  const j=journey,still=motion==='Reduced'
+  assert.equal(j.mode,'gopher');assert.equal(j.still,still)
+  assert.equal(j.side,tee.x<at.x?-1:1)
+  if(tag==='Near')assert(j.jump)
+  if(skip)speedUp=true
+  let contact=false,tuck=false,hidden=false,n=0
+  const capture=(k)=>{if(process.env.SHOTS)save(tag+k)}
+  const tick=1000/30
+  for(;journey&&n<600;n++){
+   stepFrame(tick)
+   if(journey!==j)continue
+   if(still){if(n===4)capture('Reduced');continue}
+   const pose=gopherFrame(j)
+   if(!contact&&j.t>=j.hit){
+    if(!skip)assert.equal(pose.frame,6)
+    capture('Contact');contact=true
+   }
+   if(!tuck&&j.t>j.hide+.55){capture('Tuck');tuck=true}
+   if(!hidden&&j.t>j.hide+.90){capture('Home');hidden=true}
+  }
+  assert(!journey,'Did not settle '+tag)
+  assert.equal(P.strokes,shots+1);assert.equal(P.deck.length,deck)
+  assert(dist(P.ball,opt.q)<.001)
+  if(!skip&&!still)assert(contact&&tuck&&hidden)
+  assert(!speedUp)
+  console.log(tag,'settled in',n,'frames, one stroke, correct lie and deck size')
+ }
+})()

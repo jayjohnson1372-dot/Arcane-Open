@@ -1,0 +1,82 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ checkGame(65,1)
+ let samples=0
+ if(assets.length){
+  const tour=newFlyover()
+  for(const [t,k] of [[.64,'BanksOut'],[tour.out,'BanksIn'],[tour.out+1.10,'BanksWide']]){
+   const start=clock
+   clock=tour.start+t;flyoverFrame({tour});save(k)
+   clock=start
+  }
+  travel=null
+ }
+ checkGame(18,0,false)
+ const launchTest=(st,o)=>{
+  P.before=snapshotLie();trackSwing(st)
+  o.golfer=heroId()
+  flight={opts:[o],st,start:clock,len:flightDuration(o,st)}
+  filmShot()
+  finishFlight()
+ }
+ const st=stats(),o=landing(st,0,0)
+ launchTest(st,o)
+ if(journey&&assets.length){
+  journey.t=journey.len*.78
+  stepFrame(16,'Stroke')
+  advanceScene(50)
+ }
+ assert.equal(P.shotsTaken,1)
+ const base=clone(P.lastLie),balance=P.gold
+ assert(P.roundStats.featGold>=0)
+ const feats={merits:[0,2,3,8,10],bonuses:[]}
+ for(let i=0;i<10;i++)honourResult({report:feats})
+ assert.equal(P.roundStats.featGold,9)
+ assert.equal(P.gold,balance)
+ P.hand=[{id:29}];P.focus=8
+ resolveCast(0,cost(P.hand[0]))
+ assert.deepEqual(P.roundStats,base.roundStats,'mulligan')
+ screen='';journey=flight=highlight=null
+ const ace=()=>{
+  const st={...stats(),roll:0,goal:{...pin},ignore:100,hops:0,travel:map.distance}
+  const o=landing(st,0,0)
+  assert(o.holed)
+  launchTest(st,o)
+  if(journey)advanceScene(2)
+  assert.equal(screen,'tally')
+  assert(shotRecord.committed)
+ }
+ ace()
+ const b=JSON.stringify({S,career,choices,memory})
+ if(!assets.length)return console.log('cap, rewind, stroke tracking passed')
+ assert(highlight,'automatic ace')
+ for(const t of [.05,.25,.46,.67,.93,1.18,1.48,1.8,2.01,2.17,2.5,2.8,3.2,3.55,3.85]){
+  highlight.start=clock-t
+  stepFrame(16,t===.67?'Dream':t===2.8?'First':undefined)
+  samples++
+  assert.equal(b,JSON.stringify({S,career,choices,memory}))
+ }
+ gameKey({key:' ',preventDefault(){}})
+ assert.equal(highlight,null);assert.equal(screen,'tally')
+ assert.equal(b,JSON.stringify({S,career,choices,memory}))
+ stepFrame(80);stepFrame(1280,'Tally79')
+ for(const delta of [-3,-2,-1,0,1,2]){
+  P.strokes=par+delta
+  shotRecord.shown=false;queueHighlight(true)
+  if(!highlight)throw new Error('no effect')
+  highlight.start=clock-highlight.film-.55
+  stepFrame(20,'Tribute'+delta)
+  handlers.pointerdown({isPrimary:true,preventDefault(){}})
+  assert.equal(highlight,null)
+  assert.equal(screen,'tally')
+ }
+ for(const mode of ['Quick','Reduced','Off']){
+  shotRecord.shown=false
+  preferences.pace=mode==='Quick'?'Quick':'Standard'
+  preferences.motion=mode==='Reduced'?'Reduced':'Full'
+  preferences.salute=preferences.replays=mode!=='Off'
+  queueHighlight(true);assert.equal(highlight,null)
+ }
+ console.log({samples,score:P.score,payment:career.counts.earned})
+})()

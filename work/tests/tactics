@@ -1,0 +1,108 @@
+// The same planner and play() paths used by a campfire challenger.
+// No access to the player's hand, future draws, or a second throw of the dice.
+;(()=>{
+ testWindow(1440,900)
+ const realRival=isRival,raw=loadCourse
+ isRival=()=>true;loadCourse=()=>raw(false)
+ const plain=id=>({id}),setup=(ids,h=0,focus=2,course=0)=>{
+  checkGame(course,h)
+  P.hand=ids.map(v=>Number.isInteger(v)?plain(v):v)
+  P.focus=focus
+ }
+ const verify=()=>{
+  const before=JSON.stringify([S,screen])
+  const plan=planRivalLine()
+  assert.equal(JSON.stringify([S,screen]),before,'a search changed the live game')
+  P.draw.reverse()
+  assert.deepEqual(planRivalLine(),plan,'a search saw the order of the draw pile')
+  P.draw.reverse()
+  return plan
+ }
+ // A hand with no Hop must not double it. A supplied source opens
+ // a safe skip on Pineglass from the ordinary Dwarf tee.
+ setup([14])
+ assert(!verify().ids.includes(14))
+ setup([14,7])
+ const plan=verify(),seed=S.seed
+ assert.deepEqual(plan.ids,[7,14])
+ const live=prepareRival()
+ assert.deepEqual(live.ids,[7,14]);assert.equal(P.focus,0)
+ assert(live.bounce&&landing(stats(),0,0).princeHop)
+ assert.equal(stats().hops,2);assert.equal(seed,S.seed)
+ assert.equal(P.hand.length,0)
+ // Do not add Hop to a wedge when the pin is only a few yards away.
+ for(const h of [0,5]){
+  setup([14,7],h)
+  const f=7/dist(tee,pin)
+  P.ball={x:pin.x+f*(tee.x-pin.x),y:pin.y+f*(tee.y-pin.y)}
+  P.strokes=1;autoClub()
+  assert.deepEqual(prepareRival().ids,[])
+  assert.equal(P.club,2);assert.equal(stats().hops,0)
+  assert(dist(landing(stats(),0,0).q,pin)<1)
+ }
+ // The bot may use visible abilities on the actual copy it holds.
+ setup([2,{id:2,level:3}],0,1)
+ assert.deepEqual(verify().slots,[1]);assert.deepEqual(prepareRival().ids,[2])
+ assert(P.fx.reduce>.1&&!P.hand[0].level)
+ setup([35]);P.discard=[10,2].map(plain)
+ assert.deepEqual(prepareRival().ids,[35,2])
+ assert.equal(P.focus,0);assert.deepEqual(P.discard.map(a=>a.id),[10])
+ for(const id of retiredThisEdition){
+  setup([id])
+  assert(!rivalOptions().some(a=>a.ids.includes(id)))
+  assert(!rivalPlay(id))
+ }
+ setup([29]);P.lastLie=snapshotLie();P.strokes=2
+ assert.deepEqual(prepareRival().ids,[29]);assert(!P.lastLie&&P.strokes===0)
+ setup([29]);P.lastLie=snapshotLie();P.strokes=1;P.ball={...pin}
+ assert.deepEqual(prepareRival().ids,[]);assert.equal(P.strokes,1)
+ // Make an exact-copy decision between two basics, an upgrade and
+ // the only Hop source. Repeat the tee to check removal and exile.
+ setup([19],0,1)
+ P.deck=starter.map(plain);P.deck[2].level=2;P.deck[0].charm='surge'
+ P.deck.push(plain(14),plain(19));bindPrints(P)
+ P.hand=[{...P.deck.at(-1)}];P.draw=[]
+ P.discard=[2,0,11,1].map(i=>({...P.deck[i]}))
+ const lost=P.deck[1].serial,kept=[2,0,11].map(i=>P.deck[i].serial)
+ assert.equal(rivalTrim().card.serial,lost)
+ assert(verify().ids.includes(19))
+ assert.deepEqual(prepareRival().ids,[19]);assert(!screen)
+ assert(P.exile.some(a=>a.id===19&&a.used))
+ assert(!P.deck.some(a=>a.serial===lost));assert(!P.discard.some(a=>a.serial===lost))
+ assert(kept.every(n=>P.deck.some(a=>a.serial===n)))
+ startHole()
+ assert(P.deck.some(a=>a.id===19))
+ assert(![...P.draw,...P.hand,...P.deck].some(a=>a.serial===lost))
+ P.deck=P.deck.slice(0,9);P.discard=[{...P.deck[0]}]
+ assert(!rivalTrim())
+ // In the actual campaign the rival must have drawn and paid for its cut.
+ isRival=realRival
+ checkGame(18,0,false)
+ const h=3
+ let trial=7
+ for(;trial<1000&&!campDeck(h,layoutIndex(),trial).some(q=>q.id===19);trial++){}
+ assert(trial<1000)
+ S.seed=trial;S.challenge={rival:h,hole:S.hole}
+ startHole()
+ const guest=S.players[1],playerCards=clone(S.players[0].deck)
+ assert.equal(guest.deck.length,15)
+ const active=guest.deck.find(a=>a.id===19),cut=guest.deck.find(a=>a.id===1)
+ assert(active&&cut)
+ S.turn=1;P=guest;P.hand=[{...active}];P.discard=[{...cut}];P.focus=1
+ P.draw=clone(P.deck.filter(c=>c.serial!==active.serial&&c.serial!==cut.serial))
+ assert(isRival());assert.equal(prepareRival().ids[0],19)
+ assert.equal(P.focus,0);assert.equal(guest.deck.length,14)
+ for(const owner of S.players)owner.scores.push(3)
+ settleChallenge()
+ assert.deepEqual(S.players[0].deck,playerCards)
+ const carry=guest.deck.map(a=>a.id)
+ S.turn=0;P=S.players[0];finishChallenge()
+ S.hole++;S.challenge={rival:h,hole:S.hole}
+ S=JSON.parse(JSON.stringify(S));startHole()
+ assert.deepEqual(S.players[1].deck.map(a=>a.id),carry)
+ assert.equal(S.players[1].draw.length+S.players[1].hand.length,14)
+ assert.deepEqual(S.players[0].deck,playerCards)
+ checkGame(18,0,false)
+ assert(!S.trimmedGuests)
+ console.log('Tactics verified across water, the near-pin wedge, exact upgrades, recall, retirements, replay, draw secrecy and permanent rival deck thinning.')
+})()

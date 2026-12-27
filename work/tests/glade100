@@ -1,0 +1,99 @@
+// Exercise the actual input handlers, both idle schedulers and two
+// interruptions of the walk from the scorecard to the marshal.
+;(async()=>{
+ testWindow(1440,900);checkGame(18,0,false)
+ preferences.pace='Standard';preferences.motion='Full'
+ preferences.assistance=false
+ P.strokes=par-1;endHole(true);journey=highlight=null
+ const gold=P.gold
+ const paint=()=>{c.save();buttons=[];marketWalk();c.restore()}
+ const press=(x,y)=>{
+  handlers.pointerdown({clientX:x,clientY:y,button:0,isPrimary:true,pointerId:4,preventDefault(){}})
+ }
+ for(const id of [396,398,417,496,498,502,504,418,429,495,427,428])
+  bank[id]??=await loadImage(path.join(root,'art','art-'+id+(id===495?'.webp':'.png')))
+ const queued=[]
+ window.requestIdleCallback=fn=>queued.push(fn)
+ const pump=(budget=12)=>{
+  preheatGlade();preheatGlade()
+  assert.equal(queued.length,1)
+  queued.shift()({timeRemaining:()=>budget})
+ }
+ const before=JSON.stringify(S)
+ pump(0);assert(!gladePlate)
+ document.hidden=true;queued.length=0;preheatGlade();assert(!queued.length);document.hidden=false
+ for(let n=0;gladeWork()&&n<26;n++)pump()
+ assert(gladePlate&&marshalCounter&&mistReel&&lidReel&&sunReel&&silkFrames&&sprayReel)
+ assert(!gladeWork()&&!grovePanel&&!stoneFaces.size)
+ assert.equal(JSON.stringify(S),before)
+ advanceFromCard()
+ assert(bazaar.intro&&!P.paid)
+ const entranceSave=clone(read('run',null))
+ stopWalk();restoreRun(clone(read('run',null)))
+ assert(!bazaar.goal&&!bazaar.intro&&!P.paid,'a deliberate stop should stick')
+ restoreRun(clone(entranceSave))
+ for(let j=0;j<5;j++){clock+=1/60;marketMotion(1/60)}
+ assert(P.visit?.collecting)
+ const position=[bazaar.x,bazaar.y]
+ checkpoint();restoreRun(clone(read('run',null)))
+ assert.deepEqual([bazaar.x,bazaar.y],position)
+ assert(bazaar.intro&&bazaar.goal?.id===0&&!P.paid)
+ for(let j=0;j<120&&!P.paid;j++){clock+=1/60;marketMotion(1/60)}
+ assert(P.paid&&marketNear()?.id===0)
+ assert.equal(P.gold,gold+25)
+ restoreRun(clone(read('run',null)))
+ quickVisit(0);leaveStall();passage=null
+ assert.equal(P.gold,gold+25)
+ assert(!bazaar.goal&&!bazaar.velocity)
+ paint();press(W-151,46);assert(!bazaar.goal&&P.marketTab<0)
+ paint();press(238,52);assert(!bazaar.goal&&P.marketTab<0)
+ paint();press(W-55,41);assert.equal(screen,'deck');assert(!bazaar.goal)
+ restoreRun(clone(read('run',null)))
+ P.gold=80
+ const spec=kinds=>({offers:kinds.map((kind,i)=>({kind,price:treeDeals[kind].cost,seed:12000+i}))})
+ for(const group of [['still','uncommon'],['rare','surge','common']]){
+  P.sale.wood=spec(group)
+  const state=JSON.stringify(S)
+  // A callback pending when someone visits must never paint stale art.
+  preheatGlade();assert.equal(queued.length,1);const current=grovePanelKey
+  P.marketTab=1;queued.shift()({didTimeout:true})
+  assert.equal(current,grovePanelKey);P.marketTab=-1
+  for(let i=0;i<35&&gladeWork();i++)pump()
+  assert(!gladeWork())
+  assert.equal(JSON.stringify(S),state)
+  assert(!P.sale.wood.choices&&!P.sale.wood.paid)
+  for(const {kind,price} of P.sale.wood.offers){
+   assert(woodSeals.has(kind)&&stoneVistas.has(kind)&&stoneFaces.has([kind,price,true,false,false].join('/')))
+   const face=carvedFace(kind,price,true,false,false)
+   assert.equal(face.getContext('2d').getImageData(372,260,1,1).data[3],0,'opaque window')
+  }
+ }
+ assert(woodSeals.size<=5&&stoneFaces.size<=7)
+ const old=gladePlate
+ delete window.requestIdleCallback;window.setTimeout=fn=>queued.push(fn)
+ testWindow(1512,945);pump();assert(gladePlate===old&&gladePlate.width===canvas.width)
+ testWindow(1440,900);pump();assert(gladePlate.width===canvas.width)
+ // Tap a real pay segment before and after it is visible.
+ quickVisit(5);buttons=[];treeInvitation(56,48,P.sale.wood.offers)
+ const btn=buttons.filter(b=>b.contains)[0],cx=btn.x+btn.w/2,cy=btn.y+btn.h/2
+ assert(btn.contains(cx,cy))
+ passage={x:cx-55,y:cy,shown:20};press(cx,cy)
+ assert.equal(P.gold,80);assert(!treePending()&&!passage)
+ passage={x:cx-55,y:cy,shown:100};press(cx,cy)
+ assert(treePending()&&!passage);assert.equal(P.gold,40)
+ press(cx,cy);assert.equal(P.gold,40)
+ const offered=clone(P.sale.wood.choices)
+ restoreRun(clone(read('run',null)))
+ assert(treePending()&&P.marketTab===5)
+ assert.deepEqual(P.sale.wood.choices,offered)
+ const count=P.deck.length
+ woodLift=null;selectTreeCard(0);signTree();clock+=2;finishTreeVisit()
+ assert.equal(P.marketTab,-1);assert.equal(P.deck.length,count+1);assert.equal(P.gold,40)
+ assert(passage&&bazaar.sealedAt===clock)
+ assert(!buttons.length)
+ const v=gladeView()
+ assert(abs((passage.x-v.x)/v.r-771)<2&&abs((passage.y-v.y)/v.r-197)<2)
+ quickVisit(5);clock+=10;finishTreeVisit()
+ assert.equal(P.marketTab,5);assert.equal(P.deck.length,count+1)
+ console.log('Glade preparation, stopped and resumed marshal trips, single payout, HUD overlap, payment during reveal, return and reload passed')
+})()

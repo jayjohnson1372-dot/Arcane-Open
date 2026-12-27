@@ -1,0 +1,52 @@
+;(()=>{
+ let marks=0,crossings=0,lanes=0,unreached=[]
+ for(let i=0;i<83;i++){
+  checkGame(i,0)
+  assert(!map.star)
+  if(i<74)continue
+  const before=holes[i-9]
+  assert(abs(dist(pin,tee)-before.distance)<.001&&par===before.par&&dist(before.start,tee)<.01)
+  assert.equal(trees.filter(t=>!t.landscape&&lie(t)==='Water').length,0)
+  for(let h=0;h<8;h++){
+   S.heroes=[h,0];P.ball={...tee};P.strokes=0
+   for(const a of map.lanes[0].path){
+    let best=Infinity,p
+    for(let j=2;j>=0;j--){
+     const club=currentClub(j),r=statisticsAt(j).range
+     for(let n=-39;n<9;n++){
+      const st=statisticsAt(j,club,a,false,(dist(P.ball,a)+n)/r,currentSkill(),true)
+      const o=landing(st,0,0)
+      if(o.penalty||o.gopher||o.block>=0||!['Green','Fairway','In the cup'].includes(o.label))continue
+      const diff=dist(a,o.q)
+      if(diff<best){p=o.q;best=diff}
+     }
+    }
+    if(best>11)unreached.push([i,h,round(dist(P.ball,a)),best])
+    P.ball=p||a;P.strokes++;lanes++
+   }
+  }
+  S.heroes=[0,1];P.ball={...tee};P.strokes=0
+  for(const g of map.gates){
+   assert.equal(lie(g.to),'Fairway')
+   assert(!opensGate(g,stats()))
+   const st={...stats(),goal:g.from,a:{x:0,y:-1},travel:dist(tee,g.from),bend:straight,roll:0,pointAim:false,radius:0,peak:68,skips:0,treePass:false,ignore:g.needs==='Topple'?1:0,hops:g.needs==='Hop'?1:0}
+   if(st.hops)st.goal={x:g.from.x,y:g.from.y+hopYards}
+   const o=landing(st,0,0)
+   assert(o.gate,'no gate '+i+' '+o.label+' '+dist(o.q,g.from));assert(dist(o.q,g.to)<.001)
+   const film=shotTimeline(o,st)
+   assert(dist(boardPos(o,film.duration,st),g.to)<.01)
+   // The landing dial ends before the gate carries the ball onward.
+   assert.equal(predict(st,null,true).gates,0)
+   assert(!firstLanding(st,0,0).gate)
+   S.practice=false
+   o.report=describeResult(o,st);assert(!o.report.token)
+   const snap=snapshotLie()
+   honourResult(o);honourResult(o);assert(!P.roundStats.tokenGold)
+   assert(P.roundStats.crossedGate);assert(!snap.roundStats.foundStar)
+   crossings++
+  }
+ }
+ console.log({marks,lanes,crossings,unreached})
+ assert.equal(crossings,3)
+ assert.equal(unreached.length,0)
+})()

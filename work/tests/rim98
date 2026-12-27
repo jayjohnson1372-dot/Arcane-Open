@@ -1,0 +1,41 @@
+;(async()=>{
+ testWindow(1440,900)
+ for(const id of [238,239,240])bank[id]??=await loadImage(path.join(root,'art','art-'+id+'.webp'))
+ assert.equal(bank[240].width,6*320);assert.equal(bank[240].height,5*320)
+ const rest=denWidth*10,size=17.7*10
+ const poses=[],w=240,h=220,x=120,y=155
+ const draw=(pose,mask,side=1)=>make(w,h,()=>{
+   c.save();c.translate(x,y)
+   if(mask&&pose.inside)denOpening(rest)
+   burrowCel(pose.frame,0,(pose.depth||0)*size/192,size,side)
+   c.restore()
+ }).getContext('2d').getImageData(0,0,w,h).data
+ function boxOf(im){
+   let lx=w,rx=-1,top=h,bottom=-1,num=0
+   for(let i=3;i<im.length;i+=4){
+    if(im[i]<95)continue
+    const m=(i-3)/4,a=m%w,b=floor(m/w)
+    lx=min(lx,a);rx=max(rx,a);top=min(b,top);bottom=max(b,bottom);num++
+   }
+   return [lx-x,rx-x,top-y,bottom-y,num]
+ }
+ const hitX=round(clubMark.x*gopherScale(size)),hitY=round(clubMark.y*gopherScale(size))
+ for(const dir of [1,-1]){
+  const hit=draw({frame:6},false,dir),u=x+dir*hitX,v=y+hitY
+  assert(hit[((v*w)+u)*4+3]>230,'Iron missed its contact point: '+dir)
+ }
+ for(let ms=0;ms<=1030;ms+=10){
+  const pose=diveDrawing(ms/1000),im=draw(pose,true),box=boxOf(im)
+  if(ms===440)assert.deepEqual(box,boxOf(draw(pose,false)),'Switch to foreground soil must be invisible')
+  if(pose.inside&&box[4]){
+   assert(box[0]>-rest*.38&&box[1]<rest*.38,'Body hit a side')
+   assert(box[3]<=round(rest*.123),'Feet in front of the painted lip')
+  }
+  if(ms>=550)assert(box[4]<=poses.at(-1)[4]+4,'Emerging again during the drop')
+  if(ms>=880)assert.equal(box[4],0,'Reappeared after dive')
+  poses.push(box)
+ }
+ assert(poses[20][4]>4000&&poses[67][4]>2000&&poses[80][4]>300)
+ assert(poses[84][4]<140&&poses[84][4]>0)
+ console.log('Checked the painted iron at both contact points and '+poses.length+' dive samples. Paws disappear behind the rim. No side cropping or reappearance.')
+})()

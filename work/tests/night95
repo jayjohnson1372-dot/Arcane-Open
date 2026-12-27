@@ -1,0 +1,8 @@
+;(()=>{
+ testWindow(1440,900);S={heroes:[0],turn:0}
+ for(const [t,n] of [[.9,'Charge'],[1.75,'Seals'],[2.74,'Night']]){
+  rect(0,0,W,H,'#437a32')
+  visitArt({ids:[142,143,144],still:false},t)
+  save(n)
+ }
+})()

@@ -1,0 +1,39 @@
+;(()=>{
+ testWindow(1440,900)
+ checkGame(18,1,false);P.strokes=par-1;endHole(true);journey=highlight=null;advanceFromCard()
+ quickVisit(0);leaveStall();quickVisit(5)
+ const snapshot=read('run',null)
+ for(const [speed,reduced] of [['Standard',false],['Quick',false],['Standard',true]]){
+  preferences.pace=speed
+  const original=preferences.motion
+  preferences.motion=reduced?'Reduced':'Full'
+  assert.equal(reduceIdle.matches,reduced)
+  for(const [i,kind] of Object.keys(treeDeals).entries()){
+   restoreRun(clone(snapshot))
+   if(P.marketTab!==5)quickVisit(5)
+   P.gold=100;clock+=10
+   const deal={kind,price:treeDeals[kind].cost,seed:200+i}
+   P.sale.wood={offers:[deal,{kind:'common',price:15,seed:789}]}
+   payTree(deal);assert(treePending());const gold=P.gold
+   assert.equal(gold,100-deal.price)
+   clock+=10;finishTreeVisit();assert.equal(P.marketTab,5)
+   leaveStall();assert.equal(P.marketTab,5)
+   const index=treeNeedsCard(kind)?treeIndices(kind)[0]:0
+   selectTreeCard(index);assert(woodChoice)
+   const choice=woodChoice
+   signTree();assert(deal.done);const deck=clone(P.deck)
+   signTree(choice);assert.deepEqual(P.deck,deck)
+   clock+=.48;finishTreeVisit();assert.equal(P.marketTab,5)
+   clock+=1.6;finishTreeVisit();assert.equal(P.marketTab,-1);assert(!woodFinish)
+   assert.equal(P.gold,gold)
+   finishTreeVisit();assert.deepEqual(P.deck,deck)
+   const saved=read('run',null)
+   restoreRun(saved)
+   assert.equal(P.marketTab,-1);assert.equal(P.gold,gold);assert(P.sale.wood.done)
+   assert.deepEqual(P.deck,deck)
+   quickVisit(5);clock+=10;finishTreeVisit();assert.equal(P.marketTab,5);leaveStall()
+  }
+  preferences.motion=original
+ }
+ console.log('All '+Object.keys(treeDeals).length+' tree deals finish once and return automatically in Standard, Quick and reduced motion. Reloads preserve balance and cards.')
+})()

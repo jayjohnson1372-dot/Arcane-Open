@@ -1,0 +1,60 @@
+;(()=>{
+// Real layouts, paired spread shots and a synthetic single post on flat turf.
+let sweeps=0,ricochets=0,greens=0,cold=0,waterHits=0,ice=0,topple=0
+for(let i=0;i<holes.length;i++){
+ checkGame(i,i%8)
+ if(map.winter)cold++
+ if(iceLane)ice++
+ for(let j=0;j<3;j++){
+  P.club=j;P.fx.ignore=j===1?1:0;P.fx.hops=i%6===1?2:0
+  const st=stats(),idx=nearbyTrees(st),initial=S.seed
+  for(const [x,y] of planningSamples){
+   const o=landing(st,x,y),p=landing(st,x,y,idx)
+   assert.equal(o.label,p.label,'mismatch '+i);assert.equal(o.block,p.block)
+   assert(dist(p.q,o.q)<.0001)
+   assert(Number.isFinite(o.q.x+o.q.y))
+   const t=shotTimeline(o,st)
+   if(o.rebound){
+    ricochets++
+    const {hit,leg,index}=o.rebound
+    assert.equal(t.legs[leg].arc.hit,index)
+    const b=boardPos(o,t.legs[leg].time+1e-6,st)
+    assert(dist(hit,b)<.003&&abs(hit.height-b.height)<.004,'discontinuous rebound')
+    assert(brushContacts(o,t.legs,st).find(b=>b.index===index&&!b.pass))
+   }
+   if(o.bypassed.length)topple++
+   if(o.putts||o.holed)greens++
+   if(o.waterContact)waterHits++
+   const end=boardPos(o,t.duration,st)
+   assert(dist(o.points.at(-1),end)<.001,'timeline end')
+   assert(t.duration>0&&t.duration<40);sweeps++
+  }
+  assert.equal(initial,S.seed)
+ }
+}
+console.log({sweeps,ricochets,greens,cold,waterHits,ice,topple})
+assert(ricochets>0&&ice>0&&greens>0)
+checkGame(0)
+terrain.fill(1);burrows=[];P.ball={...tee}
+let st={...stats(),goal:{x:tee.x,y:tee.y-115},a:{x:0,y:-1},peak:3,roll:0,travel:115,bend:{x:0,y:0},hops:0,ignore:0,treePass:false,pass:-1}
+const hit=(kind,x)=>{
+ trees=[{kind,x:tee.x+x,y:tee.y-55,r:6,height:24}]
+ const o=landing(st,0,0);assert(o.rebound)
+ return o
+}
+const left=hit('tree',2),right=hit('tree',-2),rock=hit('stone',-2)
+assert(left.q.x<tee.x&&right.q.x>tee.x)
+assert(rock.rebound.distance>right.rebound.distance)
+assert.equal(landing({...st,pass:0},0,0).block,-1)
+assert.equal(landing({...st,ignore:1},0,0).block,-1)
+const roll=id=>{
+ terrain.fill(id)
+ const a=flightArc(tee,{x:tee.x,y:tee.y-23},0)
+ a.runBudget=8;return a.D*rollingStop(a)
+}
+const fair=roll(1),green=roll(2),rough=roll(0),sand=roll(8)
+map.winter=true;const powder=roll(0)
+iceLane={x:tee.x,y:tee.y,w:30,h:30};const frozen=roll(1)
+assert(frozen>green&&green>fair&&fair>rough&&rough>powder&&powder>sand)
+console.log({fair,green,rough,sand,powder,frozen})
+})()

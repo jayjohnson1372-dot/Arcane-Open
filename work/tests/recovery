@@ -1,0 +1,41 @@
+;(()=>{
+ testWindow(1440,900)
+ const k=storageKey('run'),copy=k+'.backup'
+ if(process.env.IMPORT_RUN){
+  const prior=fs.readFileSync(0,'utf8')
+  const facts=s=>JSON.stringify([s.nine,s.hole,s.heroes,s.mode,s.players.map(p=>[p.score,p.scores,p.strokes,p.gold,p.ball,p.hand.map(a=>a.id),p.deck.map(a=>a.id),p.selected,p.balls])])
+  const before=facts(JSON.parse(prior).S)
+  assert(unpackRun(prior))
+  memory[k]=prior
+  const data=lastRun(null)
+  const s=data.S.version
+  restoreRun(data);assert(facts(S)===before,'Legacy run changed')
+  checkpoint()
+  assert(lastRun(null)?.S.version===56)
+  restoreRun(lastRun(null));assert(facts(S)===before,'Second run changed')
+  console.log('Format',s,'→ 56, golfer, course, hole, score, lie, hand, deck, equipped clubs, ball stock and gold retained through a second load')
+ }
+ checkGame(18,0,false);checkpoint()
+ let before=memory[k]
+ assert(before&&memory[copy]===before)
+ for(const broken of [null,'{"foo":2}',before.slice(0,-9),before.replace('"version":56','"version":55')]){
+  memory[k]=broken;assert(lastRun(null));assert(memory[k]===before)
+ }
+ let v=JSON.parse(before)
+ delete v.integrity
+ for(const change of [s=>s.players=[],s=>s.nine=9,s=>s.hole=12,s=>s.players[0].ball=null,s=>s.players[0].gold=null,s=>s.players[0].hand=[{id:888888}],s=>s.practice=true]){
+  const w=clone(v);change(w.S);assert(!unpackRun(JSON.stringify(w)))
+ }
+ const write=localStorage.setItem
+ localStorage.setItem=()=>{throw new Error('Simulated unavailable storage')}
+ P.gold+=4;checkpoint()
+ assert(journalRun.pending);assert(memory[k]===before)
+ localStorage.setItem=write;flushRun();assert(!journalRun.pending);assert(memory[k]!==before);assert.equal(memory[k],memory[copy])
+ let fail=true
+ localStorage.setItem=(key,val)=>{if(key===k&&fail){fail=false;throw Object.assign(new Error('Test quota'),{name:'QuotaExceededError'})}write(key,val)}
+ P.gold+=3;checkpoint();assert(!journalRun.pending);assert.equal(memory[k],memory[copy])
+ assert.equal(lastRun(null).S.players[0].gold,P.gold)
+ localStorage.setItem=write
+ memory[k]=before;P.gold+=7;checkpoint();assert(journalRun.conflict);assert.equal(memory[k],before)
+ console.log('Intact backup restored on 4 corrupt or missing primaries. 7 malformed runs rejected. Retry, quota and other-window protection passed.')
+})()

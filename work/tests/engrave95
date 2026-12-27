@@ -1,0 +1,54 @@
+// Rebuild the 8-column spell atlas with the Glade tree's own rune alphabet.
+;(()=>{
+ const d=320
+ const image=make(d*8,d*10,()=>{
+  for(let type=0;type<5;type++)for(let f=0;f<16;f++){
+   const hue=type<3?witchColor[type]:'#cc7aff',gold='#ffe7a0',p=f/15
+   const a=type===3?f*TAU/16/4:p*1.52
+   c.save();c.translate((f%8+.5)*d,(2*type+floor(f/8)+.5)*d)
+   const disc=type!==3
+   if(disc){
+    glow(0,0,155,hue+'aa')
+    oval(0,0,132,132,'#180d32ed')
+    ring(0,0,89,89,hue+'77','#301440',2)
+   }
+   c.save();c.rotate(a)
+   const lit=type===3?24:ceil(24*min(1,p*1.8))
+   for(const r of [103,132,138]){
+    c.beginPath();c.arc(0,0,r,-PI/2,-PI/2+TAU*lit/24)
+    brush(6,hue+'45');brush(2.5,hue);brush(1,r===138?gold:'#fff4fc')
+   }
+   for(let j=0;j<lit;j++){
+    const b=j*TAU/24-PI/2,x=117*cos(b),y=117*sin(b)
+    if(j%6)woodSigil(j%6+type,x,y,b+PI/2,1.08,hue,'#fff5e2')
+    else {glow(x,y,28,hue);dia(x,y,11,gold);dia(x,y,7,'#381442');star(x,y,5,'#fffde0')}
+    dia(138*cos(b),138*sin(b),j%6?2:5,gold)
+   }
+   c.restore()
+   if(disc){
+    c.save();c.rotate(-a*.7)
+    for(let i=0;i<6;i++){
+     c.rotate(PI/3);ln(0,-98,85,49,hue+'69',1.5)
+     dia(0,-96,5,gold)
+    }
+    c.restore()
+    glow(0,0,92,hue+'77')
+    const glyphs=[
+     [[0,-55,0,45],[-26,-31,0,-7,26,-31],[-44,24,-21,5,0,24,21,5,44,24],[-32,46,0,22,32,46]],
+     [[-50,-8,-9,-8,14,-32,3,-43,-9,-31],[-37,10,26,10,48,-12,33,-27,24,-17],[-14,26,16,26,29,39,15,51,8,43]],
+     [[-44,-36,-32,5,0,32,32,5,44,-36],[-31,-4,-49,-8], [31,-4,49,-8],[0,49,0,-46,24,-28,0,-14]],
+    ][type]
+    if(glyphs){
+     c.lineJoin=c.lineCap='round'
+     for(const g of glyphs){
+      c.beginPath();for(let k=0;k<g.length;k+=2)c.lineTo(g[k],g[k+1])
+      brush(13,'#160c31');brush(8,hue);brush(3.5,'#fff7e7')
+     }
+    }else moonSeal(0,0,48,gold)
+    if(p>.65){c.globalAlpha=.83*(p-.65)/.35;glow(0,0,145,'#fff0deff')}
+   }
+   c.restore()
+  }
+ })
+ fs.writeFileSync(path.join(root,'art','art-491.webp'),image.toBuffer('image/webp',95))
+})()

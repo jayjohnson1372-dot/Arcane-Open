@@ -1,0 +1,81 @@
+// A full-power wedge from the fairway. A seeded slide carries the ball
+// onto the green, well outside the landing ring. No artificial target art.
+;(()=>{
+ const film=process.env.FILM==='1'
+ if(assets.length)launch()
+ testWindow(1440,900)
+ preferences.motion='Full';preferences.pace='Standard'
+ preferences.assistance=preferences.confirm=false
+ const hand=(...ids)=>{P.hand=ids.map(id=>({id}));resetHandMotion();handStart=clock-3}
+ const sizes=()=>{updateView();cam={...camGoal};return JSON.stringify([camGoal,shotCenter(sight(),firstLanding(sight())),predict(sight(),new Map())])}
+ const stamp=name=>{
+  if(!assets.length)return
+  for(let j=0;j<20;j++)stepFrame(40)
+  save(name)
+ }
+ for(const layout of [18,19,22,0,10,20,21,9,11,6]){
+  checkGame(layout);leaveWitch();journey=travel=passage=highlight=null;screen='';mx=my=-999
+  P.strokes=1;P.club=2;P.approach=false;P.aim={...pin};P.effort=1;P.aimMark=null
+  hand(1,2,7,8,3)
+  const carry=stats().range
+  P.ball={x:pin.x,y:pin.y+carry+25}
+  if(lie(P.ball)!=='Fairway')continue
+  const old=sizes()
+  hand(1,rimekiss,7,8,3)
+  assert.equal(sizes(),old)
+  const st=stats(),first=firstLanding(st)
+  if(first.label!=='Fairway'||st.hops)continue
+  let seed=741200,hit
+  for(;seed<=745200;seed++){
+   S.seed=seed;hit=calcLanding(st)
+   const arc=hit.arcs.at(-1)
+   if(!arc?.slide||arc.end!==1||hit.putts!==1||dist(pin,hit.points[0])<20||lie(hit.points[0])!=='Fairway')continue
+   const middle=arc.track[8]
+   const bend=abs(middle.x-(arc.track[0].x+arc.track.at(-1).x)/2)
+   if(bend>1.75)break
+  }
+  if(seed>745200)continue
+  S.seed=seed
+  console.log(layout,seed,carry,st.radius,predict(st).rows,hit.points,dist(pin,hit.final))
+  if(!assets.length)return
+  if(!film){
+   hand(1,bloodmoon,fetter,hush,nightwing)
+   P.ball.y=pin.y+66
+   resetAim(pin,true,true);P.effort=.6;sizes();stamp('Moon')
+   const prev=cardValues()
+   hand(1,bloodmoon,hush,nightwing)
+   markCast(prev,fetter)
+   assert(activeChange().rows.some(r=>r.label==='Fetter'&&r.good===1))
+   stamp('Fetter')
+   P.effort=1;P.approach=false;P.ball.y=pin.y+carry+25
+   hand(1,2,7,8,3);sizes();stamp('Plain')
+   hand(1,rimekiss,7,8,3);sizes();stamp('Ice')
+  }
+  const dir=path.join(out,'frames')
+  if(film)fs.mkdirSync(dir,{recursive:true})
+  let slideCount=0
+  sizes();handStart=clock-4;S.seed=seed
+  for(let f=0;f<170;f++){
+   if(f===39){
+    swing()
+    assert(flight?.opts[0].arcs.at(-1).slide)
+    assert.deepEqual(flight.opts[0].points,hit.points)
+   }
+   stepFrame(1000/30)
+   if(flight?.takes){
+    const leg=currentLeg(flight.takes[0],clock-flight.start-contactTime)
+    if(leg.arc.slide){
+     slideCount++
+     assert.equal(turfBounce(leg.arc,.07),0)
+     if(slideCount===13)save('MidSlide')
+    }
+   }
+   if(film)fs.writeFileSync(path.join(dir,f+'.jpg'),main.toBuffer('image/jpeg',94))
+  }
+  save('Result')
+  assert(slideCount>8)
+  console.log('Rendered '+slideCount+' slide frames after the initial landing.')
+  return
+ }
+ assert.fail('No fairway setup')
+})()

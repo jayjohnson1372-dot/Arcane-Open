@@ -1,0 +1,32 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900);checkGame(18,1,false)
+ resetLessons()
+ const before=JSON.stringify(S),saved=read('run',null)
+ const show=(id,skip=true)=>{
+  lessonScene='';learned.clear()
+  if(id!=='aim')for(const a in firstLessons)if(a!==id)learned.add(a)
+  if(assets.length){
+   for(let j=0;j<38;j++)stepFrame(51)
+   stepFrame(48,'Help-'+id)
+  }else{clock+=1;coachCue();clock+=1.3;coachCue()}
+  assert.equal(lessonCue?.key,id,id)
+  if(skip)dismissCue()
+  assert(learned.has(id))
+ }
+ for(const id of ['aim','cards','clubs','focus','wind','risk','odds','power'])show(id)
+ assert.equal(JSON.stringify(S),before);assert.deepEqual(read('run',null),saved)
+ resetLessons();coachCue();dismissCue(true);assert(!preferences.assistance)
+ resetLessons();assert(!learned.size)
+ if(!assets.length){flight={putting:true};show('putt');flight=null}
+ openMenu('sets');show('sets');closeMenu()
+ P.strokes=3;endHole(true);highlight=null;advanceFromCard()
+ passage=null;bazaar.intro=false;bazaar.goal=null
+ show('glade')
+ visit(1);passage=null;show('equipment')
+ workshop();show('upgrades')
+ openMenu('tutorial');page=3
+ if(assets.length)stepFrame(180,'HelpReplay')
+ resetLessons();assert.equal(read('lessons',1).length,0);assert(preferences.assistance)
+ console.log('Context tips, progress, skip, replay OK')
+})()

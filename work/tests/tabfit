@@ -1,0 +1,84 @@
+// Verify key tabs against the same hand geometry used by pointer events.
+// Leave room for the bottom line on all prints, including retired saves.
+;(()=>{
+ const art=!!assets.length
+ if(art)launch()
+ testWindow(1440,900);checkGame(18,0);passage=journey=highlight=null
+ screen='';flight=null;overview=false;P.focus=3;P.fx.cast=0
+ preferences.confirm=false;preferences.assistance=false
+ const ids=[130,134,135,137,140,138,141,132,25,19,5,28,23,2,3,9,125,6,7,1]
+ const sample=spells.flatMap((s,i)=>s?[i]:[])
+ let deepest=0,count=0,touches=0,tightest=Infinity
+ c.textAlign='center';c.textBaseline='alphabetic'
+ for(const id of sample){
+  const m=measureEffects(cardEffects(id),id>=wildwoodFirst)
+  for(const line of m.rows)deepest=max(deepest,line.y+line.d)
+ }
+ assert.equal(sample.filter(isHex).length,12)
+ assert.equal(sample.filter(id=>!isHex(id)).length,137)
+ const pos=(x,y)=>[window.innerWidth*(rotated?1-y/H:x/W),window.innerHeight*(rotated?x/W:y/H)]
+ function point(type,x,y){
+   const [clientX,clientY]=pos(x,y)
+   handlers[type]({pointerId:4,isPrimary:true,button:0,pointerType:rotated?'touch':'mouse',type,clientX,clientY,preventDefault(){}})
+ }
+ for(const [w,h] of [[1440,900],[1512,982],[1280,720],[1024,768],[390,844],[2100,900],[850,1090]]){
+  testWindow(w,h)
+  let fixedView
+  for(const n of [1,2,3,4,5,6,7,8,9,10,12,15,20]){
+   resetHandMotion();buttons=[];mx=my=-999;hoverCard=-1;keyboardCard=null;padCard=-1
+   P.hand=ids.slice(0,n).map(id=>({id}))
+   updateView()
+   const view=[camGoal.x,camGoal.y,camGoal.z]
+   if(fixedView)assert.deepEqual(view,fixedView,'aiming camera changed with hand size')
+   else fixedView=view
+   prepareHand()
+   const poses=activeHand
+   assert.equal(poses.length,n)
+   assert.equal(buttons.filter(b=>b.fn.heldPrint).length,n)
+   for(const [i,p] of poses.entries()){
+    const {x,y,w,angle}=p
+    if(i<n-1&&n<=10){
+     const spacing=poses[i+1].x-x
+     assert(spacing>=w*.94-1e-4,'Card '+i+' hides a line in '+n+' cards')
+    }
+    if(i>=8)continue
+    const context=n+' cards, #'+(i+1)+' at '+W+'×'+H
+    for(const lifted of [0,.25,.5,1]){
+     const wide=max(266,w*1.44),grown=w+(wide-w)*lifted
+     const h=grown*1.374,cy=y+w*1.374-h/2-33*lifted
+     const cx=clamp(x-(grown-w)/2,264,W-264-grown)+grown/2,a=angle*(1-lifted)
+     const key=handKeyBox(i,grown,h,a,cx,poses)
+     const gap=key.y-key.size/2+h/2-deepest*h/1050
+     assert(gap>.65,context+' key overlaps the final line. Gap '+gap)
+     tightest=min(tightest,gap)
+     const middle=[cx+key.x*cos(a)-key.y*sin(a),cy+key.x*sin(a)+key.y*cos(a)]
+     const offsets=[[-1,-1],[-1,1],[1,-1],[1,1],[0,0]]
+     for(const [dx,dy] of offsets){
+      const k=key.size/2
+      mx=middle[0]+(dx*cos(a)-dy*sin(a))*k
+      my=middle[1]+(dx*sin(a)+dy*cos(a))*k
+      assert(my+1<H&&my>0&&mx>250&&mx<W-250,'clipped '+context)
+      const target=buttons.findLast(overButton)
+      assert(target?.fn?.heldPrint===P.hand[i],context+' target mismatch')
+      count++
+     }
+     if(!lifted){
+      point('pointerdown',...middle)
+      assert(cardGrip&&cardGrip.card===P.hand[i],'pointer down on '+context)
+      point('pointercancel',...middle)
+      assert(!cardGrip&&P.hand.length===n)
+      touches++
+     }
+    }
+   }
+   if(art&&w===1440&&[5,8,10].includes(n)){
+    keyboardCard=null;mx=my=-999;hoverCard=-1;warm(testTime+1200,8)
+    stepFrame(24,'Hand'+n)
+    keyboardCard=P.hand[n-2];warm(testTime+740,28)
+    stepFrame(24,'Read'+n)
+    assert(hoverCard===n-2)
+   }
+  }
+ }
+ console.log('Tabs:',count,'corner and center checks,',touches,'simulated presses and cancellations. Deepest ink',deepest,'min gap',tightest,'logical pixels')
+})()

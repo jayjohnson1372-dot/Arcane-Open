@@ -1,0 +1,138 @@
+// Cross-card activation and persistence, including the cases where
+// the payment is not the printed cost, and a bonus is awarded twice.
+;(()=>{
+ const art=assets.length>0
+ if(art)launch()
+ testWindow(1440,900)
+ const near=(a,b)=>assert(Math.abs(a-b)<.000001,a+' expected '+b)
+ const focus=(v=3)=>{P.base=3;P.focus=v}
+ const refresh=(name,delay=850)=>{
+  if(!art)return
+  warm(testTime+delay,Math.ceil(delay/33),33);stepFrame(18,name)
+ }
+ const live=()=>[P.focus,P.gold,P.fx.cast,P.fx.power,P.fx.reduce,P.fx.extraSpread,P.fx.hops,P.fx.ignore,P.fx.echo,
+    ...['hand','draw','discard','spent','exile'].map(k=>P[k].map(c=>[c.id,c.serial,c.charm,c.level,c.branch,c.discount].join('.')).join('/'))]
+ const set=(ids,n=3)=>{
+  const hand=ids.map(spec=>typeof spec==='number'?{id:spec}:spec)
+  for(const [i,c] of hand.entries()){
+   const serial=P.hand[i].serial
+   const d=P.deck.find(t=>t.serial===serial)
+   assert(d&&serial)
+   Object.assign(d,c);P.hand[i]={...d}
+  }
+  focus(n);resetHandMotion();handStart=clock;screen=''
+  updateView();Object.assign(cam,camGoal);mx=my=-100
+ }
+ const rawGear=castGear
+ const reload=()=>{const save=read('run',null);assert(save);restoreRun(clone(save))}
+ checkGame(18,0,false)
+ const starting=clone(S)
+ const place=(ids,n)=>{
+  P=(S=clone(starting)).players[S.turn];undo=[]
+  castGear=rawGear
+  set(ids,n)
+ }
+ place([130,137,140,134,9])
+ assert.deepEqual(P.hand.map(c=>activeWord(c)),['Lead','','Clutch','Lead',''])
+ refresh('FirstHand')
+ const opening=live()
+ play(0)
+ assert.equal(castChange.word,'Lead')
+ near(P.fx.power,.20)
+ assert.deepEqual(P.hand.map(c=>activeWord(c)),['Clutch','','',''])
+ refresh('LeadCast',230)
+ refresh('SecondHand',520)
+ play(0)
+ near(P.fx.reduce,groveFx(137).reduce)
+ assert.equal(P.focus,0);assert.equal(P.fx.echo,1)
+ assert.equal(P.fx.hops,1)
+ assert.equal(castChange.word,'Clutch')
+ refresh('ReadyCombo',670)
+ if(art){
+  assert.equal(playedCards.length,0)
+  console.log('Rendered Lead into Clutch')
+  return
+ }
+ const final=live()
+ reload();assert.deepEqual(live(),final)
+ revert();assert.equal(activeWord(P.hand[0]),'Clutch')
+ revert();assert.deepEqual(live(),opening)
+ assert.equal(activeWord(P.hand[0]),'Lead')
+ place([18,131,135,137,140])
+ play(0)
+ assert.equal(cost(P.hand[0]),0)
+ assert.equal(activeWord(P.hand[0]),'')
+ focus(0);play(0);assert.equal(P.fx.hops,0)
+ assert.equal(activeWord(P.hand[0]),'')
+ const cash=P.gold
+ play(0);assert.equal(P.gold,cash+8)
+ near(P.fx.reduce,.20)
+ reload();assert.equal(P.gold,cash+8);revert();assert.equal(P.gold,cash)
+ place([9,137,135,131,139],2)
+ assert.equal(activeWord(P.hand[1]),'Clutch')
+ play(0)
+ assert.equal(P.focus,3);assert.equal(activeWord(P.hand[0]),'')
+ assert.equal(activeWord(P.hand.at(-1)),'')
+ play(0);assert.equal(P.fx.echo,0)
+ assert.equal(activeWord(P.hand[0]),'Clutch')
+ play(0)
+ near(P.fx.reduce,groveFx(137).reduce+.2)
+ for(const [grant,payment] of [[{firstBig:1},1],[{first:1},1],[{twice:1},2],[{firstBig:2},0]]){
+  place([137,1,2,3,4],payment)
+  castGear=()=>grant
+  assert.equal(cost(P.hand[0]),payment)
+  const effect=inspectCast(0)
+  assert.equal(effect.after,0)
+  play(0)
+  assert.equal(P.focus,0)
+  assert.equal(P.fx.echo,payment?grant.twice?2:1:0)
+ }
+ place([135,1,2,3,4],1)
+ castGear=()=>({twice:1,exile:1})
+ const old=P.gold
+ play(0)
+ assert.equal(P.gold,old+16)
+ near(P.fx.reduce,.4)
+ assert.equal(P.focus,1,'one rebate per exiled physical card')
+ assert.equal(P.exile.length,1)
+ place([139,130,3,4,137])
+ castGear=()=>({twice:1})
+ play(0);assert.equal(P.focus,4)
+ assert.equal(P.hand.length,8);assert(!activeWord(P.hand[0]))
+ place([{id:130,level:4,branch:1,charm:'surge'},132,139,3,1])
+ play(0)
+ near(P.fx.power,.20+.10+.15)
+ const blessed=live()
+ reload();assert.deepEqual(live(),blessed);revert()
+ assert.equal(P.hand[0].charm,'surge');assert.equal(P.hand[0].branch,1)
+ const ids=cardPool.filter(id=>id>=wildwoodFirst)
+ for(const id of ids){
+  place([id,1,2,3,7])
+  const card=P.hand[0],word=groveSpecs[id-groveFirst].word
+  if(word==='Clutch')focus(cost(card))
+  if(word==='Rescue'){
+   for(let x=0;x<1000;x+=5){
+    const q={x,y:P.ball.y}
+    if(lie(q)==='Rough'){P.ball=q;break}
+   }
+  }
+  assert.equal(activeWord(card),word,'bonus active '+id)
+  const baseline=live(),cursor=S.seed
+  play(0);assert.equal(castChange.word,word)
+  const spent=live()
+  reload()
+  assert.deepEqual(live(),spent,'exact restored print '+id)
+  revert()
+  assert.deepEqual(live(),baseline,'rolled back '+id)
+  assert.equal(S.seed,cursor);assert.equal(activeWord(P.hand[0]),word)
+  play(0);assert.deepEqual(live(),spent)
+ }
+ // Competing finishing orders have genuinely different consequences.
+ place([131,137,135,130,136])
+ const found=rivalOptions().map(a=>a.ids.join('.'))
+ assert(found.some(ids=>ids==='130.137'))
+ assert(found.some(ids=>ids==='136.131'))
+ assert(found.some(ids=>ids==='131.137'))
+ assert(found.some(ids=>ids==='137.131'))
+ console.log('Every new print replays after save and undo. Mixed Lead/Clutch, free, discounted, rebated, engraved and doubled casts agree.')
+})()

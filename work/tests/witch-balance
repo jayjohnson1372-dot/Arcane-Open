@@ -1,0 +1,91 @@
+// Paired comparisons in the actual hole loop. Borrow Practice scoring so the
+// planner can play the same tour layout repeatedly. Only visitation changes.
+;(()=>{
+ let armed=false,line=null
+ const steps=Number(process.env.PAIRS||12)
+ const byId=Object.fromEntries(witchPrints.map(([n])=>[n,{drawn:0,discarded:0,heldAtSwing:0}]))
+ const begins=Date.now(),raw=loadCourse,gates=visitation,receive=takeCard,pay=releaseCurse
+ isRival=()=>true;checkpoint=updateView=startTee=()=>{}
+ loadCourse=()=>raw(false)
+ visitation=(run=S,commit=false)=>{
+  if(!armed)return null
+  const practice=run.practice
+  try{run.practice=false;return gates(run,commit)}
+  finally{run.practice=practice}
+ }
+ takeCard=(card,i)=>{
+  if(isHex(card.id)){assert(armed);byId[spells[card.id][0]].drawn++;line.drawn++}
+  receive(card,i)
+ }
+ releaseCurse=(i,v)=>{
+  const id=P.hand[i].id
+  assert(armed&&v===spells[id][1]&&P.focus>=v&&isHex(id))
+  byId[spells[id][0]].discarded++;line.wards++
+  const focus=P.focus
+  pay(i,v);assert.equal(P.focus,focus-v);assert(!heldHex(id))
+ }
+ const res={seedCount:steps,plan:'full',byId,holes:[],records:[]}
+ testWindow(1440,900)
+ for(const slot of courseOrder.flatMap(id=>roundOrder(id).filter(k=>witchSeals[k]))){
+  line={layout:slot,name:holes[slot].name,pairs:0,base:0,cursed:0,better:0,worse:0,equal:0,maxLoss:0,delta2:0,wards:0,drawn:0,redrawn:0,stacked:0,first:[0,0,0,0],distinct:[0,0,0,0]}
+  res.holes.push(line)
+  armed=false
+  checkGame(slot,0)
+  for(let hero=0;hero<8;hero++)for(let j=0;j<steps;j++){
+   const seed=(140101^Math.imul(12171,j+1)^Math.imul(14470219,hero+29)^Math.imul(7674167,slot))>>>0
+   const a=[],masks=[],seen=new Set()
+   let normal=null
+   for(const flag of [false,true]){
+    armed=flag
+    delete S.vesperOrder;S.heroes[0]=hero;S.seed=seed;S.weatherSeed=(seed^17558229)>>>0;S.wind=null;S.sky=null
+    P=S.players[0]=player();P.deck=houseDeck(hero,j%2)
+    startHole()
+    const teeOrder=JSON.stringify([S.seed,S.sky,S.wind,...[...P.hand,...P.draw].filter(ordinaryCard)])
+    if(!armed)normal=teeOrder
+    else{
+     assert.equal(teeOrder,normal)
+     assert.equal(hexMask([...P.hand,...P.draw]),hexMask(visitation().map(id=>({id}))))
+     assert.equal(P.hand.length,5)
+     line.first[P.hand.filter(a=>isHex(a.id)).length]++
+    }
+    let shot=0
+    while(!screen){
+     const initial=hexMask(P.hand)
+     const plan=prepareRival()
+     assert(!screen&&P.focus>=0&&Number.isFinite(plan.effort))
+     const discarded=plan.ids.filter(isHex)
+     const held=P.hand.filter(a=>isHex(a.id)).map(a=>a.id)
+     if(armed){
+      const all=discarded.concat(held)
+      if(all.length>1)line.stacked++
+      for(const id of all){
+       if(seen.has(id))line.redrawn++
+       seen.add(id)
+      }
+      for(const id of held)byId[spells[id][0]].heldAtSwing++
+      assert.equal([...P.hand,...P.draw,...P.discard].filter(a=>isHex(a.id)).length,3)
+      masks.push([initial,hexMask(discarded.map(id=>({id}))),hexMask(P.hand)])
+     }else assert(!initial&&!discarded.length&&!held.length)
+     assert(shot<17)
+     S.seed=(seed^Math.imul(923153,++shot))>>>0
+     swing();assert(flight);finishFlight()
+     if(screen==='pick')settle(rivalBest(choices))
+    }
+    assert.equal(screen,'practiceDone')
+    assert.equal(P.deck.filter(a=>isHex(a.id)).length,armed?3:0)
+    assert([P.draw,P.discard,P.spent,P.hand,P.exile].every(p=>p.every(ordinaryCard)))
+    a.push(P.strokes);undo=[];parts=[]
+   }
+   const delta=a[1]-a[0]
+   line.pairs++;line.base+=a[0];line.cursed+=a[1];line.delta2+=delta*delta
+   line.maxLoss=max(line.maxLoss,delta);line.distinct[seen.size]++
+   line[delta>0?'worse':delta<0?'better':'equal']++
+   res.records.push({slot,hero,j,seed,base:a[0],cursed:a[1],masks})
+  }
+  fs.writeFileSync(path.join(out,'witch-pairs.json'),JSON.stringify(res))
+  console.log(line.name,line.pairs,'pairs. Added',line.cursed-line.base,'strokes. Drew',line.drawn,'curses. Paid',line.wards,'at',round((Date.now()-begins)/1000),'s')
+ }
+ assert.equal(res.holes.length,4)
+ assert(Object.values(byId).every(r=>r.drawn===r.discarded+r.heldAtSwing))
+ console.log(JSON.stringify(byId))
+})()

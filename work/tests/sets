@@ -1,0 +1,41 @@
+;(()=>{
+if(assets.length)launch()
+testWindow(1440,900)
+checkGame(17,2)
+const byGear=[...shopRacks.flat(),...ballBook.slice(1)]
+assert.deepEqual(byGear.filter(a=>crestOf(a)==null).map(q=>q.name),[])
+const close=(a,b)=>assert(abs(a-b)<.00001,a+' ≠ '+b)
+S.wind={angle:0,mph:21,index:17}
+for(let i=0;i<6;i++){
+ const set=crests[i]
+ const kit=shopRacks.map(row=>row.find(a=>crestOf(a)===i)?.id)
+ P.selected=[0,kit[1],kit[2]];P.club=0;P.balls=[0,set.balls[0]];P.slot=0
+ assert.equal(harmony().counts[i],2,set.name)
+ const saveState=JSON.stringify(P),quote=appraiseGear(ballInfo(P.balls[1]))
+ assert.equal(harmony(P,ballInfo(P.balls[1])).counts[i],3)
+ assert.equal(JSON.stringify(P),saveState)
+ assert(quote.length)
+ const base=P.selected
+ P.selected=[0,8,16]
+ const st=stats()
+ P.selected=base
+ if(i===0)close(stats().drift,st.drift*.8)
+ if(i===1)assert.equal(harmony().coin,2)
+ if(i===2){P.slot=1;assert(stats().treePass)}
+ if(i===3){
+  const change=stats().range
+  P.fx.cast=3;close(stats().range,change+currentClub().carry*.09);P.fx.cast=0
+ }
+ if(i===4)close(stats().roll,st.roll*.82)
+ if(i===5)close(stats().radius,st.radius-currentClub().spread*.06)
+ P.slot=0
+}
+if(assets.length){
+ P.selected=[24,44,65]
+ P.balls=[0,14,15,24]
+ P.racks=[[0,24,88],[8,44],[16,17,65]]
+ bagOpen();stepFrame(44,'Bag')
+ openCrests(ballInfo(14));stepFrame(28,'Crests');closeMenu();closeMenu()
+}
+console.log('Verified',byGear.length,'shop pieces, six sets, matching and removing pieces, and preview isolation.')
+})()

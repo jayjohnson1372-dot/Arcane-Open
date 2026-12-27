@@ -1,0 +1,6 @@
+;(()=>{
+ launch();testWindow(1440,900);stepFrame(45,'Title')
+ assert(buttons.length>=11)
+ checkGame(18,0,false);checkpoint();showTitle();testWindow(1024,768);stepFrame(45,'Saved')
+ assert(buttons.some(b=>b.fn===resumeTitle))
+})()

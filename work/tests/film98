@@ -1,0 +1,61 @@
+// A/B playback from two real lies on the same course. Each section shows a
+// fixed crop at 1:1 scale with the full return and dive at gameplay speed.
+// Use a different output directory from the normal PNG tests.
+;(()=>{
+ launch();testWindow(1440,900);preferences.assistance=false;preferences.motion='Full'
+ for(const folder of ['Swings','Clearing'])fs.mkdirSync(path.join(out,folder),{recursive:true})
+ const exportFrame=(folder,index,surface)=>fs.writeFileSync(path.join(out,folder,index+'.jpg'),surface.toBuffer('image/jpeg',96))
+ checkGame(18);leaveWitch();highlight=journey=travel=passage=null;screen=''
+ const hole=burrows[0],rate=30
+ const scenes=[[-15,8],[13,-8]].map(([x,y])=>{
+  const at={x:hole.x+x,y:hole.y+y}
+  gopherVisit(gopherLie({final:at}))
+  const j=journey
+  cam={...camGoal};cameraStep(0)
+  const draw=drawGopher
+  drawGopher=()=>{}
+  const base=make(W,H,()=>world())
+  drawGopher=draw
+  return {j,base}
+ })
+ assert.equal(scenes[0].j.side,1)
+ assert.equal(scenes[1].j.side,-1)
+ const pair=make(1088,680,()=>{}),pen=pair.getContext('2d')
+ const contact=ceil((max(...scenes.map(s=>s.j.hit))+.20)*rate)
+ const count=ceil(max(...scenes.map(s=>s.j.len-s.j.hit))*rate)+contact+7
+ const start=clock
+ for(let i=0;i<count;i++){
+  clock=start+i/rate
+  for(const [n,{j,base}] of scenes.entries()){
+   journey=j;camGoal=cam={...j.camera};cameraStep(0)
+   j.t=clamp(j.hit+(i-contact)/rate,0,j.len)
+   c.drawImage(base,0,0);drawGopher(j)
+   pen.drawImage(main,448,93,544,680,544*n,0,544,680)
+  }
+  pen.fillStyle='#331f11';pen.fillRect(541,0,6,680)
+  pen.fillStyle='#ffd382';pen.fillRect(543,0,2,680)
+  exportFrame('Swings',i,pair)
+  if(i===contact||i===contact+5||i===contact+81)save('Sides'+(i-contact),pair)
+ }
+ console.log('Both directions:',count,'frames. Contact at',contact)
+ journey=null
+ checkGame(18,0,false);preferences.assistance=false
+ P.strokes=par-1;endHole(true);journey=highlight=null;advanceFromCard()
+ quickVisit(0);leaveStall();passage=null;bazaar.intro=false;bazaar.goal=null;bazaar.route=[]
+ Object.assign(bazaar,{x:536,y:593,dir:5})
+ P.gold=110;mx=my=-200
+ clock+=4;stepFrame(30,'Market')
+ const pos=[bazaar.x,bazaar.y],n=rate*10
+ for(let i=0;i<n;i++){
+  stepFrame(1000/rate)
+  assert.deepEqual([bazaar.x,bazaar.y],pos)
+  exportFrame('Clearing',i,main)
+ }
+ console.log('Clearing:',n,'frames with player controls')
+ quickVisit(5);passage=null
+ const terms=(...kinds)=>({offers:kinds.map((kind,i)=>({kind,price:treeDeals[kind].cost,seed:2715+i}))})
+ P.sale.wood=terms('dawn','still');stepFrame(24,'Two')
+ P.sale.wood=terms('surge','dawn','rare');stepFrame(24,'Three')
+ leaveStall();passage=null;stepFrame(34,'Steps')
+ preferences.motion='Reduced';clock+=5;stepFrame(16,'Quiet')
+})()

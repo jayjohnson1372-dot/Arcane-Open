@@ -1,0 +1,18 @@
+;(()=>{
+ if(assets.length)launch()
+ testWindow(1440,900)
+ preferences.assistance=false
+ for(const [i,who] of [[56,1],[51,2],[81,1]]){
+  Math.random=rng(93287+21203*i)
+  checkGame(i,who);highlight=null;clock+=2
+  const alt=[]
+  for(const t of (i===56?[1,.92,.85,.75,.65,.55]:[1])){
+   P.effort=t;updateView();Object.assign(cam,camGoal)
+   const st=stats(),o=landing(st,0,0)
+   const d=predict(st,null,false)
+   alt.push([t,o.label,+(100*d.penalty).toFixed(2),d.rows[0][0],d.rows[0][2]])
+   if(assets.length&&(t===1||t===.75)){warm(testTime+1734,4,175);stepFrame(140,'Shot-'+i+'-'+round(t*100))}
+  }
+  console.log(map.name,par,golfers[who][0],JSON.stringify(alt))
+ }
+})()

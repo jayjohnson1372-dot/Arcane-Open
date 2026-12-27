@@ -1,0 +1,87 @@
+;(()=>{
+ testWindow(1440,900)
+ Object.assign(preferences,{motion:'Full',pace:'Standard',follow:true})
+ let swings=0,taps=0,touches=0
+ const keys=new Set()
+ for(const key of Object.keys({...clubVoices,...turfNoises})){
+  const a=courseWave(key,44100),b=courseWave(key,44100)
+  let peak=0
+  for(let i=0;i<a.length;i++){
+   assert(a[i]===b[i])
+   peak=max(peak,abs(a[i]))
+  }
+  assert(peak>.009&&peak<.25,key)
+  keys.add(a.slice(4,18).join(','))
+ }
+ assert.equal(keys.size,Object.keys(clubVoices).length+Object.keys(turfNoises).length)
+ const played=[]
+ fieldSound=(key,v=1,rate=1,pan=0)=>{assert(Number.isFinite(v*rate*pan)&&rate>0&&v>=0);played.push(key)}
+ for(let h=0;h<8;h++){
+  for(let club=0;club<4;club++)for(const power of [.18,.6,1]){
+   assert.equal(readStroke(h,club,0,power).j,club===3?3:0)
+   const stages=new Set()
+   for(let i=-860;i<601;i+=3){
+    const pose=readStroke(h,club,i/1000,power)
+    exposeInk(pose.j,pose.next,pose.mix,j=>{
+     stages.add(j)
+     assert(j>=0&&j<=(club===3?5:31))
+     if(h===2)assert(j!==20&&j!==21,'duplicate wizard club')
+    })
+   }
+   assert(stages.size>=(club===3?4:9))
+   swings++
+  }
+  for(let k=0;k<3;k++){
+   checkGame(18+h,h);leaveWitch();journey=travel=passage=highlight=null;screen=''
+   P.club=k;P.fx.hops=h%2;P.fx.cast=1;P.effort=1
+   clock=10;launchShot();if(!flight.takes)filmShot()
+   const f=flight
+   if(h%2)assert.equal(f.st.trail.id,'hop')
+   assert(f.st.trail.energy>=1)
+   const state=S.seed
+   for(const hz of [24,30,60,90,120]){
+    played.length=0
+    const own={...f,start:10,takes:f.takes.map(t=>shotTimeline(t.o,f.st))}
+    for(let i=0;i<hz*6;i++){
+     clock=10+i/hz
+     showStrikeOnce(own,1/hz)
+     const t=clock-own.start-contactTime
+     fieldSounds(own,t)
+     if(own.hit&&own.when==null)own.when=t
+    }
+    assert(own.when>=0&&own.when<.0001,'off contact '+hz)
+    for(const cue of ['windup',clubTimbers[k],'chime'])assert.equal(played.filter(p=>p===cue).length,1,cue)
+    touches++
+   }
+   for(const take of f.takes)for(const {arc} of take.legs)if(arc.phase==='roll'&&arc.seconds>0){
+    assert(dist(rollPosition(arc,arc.seconds+1e-3),pointOnArc(arc,arc.end))<1e-5)
+    assert(!turfBounce(arc,0)&&!turfBounce(arc,arc.seconds))
+    const time=firstReboundTime(arc)
+    if(time>1e-5){
+     assert(turfBounce(arc,time*.5)>0&&turfBounce(arc,time)<1e-6)
+     taps++
+    }
+   }
+   assert.equal(S.seed,state)
+   played.length=0
+   for(const t of [.64,.72,1])settleInCup(pin,0,t)
+   assert.deepEqual(played,['lid'])
+  }
+ }
+ assert(taps>0)
+ const v={x:100,y:200,z:1.9}
+ const f={st:{effort:1,club:0,a:{x:0,y:-1},travel:312},takes:[{duration:2,o:{holed:true}}]}
+ P.strokes=0
+ f.drama=strokeDrama(f)
+ assert(f.drama.ace&&f.drama.heavy)
+ const q=impactKick(v,f,contactTime+.021)
+ assert(dist(v,q)>0&&dist(v,q)*v.z<=2.45)
+ assert(closeTempo(f,contactTime+1.9)<.55)
+ assert.equal(1,closeTempo(f,contactTime+.6))
+ preferences.motion='Reduced'
+ assert.equal(1,closeTempo(f,contactTime+1.9))
+ assert.equal(v,impactKick(v,f,contactTime+.021))
+ const multiple=strokeDrama({...f,takes:[...f.takes,...f.takes]})
+ assert(!multiple.linger)
+ console.log({swings,touches,taps,distinct:keys.size})
+})()

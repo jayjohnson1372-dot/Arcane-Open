@@ -1,0 +1,134 @@
+// Preserve identities, existing choices and turn state when crossing Build 84 → 85.
+;(()=>{
+ const cut=[15,22,23,27,61,92],names=['Distance Control','Stinger','Dispel','Foot Wedge','Barkskin','Badger Burrow']
+ assert.deepEqual([...retiredThisEdition],cut)
+ assert.deepEqual(cut.map(k=>spells[k][0]),names)
+ assert.equal(cardPool.length,83)
+ assert.equal(cardPool.length+myths.length,86)
+ const kept=a=>a.every(v=>playablePrint(v.id??v))
+ const signed=data=>{const raw=JSON.stringify(data);return raw.slice(0,-1)+',"integrity":"'+runStamp(raw)+'"}'}
+ const tags=['deck','hand','draw','discard','spent','exile']
+ const verify=s=>{
+  for(const g of s.players)for(const p of [g,g.before,g.lastLie])if(p){
+   for(const k of tags)assert(kept(p[k]||[]),'Retired copy in '+k)
+   assert(kept(p.fx?.faces||[]))
+  }
+  for(const deck of Object.values(s.trimmedGuests||{}))assert(kept(deck))
+ }
+ assert(cut.every(id=>!playablePrint(id)&&!treeRares.has(id)&&!treeUncommons.has(id)&&!rivalEffect(id)&&!inksById[id]))
+ assert(kept(trialOrder.map(i=>groveFirst+i)))
+ assert(kept(activeLibrary))
+ for(let hero=0;hero<8;hero++){
+  for(let style=0;style<2;style++){
+   const deck=houseDeck(hero,style)
+   assert.equal(deck.length,15);assert(kept(deck))
+   if(!style)assert.deepEqual(deck.map(c=>c.id),starter)
+  }
+  for(let hole=0;hole<83;hole++){
+   const deck=campDeck(hero,hole,cardPool.length*hero+17)
+   assert.equal(deck.length,15);assert(kept(deck))
+  }
+ }
+ testWindow(1440,900)
+ checkGame(18,0,false)
+ const normal=clone({S,screen:'',undo:[],choices:[]})
+ const all=new Set()
+ for(let i=1;i<=4000;i++){
+  S.seed=Math.imul(i,2654435761)>>>0
+  const sample=scoreOffer().ids
+  assert(kept(sample)&&new Set(sample).size===3)
+  for(const id of sample)all.add(id)
+ }
+ assert.deepEqual([...all].sort(),cardPool.slice().sort())
+ for(const kind of ['fresh','common','uncommon','rare'])assert(kept(treeOptions(kind)))
+ for(const id of cut){
+  const old=clone(normal),p=old.S.players[0],copy={id,serial:48}
+  const front=p.draw[0]
+  p.hand.splice(1,0,copy);p.deck.push(copy)
+  for(const k of ['discard','spent','draw','exile'])p[k].push({...copy})
+  p.fx.faces=[1,id,7];p.offer={ids:[id,7,3],done:false,pick:id}
+  p.before=clone(p);p.lastLie=clone(p)
+  old.S.trimmedGuests={4:[19,1,3,id,4,7,8,2,10,1]}
+  old.undo=[clone(old.S)]
+  const data=unpackRun(signed(old))
+  assert(data);verify(data.S);verify(data.undo[0])
+  const g=data.S.players[0]
+  assert.deepEqual(g.hand[1],front)
+  assert.deepEqual(g.fx.faces,[1,7])
+  assert.equal(g.offer.pick,null);assert.equal(g.offer.ids.length,3)
+  assert(kept(g.offer.ids));assert.deepEqual(g.offer.ids.slice(1),[7,3])
+  assert.equal(g.deck.length,15)
+  const one=JSON.stringify(data)
+  cleanLegacyPiles(data);assert.equal(JSON.stringify(data),one)
+  assert.equal(old.S.seed,data.S.seed)
+  assert.equal(g.focus,p.focus);assert.equal(g.gold,p.gold)
+  restoreRun(old);verify(S)
+  assert.deepEqual(P.offer.ids,g.offer.ids)
+  assert.deepEqual(P.deck.map(c=>c.id),starter)
+  revert();verify(S)
+ }
+ // A cancelled dialog must restore the last paid cost once. If a
+ // discard vanished, the player cannot be trapped in a blank picker.
+ for(const [mode,id] of [['control',15],['foot',27],['forget',19],['recall',35]]){
+  const old=clone(normal),p=old.S.players[0]
+  if(id===19||id===35)p.discard=[{id:61}]
+  p.hand.push({id});p.deck.push({id})
+  old.undo=[clone(old.S)]
+  p.hand.pop();p.spent.push({id});p.focus--;p.fx.cast++;p.played++
+  old.screen=mode
+  const resume=unpackRun(signed(old))
+  assert.equal(resume.screen,'');assert.equal(resume.undo.length,0)
+  assert.equal(resume.S.players[0].focus,p.focus+1)
+  verify(resume.S)
+  const fallback=clone(old);fallback.undo=[]
+  const second=unpackRun(signed(fallback))
+  assert.equal(second.screen,'');assert.equal(second.S.players[0].focus,p.focus+1)
+  cleanLegacyPiles(second);assert.equal(second.S.players[0].focus,p.focus+1)
+ }
+ for(const [hero,outgoing,incoming] of [[1,92,28],[7,61,95]]){
+  const saved=clone(normal),p=saved.S.players[0]
+  saved.S.heroes[0]=hero;saved.S.deckStyle=1
+  p.deck=houseDeck(hero,1).map((a,i)=>({...a,serial:i+1}))
+  p.deck[5]={id:outgoing,serial:6,level:3,charm:'well'}
+  p.deck.push({id:outgoing,serial:28})
+  p.hand=[{...p.deck[5]}];p.draw=p.deck.filter(c=>c.serial!==6)
+  saved.undo=[clone(saved.S)]
+  const data=unpackRun(signed(saved))
+  for(const state of [data.S,...data.undo]){
+   verify(state)
+   const g=state.players[0]
+   assert.equal(g.deck.length,15)
+   assert.deepEqual(g.deck[5],{id:incoming,serial:6,level:3,charm:'well'})
+   assert.deepEqual(g.hand[0],g.deck[5])
+  }
+  restoreRun(saved);verify(S);assert.equal(P.deck[5].id,incoming)
+ }
+ checkGame(18,0,false)
+ P.strokes=par-1;endHole(true);highlight=journey=null
+ P.offer.ids=[15,1,23]
+ const tally=clone({S,screen,undo:[],choices:[]})
+ restoreRun(clone(tally));assert.equal(screen,'tally')
+ const offer=P.offer.ids.slice();assert(kept(offer));assert.equal(offer[1],1)
+ assert.equal(new Set(offer).size,3)
+ restoreRun(clone(tally));assert.deepEqual(P.offer.ids,offer)
+ advanceFromCard(23);assert.equal(screen,'tally')
+ advanceFromCard();quickVisit(0);leaveStall()
+ const glade=clone({S,screen:'reward',undo:[],choices:[]})
+ for(const [kind,choices] of [['common',[27,7,92,10]],['uncommon',[22,8,17]],['fresh',[61,19,15]]]){
+  const past=clone(glade),player=past.S.players[0]
+  player.sale.wood={paid:true,kind,choices,price:treeDeals[kind].cost,seed:85722}
+  restoreRun(past)
+  const results=P.sale.wood.choices
+  assert(kept(results));assert.equal(results.length,choices.length)
+  assert.equal(new Set(results).size,choices.length)
+  assert.equal(results[1],choices[1]);assert.equal(P.gold,glade.S.players[0].gold)
+  assert(treePending())
+  const reread=lastRun(null);restoreRun(reread)
+  assert.deepEqual(P.sale.wood.choices,results);assert.equal(P.gold,glade.S.players[0].gold)
+ }
+ const finished=clone(glade)
+ finished.S.players[0].sale.wood={paid:true,done:true,received:15,print:{id:15},kind:'copy',oldPrint:{id:15}}
+ restoreRun(finished)
+ assert(!treePending());assert(P.sale.wood.done&&P.sale.wood.retired);assert(!P.sale.wood.received)
+ console.log('Six cuts verified across 86 surviving cards, 16 starter decks, 664 guest hands, 4,000 rewards, active shots, undo, four pending prompts and paid tree reloads.')
+})()

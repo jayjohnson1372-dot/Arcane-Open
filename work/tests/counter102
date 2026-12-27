@@ -1,0 +1,93 @@
+// Exercise the real six positions, controls and saves, including a trade.
+;(async()=>{
+ testWindow(1440,900);loadIllustrations();checkGame(18,0,false)
+ preferences.assistance=false;preferences.motion='Full';preferences.pace='Standard'
+ P.strokes=par;endHole(true);journey=highlight=travel=null;advanceFromCard()
+ quickVisit(0);leaveStall();visit(1);passage=null
+ const ids=[161,312,313,314,315,316,317,318,319,320,454,455,456,457,...tradeSheets]
+ for(const id of ids){
+  const file=fs.readdirSync(path.join(root,'art')).find(f=>f.startsWith('art-'+id+'.'))
+  if(file)bank[id]??=await loadImage(path.join(root,'art',file))
+ }
+ const draw=()=>{
+  buttons=[];mx=my=-10
+  const before=JSON.stringify(S)
+  c.save();c.scale(canvas.width/W,canvas.height/H);merchantTable(true);c.restore()
+  assert.equal(JSON.stringify(S),before,'Draws must not modify the save')
+ }
+ const press=(x,y)=>{
+  const b=buttons.slice().reverse().find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h)
+  assert(b,'no button at '+x+','+y)
+  handlers.pointerdown({isPrimary:true,button:0,pointerId:4,clientX:x*window.innerWidth/W,clientY:y*window.innerHeight/H,preventDefault(){}})
+ }
+ const key=(key,repeat=false)=>gameKey({key,repeat,preventDefault(){}})
+ const sel=(j)=>{draw();press((W-1440)/2+147+730*floor(j/3)+208*(j%3),(H-900)/2+479);assert.equal(3*shelf+selection,j)}
+ const n=clone(P.sale.stock),dice=S.seed
+ for(const guest of [false,true]){
+  P.sale.fox=guest;enterShop()
+  assert.deepEqual(counterSheets(),[497,501,503,guest?500:499])
+  assert.deepEqual(new Set(Array.from({length:660},(_,i)=>merchantCel(clock=i/60,{at:0},guest))),new Set([0,1,2,3,4,5,6,7,8]))
+  assert.deepEqual(new Set(Array.from({length:660},(_,i)=>merchantCel(clock=i/60,null,guest))),new Set([0,1,2,3,4,5]))
+  preferences.motion='Reduced';assert(reduceIdle.matches)
+  for(let i=0;i<180;i++){clock=i/60;assert.equal(merchantCel(clock,{at:0},guest),0)}
+  preferences.motion='Full'
+  for(const [w,h] of [[1440,900],[1280,720],[1024,768]]){
+   testWindow(w,h);clock=4
+   for(let i=0;i<6;i++)sel(i)
+  }
+  testWindow(1440,900);clock=8;enterShop();P.gold=0
+  key('Enter');assert.equal(shelf,0);assert.equal(selection,0)
+  key('ArrowLeft');assert.equal(shelf,1);assert.equal(selection,2)
+  key('ArrowDown');assert.equal(shelf,0);assert.equal(selection,2)
+  key('ArrowRight');assert.equal(shelf,1);assert.equal(selection,0)
+  key('Enter');assert.equal(P.gold,0);assert.equal(P.sale.sold.flat().length,0)
+  draw();assert(!buttons.some(b=>b.y===763),'Insufficient funds')
+  for(const [x,y,k] of [[260,50,'equipment'],[1090,50,'workshop'],[1230,50,'nextMap'],[1140,734,'sets']]){
+   draw();press(x,y);assert.equal(screen,k);closeMenu();assert.equal(screen,'reward');assert.equal(P.marketTab,1)
+  }
+  assert.equal(S.seed,dice);assert.deepEqual(P.sale.stock,n)
+ }
+ // A full bag should not charge before a specific trade slot is chosen.
+ P.gold=500;P.sale.fox=false
+ const before=career.counts.purchases||0
+ const held=ballBook.slice(1).filter(b=>!n[0].includes(b.id)).slice(0,3).map(b=>b.id)
+ P.balls=[0,...held];for(const id of held)P.ballHits[id]=2
+ sel(0);const ball=counterPiece(0,0)
+ draw();press(1105,774);assert.equal(trade,ball);assert.equal(P.gold,500)
+ draw();assert.equal(buttons.length,4)
+ key('u');assert.equal(screen,'reward')
+ key('Escape');assert(!trade&&P.marketTab===1)
+ key('Enter');assert.equal(trade,ball);key('2')
+ assert.equal(P.balls[2],ball.id);assert.equal(P.slot,2)
+ assert.equal(P.ballHits[ball.id],3);assert(!Object.hasOwn(P.ballHits,held[1]))
+ assert.equal(P.gold,500-ball.price);assert(soldOffer(0,0));draw()
+ key('Enter');buyStock(ball);assert.equal(P.gold,500-ball.price)
+ const driver=counterPiece(1,0),other=shopRacks[0].filter(a=>a.id!==driver.id).slice(0,2)
+ P.racks[0]=[0,...other.map(a=>a.id)]
+ sel(3);draw();press(1130,773);assert.equal(trade,driver)
+ draw();press(962,441);assert.equal(currentClub(0),driver)
+ assert.equal(P.gold,500-driver.price-ball.price)
+ sel(1);key('Enter');assert(trade);key('1',true);assert(trade);key('Escape')
+ draw();press(1380,51);assert.equal(P.marketTab,-1)
+ restoreRun(clone(read('run',null)));journey=passage=null
+ if(P.marketTab!==1)visit(1)
+ passage=null
+ assert.deepEqual(P.sale.stock,n);assert(soldOffer(0,0)&&soldOffer(1,0))
+ assert.equal(currentClub(0),driver);assert.equal(P.balls[2],ball.id)
+ assert.equal(career.counts.purchases,before+2)
+ assert.equal(P.gold,500-driver.price-ball.price)
+ for(const i of [1,2,4,5]){
+  sel(i);draw();press(1140,774);if(trade)key('1')
+ }
+ assert.equal(P.sale.sold.flat().length,6);assert.equal(standDetail(1),'Sold out')
+ // The two later ball purchases used the same trade slot.
+ assert(soldOffer(0,1)&&!owned(counterPiece(0,1),0))
+ const caption=ledgerText,words=[]
+ ledgerText=(s,...args)=>{words.push(s);caption(s,...args)}
+ sel(1);draw();ledgerText=caption
+ assert(words.includes('Traded in'))
+ assert.equal(career.counts.purchases,before+6)
+ for(let i=0;i<6;i++){sel(i);key('Enter');draw()}
+ assert.equal(career.counts.purchases,before+6)
+ console.log('Both hosts, all six spots at three aspect ratios, purchase, trade or cancel, overlays, mobile hit targets, sold out, reload and reduced motion passed')
+})()

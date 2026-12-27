@@ -1,0 +1,5 @@
+;(()=>{
+ launch();testWindow(1440,900);preferences.assistance=false;checkGame(18,0,false)
+ highlight=journey=travel=passage=null;screen=''
+ warm(testTime+1800,10);stepFrame(60,'Course')
+})()

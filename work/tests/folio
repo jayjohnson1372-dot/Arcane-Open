@@ -1,0 +1,94 @@
+// Turn the same prints the player sees into a self-contained field guide.
+// The guide contains no game save or shell integration.
+;(()=>{
+ assert(assets.length,'Use ART=1 to render the field guide')
+ launch();testWindow(1440,900)
+ const book=[],icons={},write=(file,b)=>fs.writeFileSync(path.join(out,file),b)
+ const put=(key,pic,quality=94)=>{
+  write(key+'.webp',pic.toBuffer('image/webp',quality))
+ }
+ const ids=[...cardPool,...myths]
+ const data=cardPool.filter(id=>id>=wildwoodFirst)
+ const fresh=new Set(data)
+ assert.equal(data.length,12)
+ const front=id=>cardFace({id},spells[id][1],1)
+ const words=['Lead','Clutch','Rescue']
+ function preview(w,h){
+  return make(w,h,()=>{
+   rect(0,0,w,h,'#172c28')
+   const im=assets[39],sw=h*im.width/im.height
+   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+   c.drawImage(im,(w-sw)/2,0,sw,h)
+   rect(0,0,w,h,'#0c1f28a0')
+   scrollPanel(35,44,w-70,h-79,'Wildwood',620)
+   ledgerText('THE ARCANE OPEN',74,76,20,rustInk,'left',1,800,253)
+   ledgerText('12 CARDS     •     BUILD 87',w-76,76,18,rustInk,'right',0,800,276)
+   const ruleText=[
+    'Play this card first on the shot.',
+    'Spend your last Focus on this card. Free casts do not count.',
+    'Play from the rough or a bunker.'
+   ]
+   for(const [j,word] of words.entries()){
+    const y=163+j*510
+    if(j)insetRule(88,y-40,w-176,false)
+    conditionSeal(102,y,19,word,true)
+    const hi=wordMarkColors[word][1]
+    paperHeading(word,133,y,29,150,'left',hi)
+    ledgerText(ruleText[j],266,y,22,oakInk,'left',0,600,w-354)
+    const row=data.filter(id=>groveSpecs[id-groveFirst].word===word)
+    assert.equal(row.length,4)
+    for(const [i,id] of row.entries()){
+     const x=232+i*306,mid=y+33,tier=treeTier(id)
+     const pic=front(id)
+     c.save();c.shadowColor='#41171770';c.shadowBlur=11;c.shadowOffsetY=7
+     c.drawImage(pic,x-139,mid,278,389.2);c.restore()
+     const u=x-({common:60,uncommon:72,rare:38}[tier])
+     tierStar(u+8,y+440,tier,13)
+     ledgerText(starNames[tier],u+28,y+440,19,oakInk,'left',1,700,130)
+    }
+   }
+   onPaper=false
+  })
+ }
+ const poster=preview(1382,1700)
+ write('Wildwood.png',poster.toBuffer('image/png'))
+ if(process.env.SHEET)return
+ put('menu',make(1480,820,()=>{
+  const im=assets[39]
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+  c.drawImage(im,0,0,1480,1480*im.height/im.width)
+ }),85)
+ put('paper',make(520,920,()=>{ledgerFrame(5,5,510,905,false,true)}))
+ put('wood',make(600,90,()=>{ledgerFrame(5,5,590,75,false,false,1)}))
+ put('ember',make(408,82,()=>{ledgerFrame(4,4,400,66,false,false,2)}))
+ for(const t of Object.keys(starNames))put(t,make(88,88,()=>tierStar(44,44,t,40)))
+ for(const k of words)put(k,make(96,96,()=>conditionSeal(48,48,36,k,true)))
+ for(const id of ids){
+  const [name,price]=spells[id],spec=groveSpecs[id-groveFirst]
+  const terms=[...new Set((spellTerms[id]||'').split('|').filter(k=>cardTerms[k]))]
+  const labels=cardEffects(id),tier=treeTier(id)
+  const record={id,name,price,labels,tier,terms,word:spec?.word||'',tip:spec?.tip||'',fresh:fresh.has(id),ranks:[],totals:spec?.word?[woodlandSummary(spec,false),woodlandSummary(spec,true)]:null}
+  for(const [level,branch] of [[2,0],[3,0],[4,0],[4,1]]){
+   const q={id,level,branch}
+   record.ranks.push([printTitle(q),bonusText(q)])
+  }
+  record.original=originalScenes.includes(id)
+  record.starter=starter.filter(k=>k===id).length
+  record.editions=characterPrints.includes(id)||fieldPair.includes(id)||id===6||id===27
+  if(record.editions)for(const h of [0,2])put('card'+id+'h'+h,cardFace({id},price,h),94)
+  book.push(record)
+  const pic=front(id)
+  assert(pic.width===750&&pic.height===1050)
+  put('card'+id,pic,94)
+ }
+ const reference=Object.fromEntries([...new Set(book.flatMap(q=>q.terms))].map(v=>[v,cardTerms[v]]))
+ assert(book.every(v=>!retiredCards.has(v.id)))
+ assert.equal(new Set(book.map(v=>v.name)).size,book.length)
+ assert.equal(book.length,86)
+ assert.equal(book.filter(a=>a.editions).length,12)
+ assert.equal(book.filter(a=>a.original).length,22)
+ assert.equal(book.reduce((n,a)=>n+a.starter,0),15)
+ assert.equal(book.filter(a=>a.tier==='legendary').length,3)
+ write('folio.json',JSON.stringify({book,reference},null,2))
+ console.log('Field guide •',data.length,'new,',cardPool.length,'active,',myths.length,'legendary. All print IDs, terms and upgrades exported.')
+})()
